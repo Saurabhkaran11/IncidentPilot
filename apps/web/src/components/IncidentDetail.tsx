@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 
 import { STATE_META, formatDateTime } from '../format';
 import { DURATION, EASE_OUT, revealVariants } from '../motion';
+import { paths } from '../router';
 import type { IncidentStreamState } from '../hooks';
 import { StateBadge } from './Badge';
 import { DecisionSection } from './DecisionSection';
@@ -143,6 +144,9 @@ export function IncidentDetail({
       <EvidenceSection incidentId={incident.incident_id} diagnosis={incident.diagnosis} />
       <DecisionSection incident={incident} onChanged={onChanged} />
       <ReceiptSection incident={incident} />
+      <p>
+        <a href={paths.receipt(incident.incident_id)}>Open receipt page</a>
+      </p>
     </>
   );
 }

@@ -1,14 +1,17 @@
 /**
  * Routing for the whole app, on real URLs (`/app/incidents/<id>`).
  *
- * Next.js serves the same page for every path (app/[[...slug]]) and the app
- * picks the screen from the address. Navigation uses the History API, so it
- * never reloads the page: `navigate()` for code, and one document-level click
- * handler for ordinary `<a href="/...">` links. Old `#/...` addresses from the
- * hash-routing days are rewritten to the matching path when the app starts.
+ * Each screen is its own App Router route (app/(marketing), app/(auth),
+ * app/(workbench)). This module keeps the small API the components already
+ * use (`paths`, `parseRoute`, `navigate`, `useRoute`, `onRouteChange`) and
+ * runs it on Next's router: <RouterBridge> (mounted once, in
+ * app/providers.tsx) hands Next's router to `navigate()`, announces every
+ * route change, keeps ordinary `<a href="/...">` clicks inside the app, and
+ * rewrites old `#/...` addresses from the hash-routing days to their path.
  */
 
-import { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useMemo } from 'react';
 
 export type Route =
   | { name: 'landing' }
@@ -17,6 +20,7 @@ export type Route =
   | { name: 'overview' }
   | { name: 'incidents'; incidentId: string | null }
   | { name: 'pipelines'; incidentId: string | null }
+  | { name: 'receipt'; incidentId: string }
   | { name: 'agents' }
   | { name: 'performance' }
   | { name: 'history' }
@@ -51,6 +55,9 @@ export function parseRoute(address: string): Route {
   const incident = /^(?:\/app)?\/incidents\/([\w-]+)$/.exec(path);
   if (incident) return { name: 'incidents', incidentId: incident[1] };
 
+  const receipt = /^\/app\/incidents\/([\w-]+)\/receipt$/.exec(path);
+  if (receipt) return { name: 'receipt', incidentId: receipt[1] };
+
   const pipeline = /^\/app\/pipelines\/([\w-]+)$/.exec(path);
   if (pipeline) return { name: 'pipelines', incidentId: pipeline[1] };
 
@@ -72,6 +79,7 @@ export const paths = {
   overview: '/app',
   incidents: '/app/incidents',
   incident: (id: string) => `/app/incidents/${id}`,
+  receipt: (id: string) => `/app/incidents/${id}/receipt`,
   pipelines: '/app/pipelines',
   pipeline: (id: string) => `/app/pipelines/${id}`,
   agents: '/app/agents',
@@ -97,15 +105,24 @@ export function currentPath(): string {
   return window.location.pathname || '/';
 }
 
+type NextRouter = ReturnType<typeof useRouter>;
+let nextRouter: NextRouter | null = null;
+
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
   const target = to.replace(/^#/, '') || '/';
-  if (target !== currentPath()) {
-    if (options.replace) window.history.replaceState(null, '', target);
-    else window.history.pushState(null, '', target);
+  if (target === currentPath()) {
+    // Announced even when the address is unchanged, so anything waiting on
+    // the route (focus, closing a drawer) still runs.
+    announce();
+    return;
   }
-  // Also announced when the address is unchanged, so anything waiting on the
-  // route (focus, closing a drawer) still runs.
-  announce();
+  if (!nextRouter) {
+    window.location.assign(target);
+    return;
+  }
+  // The new pathname is announced by RouterBridge once Next has rendered it.
+  if (options.replace) nextRouter.replace(target);
+  else nextRouter.push(target);
 }
 
 /** Calls `listener` after every route change. Returns the unsubscribe function. */
@@ -114,36 +131,38 @@ export function onRouteChange(listener: () => void): () => void {
   return () => window.removeEventListener(ROUTE_EVENT, listener);
 }
 
-let started = false;
+function onDocumentClick(event: MouseEvent): void {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = (event.target as Element | null)?.closest?.('a[href]');
+  if (!(anchor instanceof HTMLAnchorElement)) return;
+  if (anchor.target && anchor.target !== '_self') return;
+  if (anchor.hasAttribute('download') || anchor.origin !== window.location.origin) return;
+  const href = anchor.getAttribute('href') ?? '';
+  if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/v1/')) return;
+  event.preventDefault();
+  navigate(anchor.pathname + anchor.hash);
+}
 
-/**
- * One-time setup, called by Root.tsx before the app's first render (and after
- * Next.js has taken over the page, which would otherwise put back the address
- * it started with): rewrite an old `#/...` address to its path, follow back and
- * forward, and keep same-site link clicks inside the app instead of reloading.
- */
-export function startRouter(): void {
-  if (started) return;
-  started = true;
+/** Mounted once, in app/providers.tsx. Renders nothing. */
+export function RouterBridge(): null {
+  const router = useRouter();
+  const pathname = usePathname();
+  nextRouter = router;
 
-  if (window.location.hash.startsWith('#/')) {
-    window.history.replaceState(null, '', window.location.hash.slice(1));
-  }
+  useEffect(() => {
+    // An old `#/...` address: replace it with its path (Next then applies
+    // any redirect, such as /incidents/<id> to /app/incidents/<id>).
+    if (window.location.hash.startsWith('#/')) router.replace(window.location.hash.slice(1));
+    document.addEventListener('click', onDocumentClick);
+    return () => document.removeEventListener('click', onDocumentClick);
+  }, [router]);
 
-  window.addEventListener('popstate', announce);
+  useEffect(() => {
+    announce();
+  }, [pathname]);
 
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const anchor = (event.target as Element | null)?.closest?.('a[href]');
-    if (!(anchor instanceof HTMLAnchorElement)) return;
-    if (anchor.target && anchor.target !== '_self') return;
-    if (anchor.hasAttribute('download') || anchor.origin !== window.location.origin) return;
-    const href = anchor.getAttribute('href') ?? '';
-    if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/v1/')) return;
-    event.preventDefault();
-    navigate(anchor.pathname);
-  });
+  return null;
 }
 
 export function isAppRoute(route: Route): boolean {
@@ -151,6 +170,7 @@ export function isAppRoute(route: Route): boolean {
     route.name === 'overview' ||
     route.name === 'incidents' ||
     route.name === 'pipelines' ||
+    route.name === 'receipt' ||
     route.name === 'agents' ||
     route.name === 'performance' ||
     route.name === 'history' ||
@@ -162,9 +182,6 @@ export function isAppRoute(route: Route): boolean {
 }
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute(currentPath()));
-
-  useEffect(() => onRouteChange(() => setRoute(parseRoute(currentPath()))), []);
-
-  return route;
+  const pathname = usePathname() ?? '/';
+  return useMemo(() => parseRoute(pathname), [pathname]);
 }

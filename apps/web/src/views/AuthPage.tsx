@@ -1,3 +1,5 @@
+'use client';
+
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -77,7 +79,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     try {
       if (mode === 'signup') await signUp(values);
       else await signIn(values.email, values.password);
-      // App.tsx moves a signed-in visitor on to the dashboard.
+      // The (auth) layout moves a signed-in visitor on to the dashboard.
     } catch (caught) {
       if (caught instanceof AuthError && caught.code === 'EMAIL_TAKEN') {
         setErrors({ email: caught.message });

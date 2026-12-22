@@ -1,3 +1,5 @@
+'use client';
+
 import dashboardShot from '../assets/dashboard.jpg';
 import { ChevronDown, ListChecks, ScanSearch, ShieldCheck } from 'lucide-react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';

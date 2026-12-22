@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowLeft } from 'lucide-react';
 
 import { NoteCard, NoteMeta } from '../components/site/NoteCard';
@@ -68,7 +70,7 @@ function BodyBlock({ block }: { block: Block }) {
   return <p>{block.text}</p>;
 }
 
-/** `slug` must name an existing note; App shows the not-found page otherwise. */
+/** `slug` must name an existing note; the note route returns 404 for any other slug. */
 export function NotePage({ slug }: { slug: string }) {
   const note = findNote(slug);
   if (!note) return null;

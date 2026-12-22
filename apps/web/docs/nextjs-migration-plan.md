@@ -140,6 +140,36 @@ structure, the Vite build is faster.
   titles set by the app, so nothing visible changes. Both can move to Next.js
   features when screens render on the server.
 
+### Route groups (stage 2 of the frontend refactor)
+
+The single catch-all route (`app/[[...slug]]`) is gone. Each screen is now its
+own App Router route:
+
+- `app/(marketing)`: landing, `/notes`, `/notes/[slug]` (notes are
+  prerendered with `generateStaticParams`; an unknown slug is a 404).
+- `app/(auth)`: `/signin` and `/signup`. The layout sends someone who is
+  already signed in on to where they were heading.
+- `app/(workbench)/app`: everything behind sign-in. One client layout
+  (`src/workbench/WorkbenchLayout.tsx`) owns the sign-in wall, the
+  capabilities check, the incident list polling and the demo walkthrough, and
+  shares them with the screens through `useWorkbench()`. Incidents and
+  Pipelines each draw their screen from a layout, so moving between the list
+  and one item keeps the screen's state.
+- New screen: `/app/incidents/<id>/receipt`.
+- `app/not-found.tsx` replaces the in-app not-found screen. Old
+  `/incidents/:id` and `/field-notes` addresses redirect in `next.config.ts`.
+
+Decisions and limits:
+
+- The exit animations between screens were dropped on purpose. New screens
+  still fade in and move focus to their heading.
+- Screens are still rendered in the browser only (the providers render
+  nothing until mount). Per-route files give per-page JavaScript, but no
+  server rendering yet.
+- Page titles now come from each route's `metadata`. `src/App.tsx`,
+  `src/screens.ts`, `src/boot.ts` and `src/Root.tsx` were removed; the
+  background download of other screens is now `router.prefetch()`.
+
 ### Next step
 
 Render screens on the server once real accounts exist: server sign-in with

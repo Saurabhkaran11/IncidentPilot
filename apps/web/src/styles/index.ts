@@ -3,13 +3,8 @@
 // wins where two rules have the same specificity. The design was built and
 // checked with this order; keep it when adding a sheet. Components must not import CSS
 // themselves, or the bundler may load their sheet later and change the result.
-import '@fontsource-variable/bricolage-grotesque/standard.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
+// Fonts and the design tokens are loaded by app/layout.tsx (next/font and
+// app/styles/tokens.css), after these sheets.
 
 import './ui.css';
 import './overview.css';

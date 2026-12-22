@@ -103,7 +103,7 @@ async function request<T>(
 }
 
 /*
- * Requests started before the app has rendered (see boot.ts), handed to the
+ * Requests started before the app has rendered (see app/providers.tsx), handed to the
  * first caller that asks for the same address. A started request is used at
  * most once and only while fresh; after that, calls go to the network as usual.
  */

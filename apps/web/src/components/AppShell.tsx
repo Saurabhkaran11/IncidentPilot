@@ -238,8 +238,32 @@ function Breadcrumbs({ route }: { route: Route }) {
       </nav>
     );
   }
-  const item = ALL_ITEMS.find((entry) => entry.route === route.name);
+  // A receipt belongs to an incident, so it sits under Incidents.
+  const item = ALL_ITEMS.find((entry) => entry.route === (route.name === 'receipt' ? 'incidents' : route.name));
   if (!item) return null;
+  if (route.name === 'receipt') {
+    return (
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li>{item.group}</li>
+          <li>
+            <ChevronRight size={14} aria-hidden="true" />
+            <a href={item.href}>{item.label}</a>
+          </li>
+          <li>
+            <ChevronRight size={14} aria-hidden="true" />
+            <a href={paths.incident(route.incidentId)}>
+              <code>{route.incidentId}</code>
+            </a>
+          </li>
+          <li>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page">Receipt</span>
+          </li>
+        </ol>
+      </nav>
+    );
+  }
   const detail = (route.name === 'incidents' || route.name === 'pipelines') && route.incidentId ? route.incidentId : null;
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -318,8 +342,14 @@ export function AppShell({ route, capabilities, awaitingCount, checking, inciden
   }, [collapsed]);
 
   // Navigating closes the phone menu.
+  const wasOpen = useRef(false);
+  // The new screen takes focus itself then, so the menu button must not.
+  const closedByNavigation = useRef(false);
   useEffect(() => {
-    return onRouteChange(() => setDrawerOpen(false));
+    return onRouteChange(() => {
+      if (wasOpen.current) closedByNavigation.current = true;
+      setDrawerOpen(false);
+    });
   }, []);
 
   // "[" collapses or expands the sidebar, unless someone is typing.
@@ -335,13 +365,13 @@ export function AppShell({ route, capabilities, awaitingCount, checking, inciden
   }, []);
 
   // Move focus into the phone menu when it opens, and back when it closes.
-  const wasOpen = useRef(false);
   useEffect(() => {
     if (drawerOpen) {
       document.querySelector<HTMLElement>('.sidebar-close')?.focus();
-    } else if (wasOpen.current) {
+    } else if (wasOpen.current && !closedByNavigation.current) {
       document.querySelector<HTMLElement>('.menu-button')?.focus({ preventScroll: true });
     }
+    closedByNavigation.current = false;
     wasOpen.current = drawerOpen;
   }, [drawerOpen]);
 
@@ -381,7 +411,7 @@ export function AppShell({ route, capabilities, awaitingCount, checking, inciden
               <h2 className="nav-group-label">{group.label}</h2>
               <ul>
                 {group.items.map((item) => {
-                  const current = route.name === item.route;
+                  const current = route.name === item.route || (item.route === 'incidents' && route.name === 'receipt');
                   const Icon = item.icon;
                   return (
                     <li key={item.route}>
