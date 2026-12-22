@@ -85,7 +85,6 @@ export function ReceiptSection({ incident }: { incident: Incident }) {
     <section className="section" aria-labelledby="receipt-heading">
       <header>
         <h3 id="receipt-heading">Recovery receipt</h3>
-        <span className="step">Section 4 of 4</span>
       </header>
       <div className="section-body">
         {!expectReceipt && (

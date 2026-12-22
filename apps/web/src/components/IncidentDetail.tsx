@@ -1,10 +1,44 @@
+import { AnimatePresence, motion } from 'motion/react';
+
 import { STATE_META, formatDateTime } from '../format';
+import { DURATION, EASE_OUT, revealVariants } from '../motion';
 import type { IncidentStreamState } from '../hooks';
 import { StateBadge } from './Badge';
 import { DecisionSection } from './DecisionSection';
+import { DecisionBar } from './incidents/DecisionBar';
 import { EvidenceSection } from './EvidenceSection';
 import { ImpactSection } from './ImpactSection';
 import { ReceiptSection } from './ReceiptSection';
+
+const SECTIONS = [
+  { id: 'impact-heading', label: 'Impact' },
+  { id: 'evidence-heading', label: 'Evidence' },
+  { id: 'decision-heading', label: 'Decision' },
+  { id: 'receipt-heading', label: 'Receipt' },
+];
+
+/* Buttons, not links: the app routes on the URL hash, so an in-page #anchor would navigate away. */
+function SectionNav() {
+  return (
+    <nav className="section-nav" aria-label="Incident sections">
+      {SECTIONS.map((section) => (
+        <button
+          key={section.id}
+          type="button"
+          className="section-nav-link"
+          onClick={() => {
+            const target = document.getElementById(section.id);
+            if (!target) return;
+            const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          }}
+        >
+          {section.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 export function IncidentDetail({
   stream,
@@ -49,29 +83,47 @@ export function IncidentDetail({
 
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h1 style={{ fontSize: 18 }}>
+      <div className="incident-head">
+        <h1>
           {incident.impact.failed_requests} failed request
-          {incident.impact.failed_requests === 1 ? '' : 's'} · {incident.app_id}
+          {incident.impact.failed_requests === 1 ? '' : 's'} in {incident.app_id}
         </h1>
-        <StateBadge state={incident.state} />
-        <span className="state-blurb" style={{ fontFamily: 'var(--mono)', fontSize: 11.5 }}>
-          {incident.incident_id} · v{incident.version} · updated {formatDateTime(incident.updated_at)}
-        </span>
+        {/* The badge is the incident's state changing in front of you, so the
+            old state leaves before the new one arrives. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={incident.state}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: DURATION.fast, ease: EASE_OUT }}
+          >
+            <StateBadge state={incident.state} />
+          </motion.span>
+        </AnimatePresence>
+        <p className="incident-meta">
+          <code>{incident.incident_id}</code>
+          <span>Version {incident.version}</span>
+          <span>Updated {formatDateTime(incident.updated_at)}</span>
+        </p>
       </div>
 
       {/* One live region for every in-flight state, so a screen reader hears
           progress without the page re-announcing everything. */}
       <div aria-live="polite">
-        {live && (
-          <div className="alert info">
-            <span aria-hidden="true">↻</span>
-            <div className="body">
-              <h4>{meta.label}</h4>
-              <p>{meta.blurb}</p>
-            </div>
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {live && (
+            <motion.div variants={revealVariants} initial="initial" animate="animate" exit="exit" style={{ overflow: 'hidden' }}>
+              <div className="alert info">
+                <span className="spinner" aria-hidden="true" />
+                <div className="body">
+                  <h4>{meta.label}</h4>
+                  <p>{meta.blurb}</p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {error && incident && (
@@ -85,6 +137,8 @@ export function IncidentDetail({
         </div>
       )}
 
+      <DecisionBar incident={incident} />
+      <SectionNav />
       <ImpactSection incident={incident} />
       <EvidenceSection incidentId={incident.incident_id} diagnosis={incident.diagnosis} />
       <DecisionSection incident={incident} onChanged={onChanged} />

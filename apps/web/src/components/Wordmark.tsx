@@ -1,0 +1,16 @@
+/**
+ * The mark is the product's promise drawn small: a path that stops at a gate
+ * (the approval) before it continues.
+ */
+export function Wordmark({ href, tone = 'ink' }: { href: string; tone?: 'ink' | 'light' }) {
+  return (
+    <a className={`brand ${tone}`} href={href} aria-label="IncidentPilot home">
+      <svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true" focusable="false">
+        <path d="M1 10h8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M19 10h8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="11" y="3" width="6" height="14" rx="1.6" className="brand-gate" />
+      </svg>
+      <span>IncidentPilot</span>
+    </a>
+  );
+}

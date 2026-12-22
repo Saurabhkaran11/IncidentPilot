@@ -223,7 +223,6 @@ export function EvidenceSection({
     <section className="section" aria-labelledby="evidence-heading">
       <header>
         <h3 id="evidence-heading">Evidence</h3>
-        <span className="step">Section 2 of 4</span>
       </header>
       <div className="section-body">
         {!diagnosis && (

@@ -23,9 +23,11 @@ const REFUSAL_EXPLANATIONS: Record<string, string> = {
 interface Props {
   incident: Incident;
   onChanged: () => void;
+  /** Inside the approval drawer: no "section 3 of 4" step label. */
+  embedded?: boolean;
 }
 
-export function DecisionSection({ incident, onChanged }: Props) {
+export function DecisionSection({ incident, onChanged, embedded = false }: Props) {
   const [plan, setPlan] = useState<PlanResponse | null>(null);
   const [planError, setPlanError] = useState<ApiError | null>(null);
   const [submitting, setSubmitting] = useState<'approve' | 'reject' | 'investigate' | null>(null);
@@ -109,10 +111,9 @@ export function DecisionSection({ incident, onChanged }: Props) {
   const counting = awaiting && !expired;
 
   return (
-    <section className="section" aria-labelledby="decision-heading">
+    <section className={embedded ? 'section embedded' : 'section'} aria-labelledby="decision-heading">
       <header>
         <h3 id="decision-heading">Decision</h3>
-        <span className="step">Section 3 of 4</span>
       </header>
       <div className="section-body">
         {refusal && (
@@ -222,7 +223,7 @@ export function DecisionSection({ incident, onChanged }: Props) {
             <div className="change-line">
               <span>{plan.plan.function_name}</span>
               <span className="arrow" aria-hidden="true">
-                ·
+                /
               </span>
               <span>alias {plan.plan.alias_name}</span>
               <span className="arrow" aria-hidden="true">

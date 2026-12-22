@@ -1,0 +1,1252 @@
+/*
+ * Overview layout. Scoped to `.app .ov` so it outranks the shared rules in
+ * app.css and the glass surfaces in glass.css without !important.
+ *
+ * Structure, top to bottom:
+ *   masthead     title, workspace status, period and New run, on a glass band
+ *   key figures  full width
+ *   pipeline     full width
+ *   decide       approvals and the runner, side by side (approvals lead when
+ *                something waits)
+ *   history      recent runs and live activity, side by side
+ *
+ * Colours come from the theme tokens; only spacing, radius, type and depth
+ * are defined here.
+ */
+
+.app .ov {
+  --ov-gap: 20px;
+  --ov-gap-tight: 12px;
+  --ov-radius: 18px;
+  --ov-radius-sm: 12px;
+  --ov-pad: 22px;
+  --ov-title-size: 15px;
+  --ov-h1-size: 30px;
+  --ov-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ov-hover-fill: color-mix(in srgb, var(--sem-blue) 6%, transparent);
+  --ov-lift: 0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 40px -18px rgba(15, 23, 42, 0.32);
+  padding: 24px 28px 72px;
+}
+
+.app[data-theme='dark'] .ov {
+  --ov-hover-fill: rgba(148, 163, 184, 0.07);
+  --ov-lift: 0 1px 0 rgba(0, 0, 0, 0.4), 0 22px 44px -18px rgba(0, 0, 0, 0.8);
+}
+
+.app .ov .overview-wrap {
+  width: min(1360px, 100%);
+}
+
+/* -------------------------------------------------------------- masthead */
+
+.app .ov .ov-masthead {
+  align-items: center;
+  margin-bottom: var(--ov-gap);
+  padding: 20px var(--ov-pad);
+  border-radius: var(--ov-radius);
+}
+
+.app .ov .overview-title h1 {
+  margin: 0 0 10px;
+  font-size: var(--ov-h1-size);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.ov-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 999px;
+  background: var(--glass-chip, var(--dash-canvas));
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--dash-muted-strong);
+}
+
+.context-chip svg {
+  color: var(--dash-muted);
+}
+
+.context-chip.sim svg {
+  color: var(--sem-blue);
+}
+
+.context-chip.live {
+  border-color: var(--tint-amber-border);
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+}
+
+.context-chip.live svg {
+  color: currentColor;
+}
+
+.app .ov .overview-workspace {
+  font-weight: 600;
+  color: var(--dash-text);
+}
+
+.app .ov .overview-tools {
+  gap: 10px;
+}
+
+/* ------------------------------------------------------------------ grid */
+
+.app .ov .ov-grid {
+  gap: var(--ov-gap);
+  /* Rows split by the grid's own width: the sidebar takes 240px of the
+     window, so window breakpoints put two columns where one fits. */
+  container: ovgrid / inline-size;
+}
+
+.ov-row {
+  display: grid;
+  gap: var(--ov-gap);
+  align-items: start;
+  min-width: 0;
+}
+
+.ov-row-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ov-row-history {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------ action row
+   Pending approvals lead the page. A waiting plan is an amber banner; with
+   nothing waiting the panel shrinks to one line. */
+
+.app .ov .ov-row-action:not(.quiet) .approvals {
+  border-color: color-mix(in srgb, var(--sem-amber) 40%, var(--glass-border, transparent));
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sem-amber) 8%, transparent), transparent 55%);
+}
+
+.app .ov .ov-row-action.quiet .approvals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding-block: 12px;
+}
+
+.app .ov .ov-row-action.quiet .approvals .panel-head {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app .ov .ov-row-action.quiet .approvals .empty {
+  flex: 1 1 320px;
+  padding: 0;
+  border: 0;
+}
+
+.app .ov .ov-row-action:not(.quiet) .approvals .panel-head {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+
+.app .ov .ov-row-action .approval {
+  gap: 10px 24px;
+}
+
+.app .ov .approval-id {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app .ov .approval-id code {
+  max-width: 26ch;
+}
+
+.app .ov .approval-head {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Wide enough: what the plan is on the left, the run's stages on the right,
+   and the plan's facts in one line instead of a column. */
+@container ovgrid (min-width: 980px) {
+  .app .ov .ov-row-action .approval {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
+    align-items: start;
+    column-gap: 24px;
+  }
+
+  .app .ov .ov-row-action .approval-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+}
+
+/* ---------------------------------------------------------------- lab runner */
+
+.app .ov .lab > summary {
+  font-size: var(--fs-sm);
+}
+
+.lab-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--tint-blue);
+  color: var(--on-tint-blue);
+}
+
+.app .ov .lab-title {
+  font-size: var(--ov-title-size);
+  font-weight: 650;
+  color: var(--dash-text);
+}
+
+.lab-hint {
+  min-width: 0;
+  color: var(--dash-muted);
+}
+
+/* The disclosure is the card: the runner inside drops its own chrome and
+   keeps its heading for screen readers only (the summary says it on screen). */
+.app .ov .runner.embedded {
+  padding: 0;
+}
+
+.app .ov .runner.embedded > .panel-head {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app .ov .runner.embedded > .panel-head .panel-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app .ov .runner.embedded > .panel-head .card-head-tools {
+  margin: 0 0 12px auto;
+}
+
+@container ovgrid (min-width: 980px) {
+  .app .ov .runner.embedded .run-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ov-gap);
+  }
+
+  .app .ov .runner.embedded .run-step {
+    padding-bottom: 0;
+  }
+
+  .app .ov .runner.embedded .run-step::before {
+    display: none;
+  }
+}
+
+/* Stacked under the runs, the feed reads in two columns instead of one long strip. */
+@container ovgrid (min-width: 760px) and (max-width: 1339.98px) {
+  .app .ov .ov-row-history .feed-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ov-gap);
+    max-height: none;
+  }
+}
+
+/* Side by side only when the runs table fits its card without hiding
+   columns (about 1040px of table beside a 360px feed). */
+@container ovgrid (min-width: 1340px) {
+  .ov-row-history {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+    grid-auto-rows: minmax(320px, auto);
+    align-items: stretch;
+  }
+
+  /* The feed takes the runs card's height, never sets it: a short table no
+     longer leaves an empty band beside a long feed. Its list scrolls. */
+  .app .ov .ov-row-history > .feed {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
+  }
+
+  .app .ov .ov-row-history > .feed .feed-list {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
+/* --------------------------------------------------------------- panels */
+
+.app .ov .card,
+.app .ov .stepper {
+  border-radius: var(--ov-radius);
+  transition:
+    box-shadow 220ms var(--ov-ease),
+    border-color 220ms var(--ov-ease);
+}
+
+.app .ov .card {
+  padding: 18px var(--ov-pad) var(--ov-pad);
+}
+
+.app .ov .card:hover,
+.app .ov .stepper:hover {
+  box-shadow: var(--glass-specular, none), var(--ov-lift);
+}
+
+.app .ov .panel-head {
+  align-items: center;
+  margin: 0 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--glass-border, var(--dash-hairline));
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app .ov .panel-title h2 {
+  display: block;
+  margin: 0;
+  font-size: var(--ov-title-size);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.panel-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  background: var(--glass-chip, var(--dash-canvas));
+  color: var(--dash-muted-strong);
+}
+
+.panel-icon.tone-blue {
+  background: var(--tint-blue);
+  color: var(--on-tint-blue);
+}
+
+.panel-icon.tone-amber {
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+}
+
+.panel-icon.tone-green {
+  background: var(--tint-green);
+  color: var(--on-tint-green);
+}
+
+/* Panel links in the signal blue, not the legacy indigo. */
+.app .ov .card-head a {
+  color: var(--on-tint-blue);
+}
+
+.app .ov .card-head a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------- hover feedback */
+
+.app .ov :is(.runs, .recent) tbody tr:not(.log-row):hover {
+  background: var(--ov-hover-fill);
+}
+
+.app .ov .approval {
+  border-radius: var(--ov-radius-sm);
+  transition: background-color 180ms var(--ov-ease);
+}
+
+.app .ov .approval:hover {
+  background: var(--ov-hover-fill);
+}
+
+.app .ov .feed-list li {
+  border-radius: 10px;
+  transition: background-color 180ms var(--ov-ease);
+}
+
+.app .ov .feed-list li:hover {
+  background: var(--ov-hover-fill);
+}
+
+.app .ov .feed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.app .ov .feed-app {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.app .ov .runs-foot {
+  margin-top: 4px;
+  border-top: 1px solid var(--glass-border, var(--dash-hairline));
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 820px) {
+  .app .ov {
+    --ov-gap: 14px;
+    --ov-pad: 16px;
+    --ov-radius: 14px;
+    --ov-h1-size: 24px;
+    padding: 16px 12px 56px;
+  }
+
+  .app .ov .ov-masthead {
+    align-items: stretch;
+  }
+
+  .app .ov .overview-tools {
+    width: 100%;
+  }
+
+  .app .ov .overview-tools .picker,
+  .app .ov .overview-tools .button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app .ov .overview-tools .picker select {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ov .card,
+  .app .ov .stepper,
+  .app .ov .approval,
+  .app .ov .feed-list li {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------- key figures
+   Nine cards, one size. A card is a button (filters the runs below), a link
+   (opens the page that explains it) or, for a figure the product does not
+   measure, plain text. */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ov-gap-tight, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi-cell {
+  position: relative;
+  min-width: 0;
+}
+
+.app .ov .kpi-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 136px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: var(--ov-radius, 18px);
+  background-color: var(--glass-fill, var(--dash-surface));
+  box-shadow: var(--glass-specular, none), var(--glass-shadow, none);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  color: var(--dash-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    transform 220ms var(--ov-ease),
+    box-shadow 220ms var(--ov-ease),
+    border-color 220ms var(--ov-ease);
+}
+
+/* Lighting: a soft highlight from the top-left that brightens on hover. */
+.app .ov .kpi-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px 160px at 0% 0%, color-mix(in srgb, var(--sem-blue) 9%, transparent), transparent 70%);
+  opacity: 0.55;
+  transition: opacity 220ms var(--ov-ease);
+  pointer-events: none;
+}
+
+/* Status accents: a thin top edge in the status colour. */
+.app .ov .kpi-card.status-attention {
+  border-top: 2px solid var(--sem-amber);
+}
+
+.app .ov .kpi-card.status-alert {
+  border-top: 2px solid var(--sem-red);
+}
+
+.app .ov .kpi-card.interactive {
+  cursor: pointer;
+}
+
+.app .ov .kpi-card.interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-specular, none), var(--ov-lift);
+  border-color: color-mix(in srgb, var(--sem-blue) 30%, var(--glass-border, transparent));
+}
+
+.app .ov .kpi-card.interactive:hover::after {
+  opacity: 1;
+}
+
+.app .ov .kpi-card:focus-visible {
+  outline: 2px solid var(--sem-blue);
+  outline-offset: 2px;
+}
+
+.app .ov .kpi-card.active {
+  border-color: var(--sem-blue);
+  box-shadow: var(--glass-specular, none), 0 0 0 1px var(--sem-blue), var(--ov-lift);
+}
+
+.kpi-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kpi-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  background: var(--glass-chip, var(--dash-canvas));
+  color: var(--dash-muted-strong);
+}
+
+.status-attention .kpi-icon {
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+}
+
+.status-alert .kpi-icon {
+  background: var(--tint-red);
+  color: var(--on-tint-red);
+}
+
+.status-ok .kpi-icon {
+  background: var(--tint-green);
+  color: var(--on-tint-green);
+}
+
+.kpi-label {
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--dash-muted-strong);
+}
+
+.kpi-status {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+  transition: background-color 300ms var(--ov-ease);
+}
+
+.kpi-status.attention {
+  background: var(--sem-amber);
+}
+
+.kpi-status.alert {
+  background: var(--sem-red);
+}
+
+.kpi-value-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kpi-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-text);
+}
+
+.kpi-value.unmeasured {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--dash-muted-strong);
+}
+
+.kpi-skeleton {
+  display: inline-block;
+  width: 72px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--dash-hairline), color-mix(in srgb, var(--dash-hairline) 40%, transparent), var(--dash-hairline));
+  background-size: 200% 100%;
+  animation: kpi-shimmer 1.4s linear infinite;
+}
+
+@keyframes kpi-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.kpi-foot {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.kpi-note {
+  color: var(--dash-muted);
+}
+
+.kpi-trend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-trend.good {
+  color: var(--on-tint-green);
+}
+
+.kpi-trend.bad {
+  color: var(--on-tint-red);
+}
+
+.kpi-trend.neutral,
+.kpi-trend.flat,
+.kpi-trend.now {
+  color: var(--dash-muted-strong);
+}
+
+.kpi-trend-period {
+  font-weight: 500;
+  color: var(--dash-muted);
+}
+
+/* Definition tooltip: shown while the card is hovered or keyboard-focused.
+   The same text is the card's accessible description. */
+.kpi-tip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 8px 10px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 10px;
+  background: var(--glass-fill-strong, var(--dash-surface));
+  box-shadow: var(--ov-lift);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--dash-text);
+  opacity: 0;
+  transform: translateY(4px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ov-ease),
+    transform 160ms var(--ov-ease),
+    visibility 0s linear 160ms;
+}
+
+.kpi-cell:hover .kpi-tip,
+.kpi-cell:has(.kpi-card:focus-visible) .kpi-tip {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 350ms, 350ms, 0s;
+}
+
+.app .ov .kpi-cell.tip-dismissed .kpi-tip {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+/* The first row's tooltips open downwards, so the page header never hides them. */
+.kpi-cell:nth-child(-n + 3) .kpi-tip {
+  top: calc(100% + 6px);
+  bottom: auto;
+  transform: translateY(-4px);
+}
+
+.kpi-card .sparkline {
+  margin-bottom: 2px;
+}
+
+@media (max-width: 1040px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-cell:nth-child(-n + 3) .kpi-tip {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+
+  .kpi-cell:nth-child(-n + 2) .kpi-tip {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app .ov .kpi-card {
+    min-height: 0;
+  }
+
+  .kpi-cell:nth-child(-n + 2) .kpi-tip {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+
+  .kpi-cell:first-child .kpi-tip {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+}
+
+/* Touch screens have no hover: the definition stays in the description. */
+@media (hover: none) {
+  .kpi-cell:hover .kpi-tip {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ov .kpi-card,
+  .app .ov .kpi-card::after,
+  .kpi-tip,
+  .kpi-status {
+    transition: none;
+  }
+
+  .app .ov .kpi-card.interactive:hover {
+    transform: none;
+  }
+
+  .kpi-skeleton {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app .ov .kpi-card,
+  .kpi-tip {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--glass-fill-solid, var(--dash-surface));
+  }
+}
+
+/* ------------------------------------------------------ recovery pipeline */
+
+/* Latest run: where it is, how far it got, and whether the data is fresh. */
+.app .ov .pipe-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: -4px 0 16px;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted-strong, var(--dash-text));
+}
+
+.app .ov .pipe-summary-text {
+  min-width: 0;
+}
+
+.app .ov .pipe-summary a {
+  color: var(--on-tint-blue);
+}
+
+.app .ov .pipe-summary code {
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.app .ov .pipe-bar {
+  position: relative;
+  flex: 1 1 160px;
+  max-width: 320px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--glass-border, var(--dash-hairline));
+  overflow: hidden;
+}
+
+.app .ov .pipe-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sem-green);
+  transform-origin: left center;
+}
+
+.app .ov .pipe-bar.stopped i {
+  background: var(--sem-red);
+}
+
+.app .ov .pipe-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.app .ov .pipe-error,
+.app .ov .pipe-stale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app .ov .pipe-error {
+  color: var(--on-tint-red);
+}
+
+.app .ov .pipe-stale {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tint-amber-border);
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+  font-size: var(--fs-xs);
+}
+
+/* Connectors fill left to right as the latest run passes each stage. */
+.app .ov .stage-link {
+  right: 1px;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.app .ov .stage-link i {
+  position: absolute;
+  inset: 0;
+  background: var(--sem-green);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms var(--ov-ease);
+}
+
+.app .ov .stage-link.filled i {
+  transform: scaleX(1);
+}
+
+.app .ov .stage-button {
+  border-radius: var(--ov-radius-sm);
+}
+
+.app .ov .stage.latest .stage-button {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sem-blue) 35%, transparent);
+}
+
+.app .ov .stage.selected .stage-button {
+  outline: 2px solid var(--console-primary, var(--sem-blue));
+  outline-offset: -1px;
+}
+
+.app .ov .stage-latest {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sem-blue) 35%, transparent);
+  background: var(--tint-blue);
+  color: var(--on-tint-blue);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.app .ov .stage-latest.tone-done {
+  border-color: var(--border-green);
+  background: var(--tint-green);
+  color: var(--on-tint-green);
+}
+
+.app .ov .stage-latest.tone-waiting,
+.app .ov .stage-latest.tone-partial {
+  border-color: var(--tint-amber-border);
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+}
+
+.app .ov .stage-latest.tone-halted {
+  border-color: var(--border-red);
+  background: var(--tint-red);
+  color: var(--on-tint-red);
+}
+
+/* Selected stage: what happened there, from the latest run's events. */
+.app .ov .pipe-detail-wrap {
+  overflow: hidden;
+}
+
+.app .ov .pipe-detail {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: var(--ov-radius-sm);
+  background: var(--glass-fill-strong, var(--dash-canvas));
+}
+
+.app .ov .pipe-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+
+.app .ov .pipe-detail-head h3 {
+  margin: 0;
+  font-size: var(--ov-title-size);
+  font-weight: 700;
+}
+
+.app .ov .pipe-detail-count,
+.app .ov .pipe-detail-note {
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
+}
+
+.app .ov .pipe-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px 20px;
+  margin: 0 0 12px;
+}
+
+.app .ov .pipe-facts dt {
+  font-size: var(--fs-xs);
+  color: var(--dash-muted);
+}
+
+.app .ov .pipe-facts dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.app .ov .pipe-errors {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.app .ov .pipe-errors li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-red);
+  border-radius: 10px;
+  background: var(--tint-red);
+  color: var(--on-tint-red);
+  font-size: var(--fs-sm);
+}
+
+.app .ov .pipe-errors svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.app .ov .pipe-log {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.app .ov .pipe-log li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+}
+
+.app .ov .pipe-log time {
+  color: var(--dash-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .ov .pipe-detail-note {
+  margin: 0 0 12px;
+}
+
+.app .ov .pipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app .ov .pipe-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 820px) {
+  .app .ov .pipe-bar {
+    max-width: none;
+  }
+
+  .app .ov .pipe-detail {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ov .stage-link i {
+    transition: none;
+  }
+}
+
+/* Long incident ids shorten with an ellipsis in the table; the full id is in
+   the tooltip and the link's text, and the run page shows it whole. */
+.app .ov .runs code.run-id {
+  display: inline-block;
+  max-width: 15ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* Activity ids never break mid-string: they shorten instead. */
+.app .ov .feed-meta {
+  min-width: 0;
+}
+
+.app .ov .feed-meta code {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* The fault command scrolls sideways rather than breaking across lines. */
+.app .ov .runner .command {
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* A narrow runs card keeps every column in view: the pipeline graph sits
+   above its state, and two-word headers may wrap. */
+.app .ov .runs {
+  container: runs / inline-size;
+}
+
+@container runs (max-width: 980px) {
+  .app .ov .runs .pipeline-cell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .app .ov .runs th {
+    white-space: normal;
+  }
+
+  .app .ov .runs :is(th, td) {
+    padding-inline: 10px;
+  }
+
+  .app .ov .runs :is(th, td):first-child {
+    padding-left: var(--ov-pad);
+  }
+
+  .app .ov .runs :is(th, td):last-child {
+    padding-right: var(--ov-pad);
+  }
+}
+
+/* ------------------------------------------------- key figures: six across
+   The strip follows the grid's own width, not the window's, so the sidebar
+   never squeezes six cards into a too-narrow row. */
+
+@container ovgrid (min-width: 1060px) {
+  .app .ov .kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .app .ov .kpi-card {
+    min-height: 124px;
+    padding: 14px;
+  }
+
+  /* Labels may wrap to two lines here; give every head the same height so
+     the six numbers sit on one line. */
+  .app .ov .kpi-head {
+    min-height: 2.9em;
+    align-items: flex-start;
+  }
+
+  .app .ov .kpi-value-row {
+    align-self: start;
+  }
+
+  .app .ov .kpi-cell .kpi-tip {
+    top: calc(100% + 6px);
+    bottom: auto;
+    transform: translateY(-4px);
+  }
+}
+
+@container ovgrid (min-width: 640px) and (max-width: 1059.98px) {
+  .app .ov .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------ system notes */
+
+.app .ov .kpi-notes {
+  margin-top: var(--ov-gap-tight, 12px);
+  font-size: var(--fs-sm);
+}
+
+.kpi-notes-title {
+  font-weight: 650;
+  color: var(--dash-text);
+}
+
+.kpi-notes-hint {
+  min-width: 0;
+  color: var(--dash-muted);
+}
+
+.kpi-note-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon label value'
+    'icon text text';
+  align-items: center;
+  gap: 2px 10px;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 10px;
+  background: var(--glass-chip, var(--dash-canvas));
+  color: inherit;
+  text-decoration: none;
+}
+
+a.kpi-note-row:hover {
+  border-color: color-mix(in srgb, var(--sem-blue) 30%, var(--glass-border, transparent));
+}
+
+a.kpi-note-row:focus-visible {
+  outline: 2px solid var(--sem-blue);
+  outline-offset: 2px;
+}
+
+.kpi-note-icon {
+  grid-area: icon;
+  align-self: start;
+  margin-top: 2px;
+  color: var(--dash-muted-strong);
+}
+
+.kpi-note-label {
+  grid-area: label;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpi-note-row > .status-pill,
+.kpi-note-value {
+  grid-area: value;
+  justify-self: end;
+}
+
+.kpi-note-text {
+  grid-area: text;
+  min-width: 0;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}

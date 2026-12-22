@@ -1,3 +1,5 @@
+import { Cloud, FlaskConical } from 'lucide-react';
+
 import type { Capabilities } from '../types';
 
 /**
@@ -7,11 +9,11 @@ import type { Capabilities } from '../types';
  */
 export function ModeBanner({ capabilities }: { capabilities: Capabilities }) {
   const live = capabilities.mode === 'aws_live';
-  const stubAgent = capabilities.agent_mode !== 'bedrock';
+  const stubAgent = capabilities.agent_mode === 'stub';
 
   return (
     <div className={`mode-banner${live ? ' live' : ''}`} role="status">
-      <span aria-hidden="true">{live ? '☁' : '⚗'}</span>
+      {live ? <Cloud size={16} aria-hidden="true" /> : <FlaskConical size={16} aria-hidden="true" />}
       <div>
         {live ? (
           <>
@@ -20,19 +22,16 @@ export function ModeBanner({ capabilities }: { capabilities: Capabilities }) {
           </>
         ) : (
           <>
-            <b>Fixture mode — simulated data.</b> Nothing here touches AWS. The failure, the alias, the
-            canary and the replayed requests are all local fixtures used for reproducible development
-            and walkthroughs.
+            <b>Simulation mode.</b> Nothing here touches AWS; incidents run on local fixtures.
           </>
         )}{' '}
         <span className="detail">
           {stubAgent ? (
             <>
-              Investigation ran with the deterministic <code>{capabilities.agent_mode}</code> analyser — no
-              language model was called.
+              The investigator is a rules-based stand-in. No language model is called.
             </>
           ) : (
-            <>Investigation ran on the Strands/Bedrock agent ({capabilities.agent_mode}).</>
+            <>Investigations run on a language model ({capabilities.agent_mode}).</>
           )}
         </span>
       </div>
