@@ -8,6 +8,8 @@ const API = 'http://127.0.0.1:8080';
 const nextConfig: NextConfig = {
   // This app has its own package-lock.json; don't let Turbopack pick a parent folder as the root.
   turbopack: { root: process.cwd() },
+  // The dev-mode badge floats over the bottom-left of the sidebar; the build has none.
+  devIndicators: false,
   async redirects() {
     return [
       // The workbench used to live at /incidents/<id>, before it moved under /app.

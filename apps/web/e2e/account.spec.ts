@@ -102,7 +102,7 @@ test.describe('dashboard', () => {
   test('puts the waiting approval first and reviews it in a drawer', async ({ page }) => {
     await createAccount(page);
 
-    const queue = page.getByRole('region', { name: 'Pending approvals' });
+    const queue = page.getByRole('region', { name: 'Waiting for your decision' });
     await expect(queue.getByText('3 failed requests in document-demo')).toBeVisible();
     await expect(queue.getByText('Expires in 8m')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Recent pipeline runs' }).getByRole('table')).toContainText('Recovered');
@@ -262,7 +262,7 @@ test.describe('dashboard', () => {
 
     // Waiting approvals are not history: still counted, still listed.
     await expect(figures.getByRole('button', { name: /Pending approvals\s*1/ })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Pending approvals' }).getByText('3 failed requests in document-demo')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Waiting for your decision' }).getByText('3 failed requests in document-demo')).toBeVisible();
 
     // A stage with nothing in the period says why, rather than "none right now".
     await page.getByRole('region', { name: 'Recovery pipeline' }).getByRole('button', { name: /Stage 6:/ }).click();
@@ -425,7 +425,7 @@ test.describe('dashboard', () => {
 
     await expect(page.getByRole('heading', { name: 'Run your first incident' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create run', exact: true })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Pending approvals' })).toContainText('Nothing is waiting on you.');
+    await expect(page.getByRole('region', { name: 'Waiting for your decision' })).toContainText('Nothing is waiting on you.');
     await expect(page.getByRole('button', { name: 'Send 3 requests' })).toBeDisabled();
   });
 
@@ -448,7 +448,7 @@ test.describe('dashboard', () => {
 
   test('an approval card counts from the plan and offers reject and evidence', async ({ page }) => {
     await createAccount(page);
-    const queue = page.getByRole('region', { name: 'Pending approvals' });
+    const queue = page.getByRole('region', { name: 'Waiting for your decision' });
     // The plan was created at 18:55:03 the day before the pinned clock.
     await expect(queue.getByText('Waiting 14h 4m')).toBeVisible();
     await expect(queue.getByRole('link', { name: 'Evidence' })).toHaveAttribute('href', `/app/incidents/${AWAITING_ID}`);
@@ -469,7 +469,7 @@ test.describe('dashboard', () => {
   test('an expired plan offers re-investigate on the card', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-22T09:20:00Z'));
     await createAccount(page);
-    const queue = page.getByRole('region', { name: 'Pending approvals' });
+    const queue = page.getByRole('region', { name: 'Waiting for your decision' });
     await expect(queue.getByText('Plan expired. Re-investigate to continue.')).toBeVisible();
     await expect(queue.getByRole('button', { name: 'Review plan' })).toHaveCount(0);
 
@@ -523,7 +523,7 @@ test.describe('dashboard', () => {
       await page.unroute('**/v1/**');
       await stubApi(page, { incidents: [...incidents] });
       await createAccount(page);
-      await expect(page.getByRole('region', { name: 'Pending approvals' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Waiting for your decision' })).toBeVisible();
       if (incidents.length) await expect(page.getByRole('region', { name: 'Recent pipeline runs' }).getByRole('table')).toBeVisible();
       // Rows slide into place (layout animation) when the row above changes height; measure once they have settled.
       await expect
@@ -547,12 +547,12 @@ test.describe('dashboard', () => {
           return a && b && Math.abs(a.top - b.top) < 1 ? Math.round(Math.abs(a.height - b.height)) : 0;
         });
         const scroller = document.querySelector('.ov .runs .table-scroll');
-        const action = document.querySelector('.ov .ov-row-action');
+        const action = document.querySelector('.ov [data-row="approvals"]');
         return {
           overlaps,
           widestBand: Math.max(0, ...bands),
           tableHidden: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
-          quiet: action?.classList.contains('quiet') ?? false,
+          quiet: action?.hasAttribute('data-quiet') ?? false,
           approvalsHeight: document.querySelector('.ov .approvals')?.getBoundingClientRect().height ?? 0,
         };
       });
@@ -610,8 +610,8 @@ test.describe('dashboard', () => {
   test('the key figures are real, explain themselves and open filtered views', async ({ page }) => {
     await createAccount(page);
     const figures = page.getByRole('region', { name: 'Key figures' });
-    // Six figures about incidents lead; the rest wait behind System notes.
-    await expect(figures.getByRole('listitem')).toHaveCount(6);
+    // Four figures lead (total, pending, recovery time, success rate); the rest wait behind System notes.
+    await expect(figures.getByRole('listitem')).toHaveCount(4);
     await expect(figures.getByText(/Engineering hours saved/)).toBeHidden();
 
     // Figures the product does not measure say so; they never show a number.
@@ -749,7 +749,7 @@ test.describe('dashboard', () => {
       [...document.querySelectorAll('.ov .ov-row')].map((row) => row.querySelector('section, details')?.className ?? ''),
     );
     expect(order[0]).toContain('approvals');
-    const banner = page.getByRole('region', { name: 'Pending approvals' });
+    const banner = page.getByRole('region', { name: 'Waiting for your decision' });
     await expect(banner.getByRole('button', { name: `Copy ${AWAITING_ID}` })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Review plan' })).toBeVisible();
 
@@ -771,5 +771,140 @@ test.describe('dashboard', () => {
     await expect(feed.getByRole('listitem')).toHaveCount(5);
     await expect(feed.getByRole('link', { name: 'All 13 events' })).toHaveAttribute('href', '/app/history');
     expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+
+  test('the overview shows the decision first, then the four named figures', async ({ page }) => {
+    await createAccount(page);
+    const decision = page.getByRole('region', { name: 'Waiting for your decision' });
+    const figures = page.getByRole('region', { name: 'Key figures' });
+    await expect(decision).toBeVisible();
+    await expect(figures).toBeVisible();
+    const above = (await decision.boundingBox())!.y < (await figures.boundingBox())!.y;
+    expect(above).toBe(true);
+    for (const name of ['Total incidents', 'Pending approvals', 'Mean time to recovery', 'Plan success rate']) {
+      await expect(figures.getByText(name, { exact: true })).toBeVisible();
+    }
+  });
+
+  test('the receipt page lists requests and checks in a table with monospace ids', async ({ page }) => {
+    await createAccount(page);
+    await page.goto(`/app/incidents/${RECOVERED_ID}/receipt`);
+    const table = page.getByRole('region', { name: 'Per-request outcomes' }).getByRole('table');
+    await expect(table).toBeVisible();
+    await expect(table.getByRole('row')).toHaveCount(3);
+    const family = await table.locator('tbody td').first().evaluate((node) => getComputedStyle(node).fontFamily);
+    expect(family.toLowerCase()).toMatch(/mono|menlo|consolas/);
+    expect(await table.evaluate((node) => getComputedStyle(node).tableLayout)).toBe('fixed');
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+  test('the receipt page is its own route: title, h1 focus, and deep links after sign-in', async ({ page }) => {
+    await createAccount(page);
+    await page.getByRole('button', { name: 'Account menu for Test Operator' }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL(/\/signin$/);
+
+    // A receipt link opened while signed out comes back to the receipt after sign-in.
+    await page.goto(`/app/incidents/${RECOVERED_ID}/receipt`);
+    await expect(page).toHaveURL(/\/signin$/);
+    await page.getByLabel('Work email').fill('operator@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('local-demo-pass-1');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(new RegExp(`/app/incidents/${RECOVERED_ID}/receipt$`));
+    await expect(page).toHaveTitle('Receipt | IncidentPilot');
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1).toContainText('Receipt');
+    await expect(h1).toBeFocused();
+    // Under the h1 the receipt's own heading is an h2, not an h3.
+    await expect(page.getByRole('heading', { level: 2, name: 'Recovery receipt' })).toBeVisible();
+  });
+
+  test('a receipt for an incident the API does not know, or an invalid id, says so', async ({ page }) => {
+    await createAccount(page);
+    await page.goto('/app/incidents/inc_unknown0000000000/receipt');
+    await expect(page.getByRole('heading', { name: 'This incident does not exist' })).toBeVisible();
+
+    // An id the router would never accept is a page that does not exist, not a blank workbench.
+    for (const path of ['/app/incidents/abc.def', '/app/incidents/abc.def/receipt', '/app/pipelines/abc.def']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeVisible();
+    }
+  });
+
+  test('a receipt that is not written yet fills in by itself', async ({ page }) => {
+    let calls = 0;
+    await page.route(`**/v1/incidents/${RECOVERED_ID}/receipt`, async (route) => {
+      calls += 1;
+      if (calls < 2) {
+        await route.fulfill({
+          status: 404,
+          json: { error: { code: 'RECEIPT_NOT_READY', message: 'receipt not written', retryable: true, request_id: null } },
+        });
+        return;
+      }
+      await route.fallback();
+    });
+    await createAccount(page);
+    await page.goto(`/app/incidents/${RECOVERED_ID}/receipt`);
+    await expect(page.getByText('The execution finished but the receipt is not written yet.')).toBeVisible();
+    // It asks again after a couple of seconds and shows the receipt without a reload.
+    await expect(page.getByRole('region', { name: 'Per-request outcomes' })).toBeVisible({ timeout: 15_000 });
+    expect(calls).toBeGreaterThanOrEqual(2);
+  });
+
+  test('buttons and inputs use the page font, not the browser default', async ({ page }) => {
+    await page.goto('/signin');
+    const input = page.getByLabel('Work email');
+    const button = page.getByRole('button', { name: 'Sign in' });
+    for (const control of [input, button]) {
+      const family = await control.evaluate((node) => getComputedStyle(node).fontFamily);
+      expect(family).toMatch(/Inter/);
+    }
+    await createAccount(page);
+    for (const control of [page.getByLabel('Period'), page.getByRole('button', { name: 'New run' })]) {
+      const family = await control.evaluate((node) => getComputedStyle(node).fontFamily);
+      expect(family).toMatch(/Inter/);
+    }
+  });
+
+  test('a key figure keeps its definition on screen at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await createAccount(page);
+    const figures = page.getByRole('region', { name: 'Key figures' });
+    const cells = figures.locator('li > a[aria-describedby], li > button[aria-describedby]');
+    const count = await cells.count();
+    expect(count).toBeGreaterThanOrEqual(4);
+    for (let i = 0; i < count; i += 1) {
+      await cells.nth(i).focus();
+      const tip = page.locator(`[id="${await cells.nth(i).getAttribute('aria-describedby')}"]`);
+      await expect(tip).toBeVisible();
+      const box = (await tip.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+      expect(await hasHorizontalOverflow(page)).toBe(false);
+    }
+  });
+
+  test('a network failure while deciding is not reported as a refusal', async ({ page }) => {
+    await createAccount(page);
+    await page.route(`**/v1/incidents/${AWAITING_ID}/decisions`, (route) => route.abort('failed'));
+    await page.goto(`/app/incidents/${AWAITING_ID}`);
+    await page.getByRole('button', { name: 'Approve plan' }).click();
+    await page.getByRole('button', { name: 'Confirm approval' }).click();
+    const alert = page.getByRole('alert').filter({ hasText: 'Could not reach the API' });
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText('may or may not have been recorded');
+    await expect(alert).not.toContainText('Refused');
+
+    // A real refusal still reads as one.
+    await page.unroute(`**/v1/incidents/${AWAITING_ID}/decisions`);
+    await page.route(`**/v1/incidents/${AWAITING_ID}/decisions`, (route) =>
+      route.fulfill({
+        status: 409,
+        json: { error: { code: 'PLAN_DIGEST_MISMATCH', message: 'plan digest does not match', retryable: false, request_id: null } },
+      }),
+    );
+    await page.getByRole('button', { name: 'Confirm approval' }).click();
+    const refusal = page.getByRole('alert').filter({ hasText: 'Plan fingerprint mismatch' });
+    await expect(refusal).toContainText('Refused');
   });
 });

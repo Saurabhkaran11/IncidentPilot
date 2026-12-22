@@ -11,7 +11,6 @@ import type { Period } from '../components/pipeline/derive';
 import {
   FAILED_RECOVERY_STATES,
   PERIODS,
-  activityBuckets,
   activityFeed,
   commandMetrics,
   previousPeriod,
@@ -26,8 +25,10 @@ import { PipelineStepper } from '../components/pipeline/PipelineStepper';
 import { RunsTable } from '../components/pipeline/RunsTable';
 import { ContextChip } from '../components/overview/PanelHead';
 import { progressOf, stagesFor } from '../components/pipeline/stages';
-import { GlassCard } from '../components/ui/GlassCard';
+import { Button } from '../components/ui/Button';
+import { cx } from '../components/ui/cx';
 import { StatusPill } from '../components/ui/StatusPill';
+import type { PillTone } from '../components/ui/StatusPill';
 import type { IncidentListState } from '../hooks';
 import { useEventLog, useNow } from '../hooks';
 import { revealVariants } from '../motion';
@@ -114,7 +115,6 @@ export function Overview({ capabilities, list, demo }: Props) {
     const earlier = previousPeriod(items, period, now);
     return earlier ? commandMetrics(earlier, log.byIncident, capabilities) : null;
   }, [items, period, now, log.byIncident, capabilities]);
-  const buckets = useMemo(() => activityBuckets(scoped, period, now), [scoped, period, now]);
   // Every event, newest first: the panel shows five and the link counts them all.
   const feed = useMemo(() => activityFeed(scoped, log.byIncident, Number.POSITIVE_INFINITY), [scoped, log.byIncident]);
   const durations = useMemo(() => {
@@ -183,69 +183,70 @@ export function Overview({ capabilities, list, demo }: Props) {
   };
 
   const closeReview = useCallback(() => setReviewId(null), []);
-
+  const nothingWaiting = waiting.length === 0 && !firstLoad;
 
   const live = capabilities?.mode === 'aws_live';
-  const nothingWaiting = waiting.length === 0 && !firstLoad;
   const labState = !runner.runId
-    ? { tone: 'neutral' as const, text: 'Not started' }
+    ? { tone: 'neutral' as PillTone, text: 'Not started' }
     : runner.submitted >= runner.total
-      ? { tone: 'green' as const, text: `${runner.total} requests sent` }
-      : { tone: 'blue' as const, text: `${runner.submitted}/${runner.total} requests sent` };
+      ? { tone: 'recovered' as PillTone, text: `${runner.total} requests sent` }
+      : { tone: 'progress' as PillTone, text: `${runner.submitted}/${runner.total} requests sent` };
 
   return (
     <main className="overview ov" id="content" tabIndex={-1}>
       <div className="overview-wrap">
-        <header className="overview-head ov-masthead glass">
-          <div className="overview-title">
-            <h1>Overview</h1>
-            <ul className="ov-context" aria-label="Workspace status">
-              <li className={error ? 'sync offline' : 'sync'}>
-                {/* Keyed on the sync time, so the ping plays once per real sync, not forever. */}
-                <span className="sync-dot" key={syncedAt ?? 0} aria-hidden="true" />
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line pb-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">Overview</h1>
+            <ul className="m-0 mt-2 flex list-none flex-wrap items-center gap-x-4 gap-y-1.5 p-0" aria-label="Workspace status">
+              <li className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
+                <span aria-hidden="true" className={cx('size-2 rounded-full', error ? 'bg-red-mark' : syncedAt ? 'bg-green-mark' : 'bg-line-strong')} />
                 {error ? 'Not syncing' : syncedLabel(syncedAt, now)}
               </li>
               {account?.workspace && (
                 <ContextChip icon={Building2} label="Workspace">
-                  <span className="overview-workspace">{account.workspace}</span>
+                  <span className="font-medium text-ink">{account.workspace}</span>
                 </ContextChip>
               )}
               {capabilities && (
                 <ContextChip icon={live ? Cloud : FlaskConical} label="Environment" tone={live ? 'live' : 'sim'}>
-                  {live ? 'Live AWS' : 'Simulation'}
+                  {live ? 'Live AWS' : 'Simulation mode'}
                 </ContextChip>
               )}
               {capabilities && (
                 <ContextChip icon={Radio} label="Investigator">
-                  {capabilities.agent_mode === 'stub' ? 'Rules-based investigator' : 'Model investigator'}
+                  {capabilities.agent_mode === 'stub' ? 'Rules-based investigator (read-only)' : 'Model investigator (read-only)'}
                 </ContextChip>
               )}
             </ul>
           </div>
-          <div className="overview-tools">
-            <label className="picker">
-              <span className="picker-icon" aria-hidden="true">
-                <Clock size={15} />
-              </span>
-              <span className="visually-hidden">Period</span>
-              <select value={period} onChange={(event) => setPeriod(event.target.value as Period)}>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative inline-flex h-8 items-center text-[13px] text-ink">
+              <Clock size={14} aria-hidden="true" className="pointer-events-none absolute left-2.5 text-ink-muted" />
+              <span className="sr-only">Period</span>
+              {/* The select is the one control: its own border, no box around it. */}
+              <select
+                className="h-8 cursor-pointer appearance-none rounded-control border border-line-control bg-surface py-0 pr-8 pl-8 text-[13px] text-ink hover:bg-subtle"
+                value={period}
+                onChange={(event) => setPeriod(event.target.value as Period)}
+              >
                 {PERIODS.map((option) => (
                   <option key={option.key} value={option.key}>
                     {option.label}
                   </option>
                 ))}
               </select>
-              <ChevronDown size={14} aria-hidden="true" className="picker-chevron" />
+              <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-2.5 text-ink-muted" />
             </label>
-            <button
-              type="button"
-              className="button primary"
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Plus size={14} aria-hidden="true" />}
               onClick={() => void newRun()}
               disabled={!capabilities || runner.busy !== null}
             >
-              <Plus size={16} aria-hidden="true" />
               {runner.busy === 'run' ? 'Creating run…' : 'New run'}
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -292,7 +293,7 @@ export function Overview({ capabilities, list, demo }: Props) {
           )}
 
           {/* What needs a person comes first; with nothing waiting it is one line. */}
-          <motion.div className={`ov-row ov-row-full ov-row-action${nothingWaiting ? ' quiet' : ''}`} {...ROW_LAYOUT}>
+          <motion.div className="ov-row ov-row-full" data-row="approvals" data-quiet={nothingWaiting || undefined} {...ROW_LAYOUT}>
             <PendingApprovals items={waiting} stages={stages} loading={firstLoad} onReview={setReviewId} onChanged={list.reload} />
           </motion.div>
 
@@ -301,7 +302,6 @@ export function Overview({ capabilities, list, demo }: Props) {
               metrics={metrics}
               previous={previous}
               comparison={comparison?.ms ? `previous ${comparison.label.replace(/^Last /, '').toLowerCase()}` : null}
-              buckets={buckets}
               loading={firstLoad || log.loading}
               failed={Boolean(error) && items.length === 0}
               scope={scope}
@@ -329,23 +329,23 @@ export function Overview({ capabilities, list, demo }: Props) {
           </motion.div>
 
           <motion.div className="ov-row ov-row-full" {...ROW_LAYOUT}>
-            <GlassCard as="details" compact className="lab" open={labOpen} onToggle={onLabToggle}>
-              <summary>
-                <span className="lab-icon" aria-hidden="true">
-                  <FlaskConical size={15} />
-                </span>
-                <span className="lab-title">Lab runner</span>
+            <details className="lab rounded-card border border-line bg-surface" open={labOpen} onToggle={onLabToggle}>
+              <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px]">
+                <FlaskConical size={15} aria-hidden="true" className="text-ink-muted" />
+                <span className="font-semibold text-ink">Lab runner</span>
                 <StatusPill tone={labState.tone}>{labState.text}</StatusPill>
-                <span className="lab-hint">Break the sample app on purpose, then watch it recover</span>
+                <span className="text-ink-faint">Break the sample app on purpose, then watch it recover</span>
               </summary>
-              {capabilities ? (
-                <PipelineRunner ref={runnerRef} runner={runner} embedded />
-              ) : (
-                <div aria-busy="true" aria-label="Loading pipeline runner">
-                  <div className="skeleton" style={{ height: 160 }} />
-                </div>
-              )}
-            </GlassCard>
+              <div className="border-t border-line p-4">
+                {capabilities ? (
+                  <PipelineRunner ref={runnerRef} runner={runner} embedded />
+                ) : (
+                  <div aria-busy="true" aria-label="Loading pipeline runner">
+                    <div className="skeleton" style={{ height: 160 }} />
+                  </div>
+                )}
+              </div>
+            </details>
           </motion.div>
 
           <motion.div className="ov-row ov-row-history" {...ROW_LAYOUT}>

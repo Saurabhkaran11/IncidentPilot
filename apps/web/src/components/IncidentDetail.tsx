@@ -9,7 +9,7 @@ import { DecisionSection } from './DecisionSection';
 import { DecisionBar } from './incidents/DecisionBar';
 import { EvidenceSection } from './EvidenceSection';
 import { ImpactSection } from './ImpactSection';
-import { ReceiptSection } from './ReceiptSection';
+import { ReceiptSection, receiptExpected } from './ReceiptSection';
 
 const SECTIONS = [
   { id: 'impact-heading', label: 'Impact' },
@@ -144,9 +144,11 @@ export function IncidentDetail({
       <EvidenceSection incidentId={incident.incident_id} diagnosis={incident.diagnosis} />
       <DecisionSection incident={incident} onChanged={onChanged} />
       <ReceiptSection incident={incident} />
-      <p>
-        <a href={paths.receipt(incident.incident_id)}>Open receipt page</a>
-      </p>
+      {receiptExpected(incident) && (
+        <p>
+          <a href={paths.receipt(incident.incident_id)}>Open receipt page</a>
+        </p>
+      )}
     </>
   );
 }

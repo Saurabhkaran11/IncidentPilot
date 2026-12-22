@@ -4,21 +4,10 @@ import { ApiError, api, newIdempotencyKey } from '../api';
 import { formatCountdown, formatDateTime } from '../format';
 import { useNow } from '../hooks';
 import type { Incident, PlanResponse } from '../types';
-
-/**
- * A refused decision is never retried silently. Each of these codes gets its
- * own explanation of *what changed*, and the only way forward is to reload and
- * look at the new plan.
- */
-const REFUSAL_EXPLANATIONS: Record<string, string> = {
-  STALE_PLAN: 'This plan was superseded by a newer investigation. Reload to see the current plan.',
-  PLAN_DIGEST_MISMATCH:
-    'The plan stored on the server is not the plan shown here. Reload and review the current plan before approving.',
-  STALE_INCIDENT_VERSION:
-    'The incident changed after this page loaded, so your approval would have applied to an older picture of it. Reload and review what changed.',
-  PLAN_EXPIRED: 'This plan expired before it was approved. Run a new investigation to get a fresh plan.',
-  DECISION_CONFLICT: 'This plan already has a decision recorded, or the incident is no longer awaiting one.',
-};
+import { refusalFor } from './refusals';
+import { Button } from './ui/Button';
+import { DiffRow } from './ui/DiffRow';
+import { RefusalRow } from './ui/RefusalRow';
 
 interface Props {
   incident: Incident;
@@ -117,22 +106,20 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
       </header>
       <div className="section-body">
         {refusal && (
-          <div className="alert error" role="alert">
-            <span aria-hidden="true">!</span>
-            <div className="body">
-              <h4>Refused: {refusal.code}</h4>
-              <p>{refusal.message}</p>
-              <p>{REFUSAL_EXPLANATIONS[refusal.code] ?? 'Reload the incident and review it again.'}</p>
-              <button
-                type="button"
-                className="button small"
+          <div role="alert" className="mb-4 rounded-card border border-red-line bg-red-soft">
+            <ul className="m-0 list-none p-0">
+              <RefusalRow item={refusalFor(refusal)} headingLevel="h4" />
+            </ul>
+            <div className="border-t border-red-line px-4 py-2.5">
+              <Button
+                size="sm"
                 onClick={() => {
                   setRefusal(null);
                   onChanged();
                 }}
               >
                 Reload incident
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -220,21 +207,13 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
         {plan && (
           <>
             <div className="field-label">Exact change</div>
-            <div className="change-line">
-              <span>{plan.plan.function_name}</span>
-              <span className="arrow" aria-hidden="true">
-                /
-              </span>
-              <span>alias {plan.plan.alias_name}</span>
-              <span className="arrow" aria-hidden="true">
-                →
-              </span>
-              <span className="from">version {plan.plan.from_version}</span>
-              <span className="arrow" aria-hidden="true">
-                →
-              </span>
-              <span className="to">version {plan.plan.to_version}</span>
-            </div>
+            <dl className="m-0 rounded-control bg-subtle px-3 py-2.5">
+              <DiffRow
+                label={`${plan.plan.function_name} · alias ${plan.plan.alias_name}`}
+                from={`version ${plan.plan.from_version}`}
+                to={`version ${plan.plan.to_version}`}
+              />
+            </dl>
             <p className="state-blurb">{plan.presentation.action}</p>
 
             <div className="field-label">
@@ -276,14 +255,9 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
                 <div className="body">
                   <h4>Plan expired</h4>
                   <p>An expired plan cannot be approved. Run a new investigation to prepare a fresh one.</p>
-                  <button
-                    type="button"
-                    className="button small"
-                    onClick={() => void reinvestigate()}
-                    disabled={submitting !== null}
-                  >
+                  <Button size="sm" onClick={() => void reinvestigate()} disabled={submitting !== null}>
                     Re-investigate
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -293,47 +267,39 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
                 <p className="confirmation" id="approve-confirmation">
                   {plan.presentation.confirmation}
                 </p>
-                {confirming ? (
-                  <div className="decision-actions sticky">
-                    <button
-                      type="button"
-                      className="button primary"
-                      onClick={() => void decide('approve')}
-                      disabled={submitting !== null}
-                      aria-describedby="approve-confirmation"
-                    >
-                      {submitting === 'approve' ? 'Approving…' : 'Confirm approval'}
-                    </button>
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() => setConfirming(false)}
-                      disabled={submitting !== null}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <div className="decision-actions sticky">
-                    <button
-                      type="button"
-                      className="button primary"
-                      onClick={() => setConfirming(true)}
-                      disabled={submitting !== null}
-                      aria-describedby="approve-confirmation"
-                    >
-                      Approve this plan
-                    </button>
-                    <button
-                      type="button"
-                      className="button danger"
-                      onClick={() => void decide('reject')}
-                      disabled={submitting !== null}
-                    >
-                      {submitting === 'reject' ? 'Rejecting…' : 'Reject'}
-                    </button>
-                  </div>
-                )}
+                {/* Pinned to the bottom of the pane on a phone and sticky in the page, so the decision is never off screen. */}
+                <div className="decision-actions sticky bottom-0 z-10 -mx-1 mt-4 border-t border-line bg-surface px-1 py-3">
+                  {confirming ? (
+                    <>
+                      <Button
+                        variant="primary"
+                        onClick={() => void decide('approve')}
+                        busy={submitting === 'approve'}
+                        disabled={submitting !== null}
+                        aria-describedby="approve-confirmation"
+                      >
+                        {submitting === 'approve' ? 'Approving…' : 'Confirm approval'}
+                      </Button>
+                      <Button onClick={() => setConfirming(false)} disabled={submitting !== null}>
+                        Cancel
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant="primary"
+                        onClick={() => setConfirming(true)}
+                        disabled={submitting !== null}
+                        aria-describedby="approve-confirmation"
+                      >
+                        Approve plan
+                      </Button>
+                      <Button variant="danger" onClick={() => void decide('reject')} busy={submitting === 'reject'} disabled={submitting !== null}>
+                        {submitting === 'reject' ? 'Rejecting…' : 'Reject'}
+                      </Button>
+                    </>
+                  )}
+                </div>
               </>
             )}
 
@@ -348,14 +314,9 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
 
         {(incident.state === 'rejected' || incident.state === 'needs_information') && (
           <div className="decision-actions" style={{ marginTop: 14 }}>
-            <button
-              type="button"
-              className="button"
-              onClick={() => void reinvestigate()}
-              disabled={submitting !== null}
-            >
+            <Button onClick={() => void reinvestigate()} disabled={submitting !== null}>
               {submitting === 'investigate' ? 'Queueing…' : 'Start a new investigation'}
-            </button>
+            </Button>
           </div>
         )}
       </div>

@@ -1,91 +1,6 @@
-/* Shared workspace primitives: GlassCard, StatusPill, EmptyAwareGrid.
-   Every colour comes from the theme tokens, so Porcelain and Obsidian both
-   work without overrides here. */
+/* Cascade layers, lowest first. tokens.css declares the same order. */
+@layer theme, base, components, utilities;
 
-/* ------------------------------------------------------------ glass card */
-
-.ui-card {
-  --gc-rim: var(--glass-border, var(--dash-hairline));
-  position: relative;
-  min-width: 0;
-  padding: 16px 20px;
-  border: 1px solid var(--gc-rim);
-  border-radius: var(--ov-radius, 16px);
-  background-color: var(--glass-fill-solid, var(--dash-surface));
-  box-shadow: var(--glass-specular, none), var(--glass-shadow, none);
-  color: var(--dash-text);
-}
-
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .ui-card {
-    background-color: var(--glass-fill, var(--dash-surface));
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    backdrop-filter: blur(12px) saturate(150%);
-  }
-}
-
-.ui-card.compact {
-  padding: 10px 16px;
-}
-
-.ui-card.tone-amber {
-  --gc-rim: color-mix(in srgb, var(--sem-amber) 45%, var(--glass-border, transparent));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sem-amber) 9%, transparent), transparent 60%);
-}
-
-.ui-card.tone-red {
-  --gc-rim: color-mix(in srgb, var(--sem-red) 45%, var(--glass-border, transparent));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sem-red) 8%, transparent), transparent 60%);
-}
-
-.ui-card.tone-blue {
-  --gc-rim: color-mix(in srgb, var(--sem-blue) 35%, var(--glass-border, transparent));
-}
-
-.ui-card.tone-green {
-  --gc-rim: color-mix(in srgb, var(--sem-green) 35%, var(--glass-border, transparent));
-}
-
-/* A glass card that is a <details>: its summary is the one-line header. */
-details.ui-card > summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-  list-style: none;
-  cursor: pointer;
-  border-radius: 8px;
-}
-
-details.ui-card > summary::-webkit-details-marker {
-  display: none;
-}
-
-details.ui-card > summary::after {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-left: auto;
-  border-right: 2px solid var(--dash-muted-strong);
-  border-bottom: 2px solid var(--dash-muted-strong);
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 180ms ease;
-}
-
-details.ui-card[open] > summary::after {
-  transform: translateY(2px) rotate(-135deg);
-}
-
-details.ui-card > summary:focus-visible {
-  outline: 2px solid var(--sem-blue);
-  outline-offset: 4px;
-}
-
-details.ui-card[open] > summary {
-  margin-bottom: 14px;
-}
 
 /* ----------------------------------------------------------- status pill */
 
@@ -135,33 +50,6 @@ details.ui-card[open] > summary {
   border-color: transparent;
   background: var(--tint-blue);
   color: var(--on-tint-blue);
-}
-
-/* ------------------------------------------------------ empty-aware grid */
-
-.ea-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(var(--ea-min, 240px), 100%), 1fr));
-  gap: var(--ov-gap-tight, 12px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ea-cell {
-  min-width: 0;
-}
-
-.ea-empty {
-  margin: 0;
-  color: var(--dash-muted);
-  font-size: var(--fs-sm, 13px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  details.ui-card > summary::after {
-    transition: none;
-  }
 }
 
 /* --------------------------------------------------------------- copy id */

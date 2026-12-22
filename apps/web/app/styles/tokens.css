@@ -169,6 +169,20 @@ time,
   font-variant-numeric: tabular-nums;
 }
 
+/* Without Tailwind's preflight, form controls would keep the browser's own
+   font. Inherit the page's (Inter) instead; legacy rules that set their own
+   font are unlayered and still win. */
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+}
+
 /* One visible focus ring everywhere a keyboard can land. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-focus);
@@ -182,7 +196,8 @@ time,
  * depth from the tokens above. Remove a line here once nothing uses that
  * variable any more.
  */
-:root {
+:root,
+.app[data-theme='dark'] {
   --canvas: var(--color-canvas);
   --surface: var(--color-surface);
   --sunken: var(--color-subtle);
@@ -229,6 +244,14 @@ time,
   --sans: var(--font-sans);
   --mono: var(--font-mono);
   --dash-font: var(--font-sans);
+}
+
+/* The legacy dark block in styles.css sets its own amber, green, red, blue,
+   border and text variables with the same specificity as the line above. This
+   sheet loads later, so its dark values win and the older Badge and the new
+   StatusPill show identical colours. The ring is the one literal colour. */
+.app[data-theme='dark'] {
+  --blue-ring: rgb(143 176 255 / 0.4);
 }
 
 :root,

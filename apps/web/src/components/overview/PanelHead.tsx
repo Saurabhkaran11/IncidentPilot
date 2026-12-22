@@ -37,12 +37,22 @@ export function PanelHead({
   );
 }
 
-/** A small labelled fact for the page header: an icon, a label for screen readers, a value. */
+/**
+ * A small labelled fact for the page header: an icon, a label for screen
+ * readers, a value. The environment is drawn as a bordered tag (blue for
+ * simulation, amber for live AWS) so it is never missed.
+ */
 export function ContextChip({ icon: Icon, label, children, tone }: { icon: LucideIcon; label: string; children: ReactNode; tone?: 'live' | 'sim' | 'offline' }) {
+  const tagged =
+    tone === 'live'
+      ? 'rounded-control border border-amber-line bg-amber-soft px-1.5 py-0.5 font-medium text-amber'
+      : tone === 'sim'
+        ? 'rounded-control border border-blue-line bg-blue-soft px-1.5 py-0.5 font-medium text-blue'
+        : 'text-ink-muted';
   return (
-    <li className={`context-chip${tone ? ` ${tone}` : ''}`}>
+    <li className={`inline-flex items-center gap-1.5 text-[13px] ${tagged}`}>
       <Icon size={14} aria-hidden="true" />
-      <span className="visually-hidden">{label}: </span>
+      <span className="sr-only">{label}: </span>
       {children}
     </li>
   );

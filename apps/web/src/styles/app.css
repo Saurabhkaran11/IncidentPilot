@@ -306,10 +306,6 @@ html:has(.app[data-theme='dark']) {
   text-overflow: ellipsis;
 }
 
-.theme-toggle {
-  color: var(--dash-muted-strong);
-}
-
 .nav-count {
   min-width: 20px;
   padding: 1px 6px;
@@ -686,12 +682,15 @@ html:has(.app[data-theme='dark']) {
   margin-inline: auto;
 }
 
-.overview h1,
-.overview h2,
-.overview h3 {
-  font-family: var(--dash-font);
-  letter-spacing: -0.02em;
-  color: var(--dash-text);
+/* In the base layer so a utility on a heading (text-ink-muted ...) wins. */
+@layer base {
+  .overview h1,
+  .overview h2,
+  .overview h3 {
+    font-family: var(--dash-font);
+    letter-spacing: -0.02em;
+    color: var(--dash-text);
+  }
 }
 
 /* Page header: title and sync state left, tools right. */
@@ -719,68 +718,6 @@ html:has(.app[data-theme='dark']) {
   margin: 0;
   font-size: var(--fs-md);
   color: var(--dash-muted-strong);
-}
-
-.sync {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 10px 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--tint-green);
-  color: var(--on-tint-green);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.sync.offline {
-  background: var(--tint-coral);
-  color: var(--on-tint-coral);
-}
-
-.sync-dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.sync:not(.offline) .sync-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: currentColor;
-  /* Once per sync: the dot is re-keyed on each successful poll. */
-  animation: sync-ping 1.6s var(--ease-out) 1 both;
-}
-
-@keyframes sync-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  70%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-.overview-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.overview-tools .button {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border-color: var(--dash-hairline-strong);
-  font-weight: 600;
 }
 
 /* A native select dressed as a pill, so keyboard and screen readers get the
@@ -1520,10 +1457,6 @@ html:has(.app[data-theme='dark']) {
   font-size: var(--fs-md);
 }
 
-.demo-slot {
-  scroll-margin: 24px;
-}
-
 /* First run */
 .first-run {
   display: grid;
@@ -1535,16 +1468,6 @@ html:has(.app[data-theme='dark']) {
   border-radius: var(--dash-radius);
   background: var(--dash-surface);
   box-shadow: var(--dash-shadow);
-}
-
-.first-run-copy h2 {
-  font-size: var(--fs-2xl);
-  margin-bottom: 8px;
-}
-
-.first-run-copy p {
-  color: var(--dash-muted-strong);
-  max-width: 52ch;
 }
 
 .first-run > * {
@@ -1658,25 +1581,8 @@ html:has(.app[data-theme='dark']) {
     padding: 0;
   }
 
-
   .overview {
     padding: 20px 12px 56px;
-  }
-
-  .overview-tools {
-    width: 100%;
-  }
-
-  .overview-tools .picker {
-    flex: 1 1 140px;
-  }
-
-  .overview-tools .picker select {
-    width: 100%;
-  }
-
-  .overview-tools .button {
-    flex: 1 1 140px;
   }
 
   .kpis {
@@ -1745,7 +1651,6 @@ html:has(.app[data-theme='dark']) {
     transition: none;
   }
 
-  .sync-dot::after,
   .cmdk[open] {
     animation: none !important;
   }
@@ -1764,16 +1669,6 @@ html:has(.app[data-theme='dark']) {
 
 .overview .card {
   border-radius: var(--dash-radius);
-}
-
-.overview-tools .button.primary {
-  background: var(--console-primary);
-  border-color: var(--console-primary);
-}
-
-.overview-tools .button.primary:hover {
-  background: var(--console-primary-hover);
-  border-color: var(--console-primary-hover);
 }
 
 .overview .button.primary.small,
@@ -1839,43 +1734,6 @@ html:has(.app[data-theme='dark']) {
   gap: 6px;
   margin: 2px 0 4px;
   font-weight: 600;
-}
-
-/* Sub-tabs: Pipeline / Metrics */
-.subtabs {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--dash-hairline);
-}
-
-.subtabs button {
-  position: relative;
-  padding: 10px 0;
-  min-height: 44px;
-  border: 0;
-  background: none;
-  font: 600 var(--fs-md) / 1 var(--dash-font);
-  color: var(--dash-muted);
-  cursor: pointer;
-}
-
-.subtabs button:hover {
-  color: var(--dash-text);
-}
-
-.subtabs button[aria-selected='true'] {
-  color: var(--dash-text);
-}
-
-.subtabs button[aria-selected='true']::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--console-primary);
 }
 
 .pipeline-view,
@@ -2296,14 +2154,6 @@ html:has(.app[data-theme='dark']) {
   font-size: var(--fs-sm);
 }
 
-.approval-list {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .approval {
   display: grid;
   gap: 14px;
@@ -2314,63 +2164,9 @@ html:has(.app[data-theme='dark']) {
   background: var(--dash-surface);
 }
 
-.approval-main {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-
-.approval-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .approval-id {
   font-size: var(--fs-sm);
   font-weight: 600;
-}
-
-.approval-title {
-  margin: 0;
-  font-weight: 600;
-}
-
-.approval-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--dash-muted-strong);
-  font-variant-numeric: tabular-nums;
-}
-
-.approval-diff {
-  margin: 0 0 4px;
-  font-size: var(--fs-sm);
-  color: var(--dash-muted-strong);
-}
-
-.approval-diff .from,
-.approval-diff .to {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 4px;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-weight: 600;
-}
-
-.approval-diff .from {
-  background: var(--tint-red);
-  color: var(--on-tint-red);
-  text-decoration: line-through;
-}
-
-.approval-diff .to {
-  background: var(--tint-green);
-  color: var(--on-tint-green);
 }
 
 .sla {
@@ -2387,52 +2183,6 @@ html:has(.app[data-theme='dark']) {
   font-weight: 500;
   color: var(--dash-muted);
 }
-
-.mini-timeline {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-xs);
-}
-
-.mini-timeline li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 0;
-  color: var(--dash-muted-strong);
-}
-
-.mini-timeline li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 15px;
-  height: 10px;
-  width: 1px;
-  background: var(--dash-hairline-strong);
-}
-
-.mini-dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid var(--dash-hairline-strong);
-  background: var(--dash-surface);
-}
-
-.mini-timeline .status-done .mini-dot { background: var(--sem-green); border-color: var(--sem-green); }
-.mini-timeline .status-active .mini-dot { background: var(--sem-blue); border-color: var(--sem-blue); }
-.mini-timeline .status-waiting .mini-dot { background: var(--sem-amber); border-color: var(--sem-amber); }
-.mini-timeline .status-halted .mini-dot { background: var(--sem-red); border-color: var(--sem-red); }
-.mini-timeline .status-waiting,
-.mini-timeline .status-active,
-.mini-timeline .status-halted { font-weight: 700; color: var(--dash-text); }
-.mini-timeline .status-upcoming { color: var(--dash-muted); }
 
 /* ------------------------------------------------------------ runs table */
 .card-head-tools {
@@ -2706,10 +2456,6 @@ html:has(.app[data-theme='dark']) {
   justify-items: start;
 }
 
-.slideover .mini-timeline {
-  margin-top: 12px;
-}
-
 .drawer-title {
   margin: 0;
   font-weight: 700;
@@ -2852,11 +2598,6 @@ dl.facts.two {
   color: var(--sem-green);
 }
 
-/* ------------------------------------------------------- console pages */
-.overview-wrap.narrow {
-  width: min(960px, 100%);
-}
-
 .page-intro {
   max-width: 68ch;
 }
@@ -2995,7 +2736,6 @@ dl.facts.two {
 
 /* ============================================== command centre and pages */
 
-.app .brand,
 .app .button.primary {
   color: var(--on-console-primary);
 }
@@ -3014,21 +2754,6 @@ dl.facts.two {
   background: var(--skeleton);
   border-color: var(--border);
   color: var(--text-faint);
-}
-
-/* A primary action in flight is working, not unavailable, so it keeps its
-   fill. This has to sit above the generic disabled rule, which would grey it. */
-.app .button.primary.is-busy:disabled {
-  background: var(--console-primary-hover);
-  border-color: var(--console-primary-hover);
-  color: var(--on-console-primary);
-}
-
-/* The logo pill is a fill behind white text, so in midnight it takes the fill
-   token and not --blue, which there is the bright text blue. The light theme
-   keeps its indigo pill. */
-.app[data-theme='dark'] .brand {
-  background: var(--console-primary);
 }
 
 .overview {
@@ -3153,11 +2878,6 @@ button.tile:active {
   color: var(--on-tint-amber);
 }
 
-/* Runs table and activity side by side */
-.workspace.wide {
-  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
-}
-
 .feed .card-head h2 {
   display: inline-flex;
   align-items: center;
@@ -3238,26 +2958,6 @@ button.tile:active {
   font-variant-numeric: tabular-nums;
 }
 
-/* Approval card facts */
-.approval-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 12px;
-  width: 100%;
-  margin: 4px 0 6px;
-  font-size: var(--fs-xs);
-}
-
-.approval-facts dt {
-  color: var(--dash-muted);
-}
-
-.approval-facts dd {
-  margin: 1px 0 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 /* Waiting stages breathe in amber; running stages carry a moving sheen. */
 @keyframes amber-pulse {
   0% { box-shadow: 0 0 0 0 rgba(245, 184, 61, 0.45); }
@@ -3275,8 +2975,7 @@ button.tile:active {
 }
 
 .stage.status-waiting .stage-n,
-.graph-node.status-waiting .graph-dot,
-.mini-timeline .status-waiting .mini-dot {
+.graph-node.status-waiting .graph-dot {
   animation: amber-pulse 2s var(--ease-out) infinite;
 }
 
@@ -3621,12 +3320,6 @@ button.tile:active {
   align-content: start;
 }
 
-.agent.unbuilt {
-  border-style: dashed;
-  box-shadow: none;
-  background: transparent;
-}
-
 .agent-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -3647,11 +3340,6 @@ button.tile:active {
   border-radius: 9px;
   background: var(--tint-indigo);
   color: var(--on-tint-indigo);
-}
-
-.agent.unbuilt .agent-icon {
-  background: var(--nav-active);
-  color: var(--dash-muted);
 }
 
 .agent-role {
@@ -3741,8 +3429,7 @@ button.tile:active {
   gap: 8px;
 }
 
-.search-field,
-.select-field select {
+.search-field {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -3765,14 +3452,9 @@ button.tile:active {
   outline: none;
 }
 
-.search-field:focus-within,
-.select-field select:focus-visible {
+.search-field:focus-within {
   outline: 2px solid var(--sem-blue);
   outline-offset: 1px;
-}
-
-.select-field select {
-  color: var(--dash-text);
 }
 
 .muted-cell {
@@ -3793,10 +3475,6 @@ button.tile:active {
 @media (max-width: 1180px) {
   .tiles.secondary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .workspace.wide {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3917,10 +3595,6 @@ button.tile:active {
     font-size: 24px;
   }
 
-  .approval-facts {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
   .node-facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -3937,13 +3611,12 @@ button.tile:active {
 
 @media (prefers-reduced-motion: reduce) {
   .stage.status-waiting .stage-n,
-  .graph-node.status-waiting .graph-dot,
-  .mini-timeline .status-waiting .mini-dot,
-  .stage.status-active .stage-button,
-  .graph-node.status-active button,
-  .graph-edge,
-  .handoff-track li.working .handoff-node,
-  .handoff-track li.waiting .handoff-node {
+.graph-node.status-waiting .graph-dot,
+.stage.status-active .stage-button,
+.graph-node.status-active button,
+.graph-edge,
+.handoff-track li.working .handoff-node,
+.handoff-track li.waiting .handoff-node {
     animation: none;
   }
 
@@ -4014,81 +3687,11 @@ th.num .sort-button {
   border-radius: 999px;
 }
 
-/* KPI trend lines. */
-.sparkline {
-  flex: none;
-  overflow: visible;
-  color: var(--sem-blue);
-}
-
-.sparkline polyline {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: spark-draw 0.9s var(--ease-out) 1 both;
-}
-
-.sparkline circle {
-  fill: currentColor;
-}
-
-@keyframes spark-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
 /* Plan lifetime ring on the approval card. */
 .sla {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-}
-
-.expiry-ring {
-  flex: none;
-  transform: rotate(-90deg);
-}
-
-.expiry-ring circle {
-  fill: none;
-  stroke-width: 2.5;
-}
-
-.expiry-ring .track {
-  stroke: var(--dash-hairline-strong, var(--dash-hairline));
-}
-
-.expiry-ring .fill {
-  stroke: currentColor;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear;
-}
-
-.approval.is-expired {
-  box-shadow: inset 3px 0 0 var(--sem-red);
-}
-
-.approval-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.approval-actions .button svg {
-  margin-right: 2px;
-}
-
-.approval-refusal {
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--on-tint-red);
 }
 
 .feed-app {
@@ -4127,12 +3730,7 @@ th.num .sort-button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sparkline polyline,
-  .sync:not(.offline) .sync-dot::after {
-    animation: none;
-  }
 
-  .expiry-ring .fill,
   .sort-button .sort-idle {
     transition: none;
   }
@@ -4292,9 +3890,4 @@ th.num .sort-button {
 
 .setting-row > .status-pill {
   flex: none;
-}
-
-/* Placeholder while a screen's file downloads: holds the space so the shell doesn't jump */
-.screen-loading {
-  min-height: 60vh;
 }

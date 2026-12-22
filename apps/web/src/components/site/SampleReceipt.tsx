@@ -2,6 +2,10 @@ import { Check, Copy } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { Button } from '../ui/Button';
+import { ReceiptTable } from '../ui/ReceiptTable';
+import { StatusPill } from '../ui/StatusPill';
+
 /**
  * ILLUSTRATIVE DATA. The receipt the landing page's simulated incident ends
  * on. Its fields follow the Receipt model in packages/domain/models.py and
@@ -10,10 +14,13 @@ import type { ReactNode } from 'react';
  * shown here in an `approval` block joined in for the example, and the
  * caption says so. IDs, hashes and timings are made up.
  */
+/** The incident the landing page's simulation is about; the receipt below belongs to it. */
+export const SIM_INCIDENT_ID = 'inc_3X8PZ6WD0B';
+
 const RECEIPT = {
   schema_version: '1.0',
   receipt_id: 'rcp_7Q2M9C4K1F',
-  incident_id: 'inc_3X8PZ6WD0B',
+  incident_id: SIM_INCIDENT_ID,
   mode: 'fixture',
   outcome: 'recovered',
   plan_id: 'pln_4N0B7R2T5H',
@@ -57,19 +64,19 @@ function highlight(source: string): ReactNode[] {
     if (string !== undefined && colon !== undefined) {
       out.push(
         <Fragment key={index}>
-          <span className="json-key">{string}</span>
+          <span className="text-brand">{string}</span>
           {colon}
         </Fragment>,
       );
     } else if (string !== undefined) {
       out.push(
-        <span key={index} className="json-string">
+        <span key={index} className="text-green">
           {string}
         </span>,
       );
     } else {
       out.push(
-        <span key={index} className={bool !== undefined || whole === 'null' ? 'json-literal' : 'json-number'}>
+        <span key={index} className={bool !== undefined || whole === 'null' ? 'text-amber' : 'text-blue'}>
           {whole}
         </span>,
       );
@@ -96,26 +103,72 @@ export function SampleReceipt() {
   };
 
   return (
-    <section className="receipt" aria-labelledby="sim-receipt-title">
-      <header className="receipt-head">
-        <div>
-          <h3 id="sim-receipt-title">Sample recovery receipt</h3>
-          <p>
+    <section
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4"
+      aria-labelledby="sim-receipt-title"
+    >
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 max-w-prose">
+          <h3 id="sim-receipt-title" className="text-sm font-semibold text-ink">
+            Sample recovery receipt
+          </h3>
+          <p className="mt-1 mb-0 text-xs text-ink-muted">
             Fields follow the receipt schema. The approval block, with the plan fingerprint, is joined in for this
             example; IDs and timings are made up.
           </p>
         </div>
-        <button type="button" className="receipt-copy" onClick={copy}>
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        <Button size="sm" onClick={copy} icon={copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}>
           {copied ? 'Copied' : 'Copy JSON'}
-        </button>
+        </Button>
       </header>
-      {/* Scrollable, so it must be reachable from the keyboard. */}
-      <pre className="receipt-code" tabIndex={0} aria-label="Sample receipt as JSON">
-        <code>{HIGHLIGHTED}</code>
-      </pre>
+
+      <ReceiptTable
+        label="Per-request outcomes"
+        rows={RECEIPT.requests}
+        rowKey={(row) => row.request_id}
+        minWidth={420}
+        columns={[
+          { key: 'id', header: 'Request ID', width: '40%', mono: true, cell: (row) => row.request_id },
+          {
+            key: 'outcome',
+            header: 'Outcome',
+            width: '30%',
+            cell: (row) => <StatusPill tone="recovered">{row.outcome === 'completed' ? 'Completed' : row.outcome}</StatusPill>,
+          },
+          { key: 'result', header: 'Result ID', mono: true, cell: (row) => row.result_id },
+        ]}
+      />
+
+      <ReceiptTable
+        label="Verification checks"
+        rows={RECEIPT.verification}
+        rowKey={(row) => row.check}
+        minWidth={520}
+        columns={[
+          { key: 'check', header: 'Check', width: '34%', mono: true, cell: (row) => row.check },
+          {
+            key: 'passed',
+            header: 'Result',
+            width: '18%',
+            cell: (row) => <StatusPill tone={row.passed ? 'recovered' : 'attention'}>{row.passed ? 'Passed' : 'Failed'}</StatusPill>,
+          },
+          { key: 'details', header: 'Detail', mono: true, wrap: true, cell: (row) => row.details },
+        ]}
+      />
+
+      <div>
+        <p className="m-0 mb-1.5 text-xs font-medium text-ink-muted">The same receipt as JSON</p>
+        {/* Scrollable, so it must be reachable from the keyboard. */}
+        <pre
+          className="m-0 max-h-72 overflow-auto rounded-control border border-line bg-subtle p-3 font-mono text-xs leading-5 text-ink"
+          tabIndex={0}
+          aria-label="Sample receipt as JSON"
+        >
+          <code>{HIGHLIGHTED}</code>
+        </pre>
+      </div>
       {/* aria-live rather than role="status": the card already has one status region. */}
-      <span className="visually-hidden" aria-live="polite">
+      <span className="sr-only" aria-live="polite">
         {copied ? 'Receipt copied to the clipboard.' : ''}
       </span>
     </section>

@@ -13,12 +13,17 @@
  */
 
 import { AnimatePresence, motion, useInView } from 'motion/react';
-import { Check, ChevronDown, CircleAlert, FileJson, LoaderCircle, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, FileJson, LoaderCircle, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { DURATION, EASE_OUT, itemVariants, revealVariants, usePrefersReducedMotion } from '../../motion';
-import { Button } from '../Button';
-import { SampleReceipt } from './SampleReceipt';
+import { EASE_OUT, itemVariants, revealVariants, usePrefersReducedMotion } from '../../motion';
+import { ApprovalCard, ApprovalCardHeader } from '../ui/ApprovalCard';
+import { Button } from '../ui/Button';
+import { cx } from '../ui/cx';
+import { ReceiptTable } from '../ui/ReceiptTable';
+import { StatusPill } from '../ui/StatusPill';
+import type { PillTone } from '../ui/StatusPill';
+import { SIM_INCIDENT_ID, SampleReceipt } from './SampleReceipt';
 
 type Phase =
   | 'failing'
@@ -54,14 +59,14 @@ const STAGES: { label: string; phases: Phase[] }[] = [
   { label: 'Verify', phases: ['applying', 'canary', 'replaying', 'recovered', 'rejected', 'expired'] },
 ];
 
-const STATUS: Record<Phase, { label: string; tone: 'bad' | 'busy' | 'pending' | 'good' | 'neutral' }> = {
-  failing: { label: 'Detected', tone: 'bad' },
-  investigating: { label: 'Investigating', tone: 'busy' },
-  awaiting: { label: 'Awaiting approval', tone: 'pending' },
-  applying: { label: 'Applying rollback', tone: 'busy' },
-  canary: { label: 'Running canary', tone: 'busy' },
-  replaying: { label: 'Replaying requests', tone: 'busy' },
-  recovered: { label: 'Receipt generated', tone: 'good' },
+const STATUS: Record<Phase, { label: string; tone: PillTone }> = {
+  failing: { label: 'Detected', tone: 'attention' },
+  investigating: { label: 'Investigating', tone: 'progress' },
+  awaiting: { label: 'Awaiting approval', tone: 'awaiting' },
+  applying: { label: 'Applying rollback', tone: 'progress' },
+  canary: { label: 'Running canary', tone: 'progress' },
+  replaying: { label: 'Replaying requests', tone: 'progress' },
+  recovered: { label: 'Receipt generated', tone: 'recovered' },
   rejected: { label: 'Rejected', tone: 'neutral' },
   expired: { label: 'Expired', tone: 'neutral' },
 };
@@ -99,9 +104,35 @@ const OUTCOME: Record<'recovered' | 'rejected' | 'expired', { label: string; res
 
 const PLAN_LIFETIME_SECONDS = 600;
 
-function formatClock(seconds: number): string {
-  const safe = Math.max(0, seconds);
-  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+type RequestState = 'ok' | 'failed' | 'pending';
+
+/** The three affected requests and where each one stands. Fixed columns: a status changing moves nothing. */
+function RequestTable({ state, replaying }: { state: (index: number) => RequestState; replaying: boolean }) {
+  return (
+    <ReceiptTable
+      label="Affected requests"
+      rows={REQUESTS.map((id, index) => ({ id, state: state(index) }))}
+      rowKey={(row) => row.id}
+      minWidth={260}
+      columns={[
+        { key: 'id', header: 'Request ID', width: '55%', mono: true, cell: (row) => row.id },
+        {
+          key: 'status',
+          header: 'Status',
+          cell: (row) =>
+            row.state === 'ok' ? (
+              <StatusPill tone="recovered">Completed</StatusPill>
+            ) : row.state === 'failed' ? (
+              <StatusPill tone="attention">Failed</StatusPill>
+            ) : (
+              <StatusPill tone="progress" icon={LoaderCircle}>
+                {replaying ? 'Replaying' : 'Processing'}
+              </StatusPill>
+            ),
+        },
+      ]}
+    />
+  );
 }
 
 export function IncidentSimulation() {
@@ -207,36 +238,28 @@ export function IncidentSimulation() {
   const recoveryStep = RECOVERY.findIndex((item) => item.phase === phase);
   const requestsRecovered = phase === 'recovered';
   const requestsReplaying = phase === 'replaying';
+  const requestState = (index: number): RequestState =>
+    requestsRecovered ? 'ok' : requestsReplaying ? 'pending' : index < failed ? 'failed' : 'pending';
   const panel =
     phase === 'failing' || phase === 'investigating' ? 'evidence' : recoveryStep >= 0 ? 'applying' : phase;
 
   return (
-    <div className="sim" ref={container} role="group" aria-label="Example incident, simulated" tabIndex={-1}>
-      <p className="visually-hidden" role="status">
+    <div className="flex flex-col gap-3" ref={container} role="group" aria-label="Example incident, simulated" tabIndex={-1}>
+      <p className="sr-only" role="status">
         {started || reduceMotion ? ANNOUNCEMENT[phase] : ''}
       </p>
-      <header className="sim-head">
-        <div>
-          <p className="sim-title">Document processor</p>
-          <p className="sim-sub">Example incident, simulated</p>
-        </div>
-        <span className={`badge tone-${status.tone}`}>
-          <span className="dot" aria-hidden="true" />
-          {status.label}
-        </span>
-      </header>
 
-      <ol className="sim-rail" aria-label="Progress">
+      <ol className="m-0 grid list-none grid-cols-4 gap-2 p-0" aria-label="Progress">
         {STAGES.map((stage, index) => (
           <li
             key={stage.label}
-            className={index < stageIndex ? 'done' : index === stageIndex ? 'current' : undefined}
+            className={cx('text-xs', index === stageIndex ? 'font-semibold text-ink' : index < stageIndex ? 'text-ink-muted' : 'text-ink-faint')}
             aria-current={index === stageIndex ? 'step' : undefined}
           >
-            <span className="sim-rail-track">
+            <span className="mb-1.5 block h-0.5 overflow-hidden rounded-full bg-line">
               {index <= stageIndex && (
                 <motion.span
-                  className="sim-rail-fill"
+                  className="block h-full bg-brand"
                   // Width, not a transform, so the bar grows from empty to
                   // full. With reduced motion it is simply shown full.
                   initial={reduceMotion ? false : { width: '0%' }}
@@ -250,144 +273,142 @@ export function IncidentSimulation() {
         ))}
       </ol>
 
-      <ul className="sim-requests" aria-label="Affected requests">
-        {REQUESTS.map((request, index) => {
-          const state = requestsRecovered ? 'ok' : requestsReplaying ? 'pending' : index < failed ? 'failed' : 'pending';
-          return (
-            <li key={request} className={state}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={state}
-                  className="sim-request-icon"
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.5, opacity: 0 }}
-                  transition={{ duration: DURATION.fast }}
-                >
-                  {state === 'ok' ? (
-                    <Check size={13} aria-hidden="true" />
-                  ) : state === 'failed' ? (
-                    <CircleAlert size={13} aria-hidden="true" />
-                  ) : (
-                    <LoaderCircle size={13} className="spin" aria-hidden="true" />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-              <code>{request}</code>
-              <span className="sim-request-state">
-                {state === 'ok' ? 'Completed' : state === 'failed' ? 'Failed' : requestsReplaying ? 'Replaying' : 'Processing'}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* The stage keeps a minimum height so the card does not jump between
-          steps; once the visitor opens the receipt they asked for the change. */}
-      <div className={`sim-stage${receiptOpen ? ' fit' : ''}`}>
+      {/* The stage keeps its place: panels swap in it, and the page below does not jump. */}
+      <div className="sim-stage">
         <AnimatePresence mode="wait" initial={false}>
-          {panel === 'evidence' && (
-            <motion.div key="evidence" className="sim-panel" variants={itemVariants} initial="initial" animate="animate" exit="exit">
-              <p className="sim-label">Evidence collected</p>
-              {evidence === 0 ? (
-                <p className="sim-quiet">
-                  {phase === 'failing' ? 'Watching requests…' : 'Reading logs, deployment history and configuration…'}
-                </p>
-              ) : (
-                <ul className="sim-evidence">
-                  <AnimatePresence initial={false}>
-                    {EVIDENCE.slice(0, evidence).map((item) => (
-                      <motion.li key={item.source} variants={itemVariants} initial="initial" animate="animate" layout>
-                        <span>{item.source}</span>
-                        {item.finding}
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ul>
-              )}
+          {panel === 'awaiting' ? (
+            <motion.div key="awaiting" variants={itemVariants} initial="initial" animate="animate" exit="exit">
+              <ApprovalCard
+                example
+                headingLevel="h2"
+                incidentId={SIM_INCIDENT_ID}
+                title="Document processor is failing after version 7"
+                summary="Cause: version 7 writes to a table the service cannot access. Permissions did not change."
+                evidence={EVIDENCE.map((item) => ({ label: item.source, value: item.finding }))}
+                diffs={[
+                  {
+                    label: 'alias “live”',
+                    from: 'v7',
+                    to: 'v6',
+                    note: 'then replay the 3 failed requests',
+                  },
+                ]}
+                requests={<RequestTable state={requestState} replaying={false} />}
+                secondsLeft={secondsLeft}
+                onApprove={approve}
+                onReject={reject}
+                approveRef={takeFocus}
+                footer={
+                  <>
+                    <b className="font-semibold text-ink">Waiting for your decision.</b> Nothing has changed yet.
+                  </>
+                }
+              />
             </motion.div>
-          )}
+          ) : (
+            <motion.article
+              key={panel}
+              className="rounded-card border border-line bg-surface text-ink shadow-card"
+              variants={itemVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              <ApprovalCardHeader incidentId={SIM_INCIDENT_ID} status={{ tone: status.tone, label: status.label }} example />
+              <div className="flex flex-col gap-4 px-4 py-4">
+                <h2 className="text-base font-semibold text-ink">Document processor is failing after version 7</h2>
+                <RequestTable state={requestState} replaying={requestsReplaying} />
 
-          {panel === 'awaiting' && (
-            <motion.div key="awaiting" className="sim-panel" variants={itemVariants} initial="initial" animate="animate" exit="exit">
-              <p className="sim-label">Proposed plan</p>
-              <p className="sim-plan">
-                Roll alias “live” back from <span className="ver ver-from">version 7</span> to{' '}
-                <span className="ver ver-to">version 6</span>, then replay the 3 failed requests.
-              </p>
-              <p className="sim-cause">
-                Cause: version 7 writes to a table the service cannot access. Permissions did not change.
-              </p>
-              <div className="sim-actions">
-                <Button variant="primary" onClick={approve} ref={takeFocus}>
-                  Approve this plan
-                </Button>
-                <Button onClick={reject}>Reject</Button>
-                <span className="sim-expiry">
-                  Expires in <b>{formatClock(secondsLeft)}</b>
-                  {/* The same time, drawn: the bar empties as the plan runs out. */}
-                  <span className="sim-expiry-bar" aria-hidden="true">
-                    <i style={{ transform: `scaleX(${secondsLeft / PLAN_LIFETIME_SECONDS})` }} />
-                  </span>
-                </span>
-              </div>
-              <p className="sim-waiting">Waiting for your decision. Nothing has changed yet.</p>
-            </motion.div>
-          )}
-
-          {panel === 'applying' && (
-            <motion.div key="applying" className="sim-panel" variants={itemVariants} initial="initial" animate="animate" exit="exit">
-              <p className="sim-label">Applying the approved plan</p>
-              <ul className="sim-checks">
-                {RECOVERY.map((step, index) => (
-                  <li
-                    key={step.phase}
-                    className={index < recoveryStep ? 'done' : index === recoveryStep ? 'running' : undefined}
-                  >
-                    {index < recoveryStep ? (
-                      <Check size={14} aria-hidden="true" />
-                    ) : index === recoveryStep ? (
-                      <LoaderCircle size={14} className="spin" aria-hidden="true" />
+                {panel === 'evidence' && (
+                  <div>
+                    <p className="m-0 mb-1.5 text-xs font-medium text-ink-muted">Evidence collected</p>
+                    {evidence === 0 ? (
+                      <p className="m-0 text-sm text-ink-muted">
+                        {phase === 'failing' ? 'Watching requests…' : 'Reading logs, deployment history and configuration…'}
+                      </p>
                     ) : (
-                      <span className="sim-check-empty" aria-hidden="true" />
+                      <dl className="m-0 divide-y divide-line rounded-control border border-line">
+                        <AnimatePresence initial={false}>
+                          {EVIDENCE.slice(0, evidence).map((item) => (
+                            <motion.div
+                              key={item.source}
+                              className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 px-3 py-1.5 text-[13px]"
+                              variants={itemVariants}
+                              initial="initial"
+                              animate="animate"
+                              layout
+                            >
+                              <dt className="text-ink-muted">{item.source}</dt>
+                              <dd className="m-0 text-ink">{item.finding}</dd>
+                            </motion.div>
+                          ))}
+                        </AnimatePresence>
+                      </dl>
                     )}
-                    {index === recoveryStep ? step.running : step.done}
-                  </li>
-                ))}
-              </ul>
-              <p className="sim-quiet sim-note">Only the executor acts here, and only on the plan you approved.</p>
-            </motion.div>
-          )}
-
-          {(panel === 'recovered' || panel === 'rejected' || panel === 'expired') && (
-            <motion.div key={panel} className="sim-panel" variants={itemVariants} initial="initial" animate="animate" exit="exit">
-              <p className="sim-label">{OUTCOME[panel].label}</p>
-              <p className="sim-plan">{OUTCOME[panel].result}</p>
-              <p className="sim-cause">{OUTCOME[panel].detail}</p>
-              <div className="sim-actions">
-                {panel === 'recovered' && (
-                  <Button
-                    icon={<FileJson size={15} aria-hidden="true" />}
-                    onClick={() => setReceiptOpen((open) => !open)}
-                    aria-expanded={receiptOpen}
-                    aria-controls="sim-receipt"
-                    ref={takeFocus}
-                  >
-                    {receiptOpen ? 'Hide sample receipt' : 'View sample receipt'}
-                    <ChevronDown size={15} aria-hidden="true" className={`sim-chevron${receiptOpen ? ' open' : ''}`} />
-                  </Button>
+                  </div>
                 )}
-                <button
-                  type="button"
-                  className="sim-reset"
-                  onClick={restart}
-                  ref={panel === 'recovered' ? undefined : takeFocus}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  Reset simulation
-                </button>
+
+                {panel === 'applying' && (
+                  <div>
+                    <p className="m-0 mb-1.5 text-xs font-medium text-ink-muted">Applying the approved plan</p>
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
+                      {RECOVERY.map((step, index) => (
+                        <li
+                          key={step.phase}
+                          className={cx('flex items-center gap-2', index > recoveryStep && 'text-ink-faint')}
+                        >
+                          {index < recoveryStep ? (
+                            <Check size={14} aria-hidden="true" className="text-green-mark" />
+                          ) : index === recoveryStep ? (
+                            <LoaderCircle size={14} aria-hidden="true" className="text-blue-mark motion-safe:animate-spin" />
+                          ) : (
+                            <span aria-hidden="true" className="size-3.5 rounded-full border border-line-strong" />
+                          )}
+                          {index === recoveryStep ? step.running : step.done}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 mb-0 text-xs text-ink-muted">
+                      Only the executor acts here, and only on the plan you approved.
+                    </p>
+                  </div>
+                )}
+
+                {(panel === 'recovered' || panel === 'rejected' || panel === 'expired') && (
+                  <div>
+                    <p className="m-0 mb-1.5 text-xs font-medium text-ink-muted">{OUTCOME[panel].label}</p>
+                    <p className="m-0 text-sm font-semibold text-ink">{OUTCOME[panel].result}</p>
+                    <p className="mt-1 mb-0 text-sm text-ink-muted">{OUTCOME[panel].detail}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {panel === 'recovered' && (
+                        <Button
+                          icon={<FileJson size={15} aria-hidden="true" />}
+                          onClick={() => setReceiptOpen((open) => !open)}
+                          aria-expanded={receiptOpen}
+                          aria-controls="sim-receipt"
+                          ref={takeFocus}
+                        >
+                          {receiptOpen ? 'Hide sample receipt' : 'View sample receipt'}
+                          <ChevronDown
+                            size={15}
+                            aria-hidden="true"
+                            className={cx('transition-transform', receiptOpen && 'rotate-180')}
+                          />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        icon={<RotateCcw size={14} aria-hidden="true" />}
+                        onClick={restart}
+                        ref={panel === 'recovered' ? undefined : takeFocus}
+                      >
+                        Reset simulation
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
-            </motion.div>
+            </motion.article>
           )}
         </AnimatePresence>
       </div>
@@ -397,7 +418,6 @@ export function IncidentSimulation() {
           <motion.div
             key="receipt"
             id="sim-receipt"
-            className="sim-drawer"
             variants={revealVariants}
             initial="initial"
             animate="animate"

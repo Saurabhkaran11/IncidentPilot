@@ -3,9 +3,8 @@
 import { ArrowLeft } from 'lucide-react';
 
 import { NoteCard, NoteMeta } from '../components/site/NoteCard';
-import { Ambient, Glass } from '../components/site/Glass';
-import { NoteArt } from '../components/site/NoteArt';
-import { Closing, SiteFooter, SiteNav } from '../components/site/SiteChrome';
+import { Closing, NAV_LINK, SiteFooter, SiteNav, WRAP } from '../components/site/SiteChrome';
+import { cx } from '../components/ui/cx';
 import { NOTES, findNote } from '../content/notes';
 import type { Block } from '../content/notes';
 import { paths } from '../router';
@@ -17,10 +16,10 @@ function focusMain() {
 function NotesNav({ current }: { current: boolean }) {
   return (
     <SiteNav onSkip={focusMain}>
-      <a className="site-nav-link" href={paths.landing}>
+      <a className={NAV_LINK} href={paths.landing}>
         Product
       </a>
-      <a className="site-nav-link" href={paths.notes} aria-current={current ? 'page' : undefined}>
+      <a className={NAV_LINK} href={paths.notes} aria-current={current ? 'page' : undefined}>
         Field notes
       </a>
     </SiteNav>
@@ -29,23 +28,22 @@ function NotesNav({ current }: { current: boolean }) {
 
 export function NotesIndex() {
   return (
-    <div className="site">
+    <div className="min-h-screen bg-canvas text-ink">
       <NotesNav current />
       <main id="main" tabIndex={-1}>
-        <section className="page-hero">
-          <Ambient />
-          <div className="site-wrap">
-            <h1>Field notes</h1>
-            <p className="hero-lede">
+        <section className="pt-14 pb-10 sm:pt-20">
+          <div className={WRAP}>
+            <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Field notes</h1>
+            <p className="mt-4 mb-0 max-w-2xl text-base leading-7 text-ink-muted sm:text-lg">
               Short notes on how IncidentPilot is built and why. Each one describes behaviour that is in the
               repository today, and says so where something is unfinished.
             </p>
           </div>
         </section>
-        <section className="band" aria-label="All field notes">
-          <div className="site-wrap notes-list">
+        <section className="pb-16" aria-label="All field notes">
+          <div className={cx(WRAP, 'grid gap-4 md:grid-cols-2 lg:grid-cols-3')}>
             {NOTES.map((note) => (
-              <NoteCard key={note.slug} note={note} heading="h2" layout="row" />
+              <NoteCard key={note.slug} note={note} heading="h2" />
             ))}
           </div>
         </section>
@@ -57,17 +55,19 @@ export function NotesIndex() {
 }
 
 function BodyBlock({ block }: { block: Block }) {
-  if (block.kind === 'h2') return <h2>{block.text}</h2>;
+  if (block.kind === 'h2') {
+    return <h2 className="mt-10 mb-0 text-xl font-semibold tracking-tight text-ink">{block.text}</h2>;
+  }
   if (block.kind === 'list') {
     return (
-      <ul>
+      <ul className="m-0 mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-ink">
         {block.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
     );
   }
-  return <p>{block.text}</p>;
+  return <p className="mt-4 mb-0 text-base leading-7 text-ink">{block.text}</p>;
 }
 
 /** `slug` must name an existing note; the note route returns 404 for any other slug. */
@@ -77,38 +77,38 @@ export function NotePage({ slug }: { slug: string }) {
   const others = NOTES.filter((other) => other.slug !== slug);
 
   return (
-    <div className="site">
+    <div className="min-h-screen bg-canvas text-ink">
       <NotesNav current={false} />
       <main id="main" tabIndex={-1}>
         <article>
-          <header className="page-hero note-hero">
-            <Ambient />
-            <div className="site-wrap">
-              <a className="back-link" href={paths.notes}>
-                <ArrowLeft size={16} aria-hidden="true" />
-                All field notes
-              </a>
-              <h1>{note.title}</h1>
-              <p className="hero-lede">{note.summary}</p>
-              <NoteMeta note={note} />
-              <Glass className="bezel note-banner">
-                <NoteArt kind={note.art} />
-              </Glass>
+          <header className="pt-12 pb-8 sm:pt-16">
+            <div className={WRAP}>
+              <div className="max-w-2xl">
+                <a className="inline-flex items-center gap-1.5 text-sm font-medium text-brand no-underline hover:underline" href={paths.notes}>
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  All field notes
+                </a>
+                <h1 className="mt-5 text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-4xl">{note.title}</h1>
+                <p className="mt-4 mb-0 text-lg leading-7 text-ink-muted">{note.summary}</p>
+                <NoteMeta note={note} className="mt-4" />
+              </div>
             </div>
           </header>
-          <div className="site-wrap note-body">
-            {note.body.map((block, index) => (
-              <BodyBlock key={index} block={block} />
-            ))}
+          <div className={WRAP}>
+            <div className="max-w-2xl border-t border-line pt-2 pb-16">
+              {note.body.map((block, index) => (
+                <BodyBlock key={index} block={block} />
+              ))}
+            </div>
           </div>
         </article>
 
-        <section className="band band-tint" aria-labelledby="more-notes-heading">
-          <div className="site-wrap">
-            <div className="band-intro wide">
-              <h2 id="more-notes-heading">More field notes</h2>
-            </div>
-            <div className="notes-pair">
+        <section className="border-t border-line bg-subtle py-14" aria-labelledby="more-notes-heading">
+          <div className={WRAP}>
+            <h2 id="more-notes-heading" className="text-2xl font-semibold tracking-tight text-ink">
+              More field notes
+            </h2>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
               {others.map((other) => (
                 <NoteCard key={other.slug} note={other} />
               ))}

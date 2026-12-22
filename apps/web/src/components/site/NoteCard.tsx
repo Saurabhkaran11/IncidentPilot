@@ -1,16 +1,15 @@
 import { ArrowRight } from 'lucide-react';
-import { useInView } from 'motion/react';
-import { useRef } from 'react';
 
 import { formatPublished, readingMinutes } from '../../content/notes';
 import type { Note } from '../../content/notes';
 import { paths } from '../../router';
-import { NoteArt } from './NoteArt';
+import { cx } from '../ui/cx';
 
-export function NoteMeta({ note }: { note: Note }) {
+export function NoteMeta({ note, className }: { note: Note; className?: string }) {
   return (
-    <p className="note-meta">
+    <p className={cx('m-0 flex items-center gap-3 text-xs text-ink-muted', className)}>
       <time dateTime={note.published}>{formatPublished(note.published)}</time>
+      <span aria-hidden="true" className="size-0.5 rounded-full bg-ink-faint" />
       <span>{readingMinutes(note)} min read</span>
     </p>
   );
@@ -18,38 +17,26 @@ export function NoteMeta({ note }: { note: Note }) {
 
 /**
  * One field note in a list. The whole card is the link target (the title's
- * link is stretched over it), and the diagram on its cover settles in the
- * first time the card scrolls into view.
+ * link is stretched over it).
  */
-export function NoteCard({
-  note,
-  heading: Heading = 'h3',
-  layout = 'stacked',
-}: {
-  note: Note;
-  heading?: 'h2' | 'h3';
-  layout?: 'stacked' | 'row';
-}) {
-  const card = useRef<HTMLElement>(null);
-  const seen = useInView(card, { once: true, amount: 0.35 });
-
+export function NoteCard({ note, heading: Heading = 'h3' }: { note: Note; heading?: 'h2' | 'h3' }) {
   return (
-    <article ref={card} className={`note-card ${layout}${seen ? '' : ' await-draw'}`}>
-      <div className="note-cover">
-        <NoteArt kind={note.art} />
-      </div>
-      <div className="note-card-body">
-        <NoteMeta note={note} />
-        <Heading>
-          <a href={paths.note(note.slug)}>{note.title}</a>
-        </Heading>
-        <p>{note.summary}</p>
-        {/* The title's link already covers the card; this only shows that it does. */}
-        <span className="note-read" aria-hidden="true">
-          Read note
-          <ArrowRight size={16} strokeWidth={2} />
-        </span>
-      </div>
+    <article className="group relative flex flex-col gap-2 rounded-card border border-line bg-surface p-5 hover:border-line-strong">
+      <NoteMeta note={note} />
+      <Heading className="text-base leading-6 font-semibold text-ink">
+        <a
+          className="text-ink no-underline after:absolute after:inset-0 after:content-[''] group-hover:text-brand"
+          href={paths.note(note.slug)}
+        >
+          {note.title}
+        </a>
+      </Heading>
+      <p className="m-0 text-sm leading-6 text-ink-muted">{note.summary}</p>
+      {/* The title's link already covers the card; this only shows that it does. */}
+      <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-brand">
+        Read note
+        <ArrowRight size={14} strokeWidth={2} />
+      </span>
     </article>
   );
 }

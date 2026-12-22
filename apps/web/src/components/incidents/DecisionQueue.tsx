@@ -44,7 +44,7 @@ function QueueRow({
         <code className="queue-row-id" title={item.incident_id}>
           {item.incident_id}
         </code>
-        {error ? <span className="sla muted">Plan did not load</span> : <Expiry plan={plan} now={now} />}
+        {error ? <span className="sla muted text-xs">Plan did not load</span> : <Expiry plan={plan} now={now} className="text-xs" />}
       </button>
     </li>
   );

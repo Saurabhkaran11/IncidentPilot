@@ -21,7 +21,7 @@ test.describe('landing page', () => {
     await expect(sim.locator('.sim-stage').getByText('Waiting for your decision. Nothing has changed yet.')).toBeVisible({ timeout: 20_000 });
     await expect(sim.getByText('Failed', { exact: true })).toHaveCount(3);
 
-    await sim.getByRole('button', { name: 'Approve this plan' }).click();
+    await sim.getByRole('button', { name: 'Approve plan' }).click();
     await expect(sim.locator('.sim-stage').getByText('Recovered. 3 of 3 requests completed, none unresolved.')).toBeVisible({ timeout: 20_000 });
     await expect(sim.getByText('Completed', { exact: true })).toHaveCount(3);
 
@@ -29,7 +29,7 @@ test.describe('landing page', () => {
     // on the sub-second "processing" frames, which a loaded machine can skip.
     await sim.getByRole('button', { name: 'Reset simulation' }).click();
     await expect(sim.locator('.sim-stage').getByText('Recovered. 3 of 3 requests completed, none unresolved.')).toBeHidden();
-    await expect(sim.getByRole('button', { name: 'Approve this plan' })).toBeVisible({ timeout: 20_000 });
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 20_000 });
     await expect(sim.getByText('Failed', { exact: true })).toHaveCount(3);
   });
 
@@ -39,7 +39,7 @@ test.describe('landing page', () => {
     const sim = page.getByRole('group', { name: 'Example incident, simulated' });
     // The incident starts playing when the card is scrolled into view.
     await sim.scrollIntoViewIfNeeded();
-    const approve = sim.getByRole('button', { name: 'Approve this plan' });
+    const approve = sim.getByRole('button', { name: 'Approve plan' });
     await expect(approve).toBeVisible({ timeout: 20_000 });
 
     // The panel grows with its content instead of cutting it off.
@@ -60,22 +60,25 @@ test.describe('landing page', () => {
     const sim = page.getByRole('group', { name: 'Example incident, simulated' });
     await sim.scrollIntoViewIfNeeded();
 
-    const approve = sim.getByRole('button', { name: 'Approve this plan' });
+    const approve = sim.getByRole('button', { name: 'Approve plan' });
     await expect(approve).toBeVisible({ timeout: 20_000 });
 
     // Each step lasts about a second, which a loaded machine can poll past.
     // Record every label the status badge shows instead, and check the order.
-    await sim.locator('.sim-head .badge').evaluate((badge) => {
-      const seen: string[] = [];
+    // The status pill is a different element in the decision card and in the progress card, so watch the whole group.
+    await sim.evaluate((root) => {
+      const first = root.querySelector('[data-status-label]')?.textContent?.trim();
+      const seen: string[] = first ? [first] : [];
       (window as unknown as { seen: string[] }).seen = seen;
       new MutationObserver(() => {
-        const label = badge.textContent?.trim() ?? '';
-        if (seen.at(-1) !== label) seen.push(label);
-      }).observe(badge, { childList: true, characterData: true, subtree: true });
+        const label = root.querySelector('[data-status-label]')?.textContent?.trim() ?? '';
+        if (label && seen.at(-1) !== label) seen.push(label);
+      }).observe(root, { childList: true, characterData: true, subtree: true });
     });
     await approve.click();
     await expect(sim.getByText('Receipt generated').first()).toBeVisible({ timeout: 10_000 });
     expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([
+      'Awaiting approval',
       'Applying rollback',
       'Running canary',
       'Replaying requests',
@@ -117,6 +120,32 @@ test.describe('landing page', () => {
     await expect(sim.getByRole('button', { name: 'Reset simulation' })).toBeFocused();
   });
 
+  test('the example incident is labelled as simulated and offers Approve plan and Reject', async ({ page }) => {
+    test.slow();
+    await page.goto('/');
+    const sim = page.getByRole('group', { name: 'Example incident, simulated' });
+    await sim.scrollIntoViewIfNeeded();
+    await expect(sim.getByText('Example incident · Simulated')).toBeVisible({ timeout: 20_000 });
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 20_000 });
+    await expect(sim.getByRole('button', { name: 'Reject' })).toBeVisible();
+    await expect(sim.getByText(/Expires in \d+:\d{2}/)).toBeVisible();
+  });
+
+  test('keyboard focus is visible on the primary buttons', async ({ page }) => {
+    await page.goto('/');
+    const cta = page.getByRole('link', { name: 'Create account' }).first();
+    await cta.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(cta).toBeFocused();
+    const outline = await cta.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    expect(outline.style).not.toBe('none');
+    expect(outline.width).toBeGreaterThan(0);
+  });
+
   test('with reduced motion the plan is shown straight away', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -124,8 +153,8 @@ test.describe('landing page', () => {
     // The incident starts playing when the card is scrolled into view.
     await sim.scrollIntoViewIfNeeded();
 
-    await expect(sim.getByRole('button', { name: 'Approve this plan' })).toBeVisible({ timeout: 2_000 });
-    await sim.getByRole('button', { name: 'Approve this plan' }).click();
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 2_000 });
+    await sim.getByRole('button', { name: 'Approve plan' }).click();
     await expect(sim.locator('.sim-stage').getByText('Recovered. 3 of 3 requests completed, none unresolved.')).toBeVisible({ timeout: 2_000 });
   });
 
@@ -163,5 +192,33 @@ test.describe('landing page', () => {
     await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible();
     await page.getByRole('link', { name: 'Go to the home page' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('The agent finds the cause');
+  });
+  test('on a phone the header keeps Sign in and puts the section links in a menu', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: 'Sign in' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Create account' })).toBeVisible();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+
+    const toggle = header.getByRole('button', { name: 'Open menu' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(header.getByRole('button', { name: 'How it works' })).toHaveCount(0);
+    await toggle.click();
+    const close = header.getByRole('button', { name: 'Close menu' });
+    await expect(close).toHaveAttribute('aria-expanded', 'true');
+    await expect(close).toHaveAttribute('aria-controls', /.+/);
+    await expect(header.getByRole('button', { name: 'How it works' })).toBeVisible();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+
+    // Escape closes the menu and puts focus back on its button.
+    await page.keyboard.press('Escape');
+    await expect(header.getByRole('button', { name: 'Open menu' })).toBeFocused();
+    await expect(header.getByRole('button', { name: 'How it works' })).toHaveCount(0);
+
+    // Choosing a link closes it too.
+    await header.getByRole('button', { name: 'Open menu' }).click();
+    await header.getByRole('button', { name: 'Safeguards' }).click();
+    await expect(header.getByRole('button', { name: 'Open menu' })).toBeVisible();
   });
 });

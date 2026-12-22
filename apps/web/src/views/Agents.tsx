@@ -6,6 +6,7 @@ import { median } from '../components/pipeline/derive';
 import type { IncidentListState } from '../hooks';
 import { useEventLog } from '../hooks';
 import { PageHeader } from '../components/ui/PageHeader';
+import { StatusPill } from '../components/ui/StatusPill';
 import type { Capabilities, IncidentEvent, IncidentState } from '../types';
 
 const MCP_TOOLS = [
@@ -206,9 +207,9 @@ export function Agents({ capabilities, list }: { capabilities: Capabilities | nu
                     <h2>{agent.name}</h2>
                     <p className="card-note">{agent.component}</p>
                   </div>
-                  <span className={`status-pill${working ? ' working' : waiting ? ' waiting' : ''}`}>
+                  <StatusPill tone={working ? 'progress' : waiting ? 'awaiting' : 'neutral'}>
                     {working ? 'Working' : waiting ? 'Waiting on a person' : 'Idle'}
-                  </span>
+                  </StatusPill>
                 </header>
                 <p className="agent-role">{agent.role}</p>
                 {agent.stats.length > 0 && (

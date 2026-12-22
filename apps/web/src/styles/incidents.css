@@ -115,10 +115,6 @@
   color: var(--dash-muted);
 }
 
-.app .workbench .queue-row .sla {
-  font-size: var(--fs-xs);
-}
-
 .app .workbench .queue-empty {
   margin: 0;
   padding: 12px 14px;
@@ -233,94 +229,6 @@
 
 .app .workbench .practice > :not(summary) {
   margin: 0 10px 10px;
-}
-
-/* ------------------------------------------------------- decision bar */
-
-.app .workbench .decision-bar {
-  margin-bottom: 16px;
-  padding: 16px 18px;
-  border: 1px solid var(--tint-amber-border);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--tint-amber) 45%, var(--glass-fill-strong, var(--dash-surface)));
-  box-shadow: var(--glass-specular, none);
-}
-
-.app .workbench .decision-bar.expired {
-  border-color: var(--border-red);
-  background: color-mix(in srgb, var(--tint-red) 40%, var(--glass-fill-strong, var(--dash-surface)));
-}
-
-.app .workbench .decision-bar-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-
-.app .workbench .decision-bar h2 {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--fs-lg, 16px);
-  font-weight: 700;
-}
-
-.app .workbench .decision-bar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.app .workbench .decision-bar-actions .button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.app .workbench .decision-checks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px 20px;
-  margin: 14px 0 0;
-  padding: 14px 0 0;
-  border-top: 1px solid color-mix(in srgb, var(--tint-amber-border) 70%, transparent);
-  list-style: none;
-}
-
-.app .workbench .decision-checks li {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.app .workbench .decision-checks .check-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--dash-muted);
-}
-
-.app .workbench .decision-checks code {
-  justify-self: start;
-  font-size: var(--fs-xs);
-}
-
-.app .workbench .decision-checks :is(.sla, .alias-diff) {
-  justify-self: start;
-}
-
-.app .workbench .decision-bar-note {
-  margin: 12px 0 0;
-  font-size: var(--fs-sm);
-  color: var(--dash-muted);
 }
 
 /* Sections a jump lands on: the heading takes focus without a box around the page. */

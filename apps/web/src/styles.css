@@ -1,3 +1,5 @@
+@layer theme, base, components, utilities;
+
 /*
  * One stylesheet, custom properties, no framework.
  *
@@ -332,25 +334,41 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-weight: 600;
-}
+/* Element defaults live in the base layer, below Tailwind's utilities, so a
+   utility (m-0, text-sm, font-semibold, text-ink) always beats them. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: 600;
+  }
 
-/* The display face is for the three heading levels and nothing else. */
-h1,
-h2,
-h3 {
-  font-family: var(--display);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-}
+  /* The display face is for the three heading levels and nothing else. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--display);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
 
-code {
-  font-family: var(--mono);
+  code {
+    font-family: var(--mono);
+  }
+
+  p {
+    margin: 0 0 0.6em;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: var(--blue);
+  }
 }
 
 /* Links ease between colours instead of snapping. */
@@ -359,22 +377,14 @@ a,
   transition: color var(--dur-fast) var(--ease-out);
 }
 
-p {
-  margin: 0 0 0.6em;
-}
-
-p:last-child {
-  margin-bottom: 0;
-}
-
-a {
-  color: var(--blue);
-}
-
-:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* The visible keyboard ring is drawn by tokens.css (2px brand outline, the
+   control keeps its own radius). This is only the fallback for elements that
+   one does not reach, and it sits in the base layer so it never beats it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
 }
 
 /* Headings and regions that receive focus from a script (after a page change)
@@ -399,7 +409,7 @@ a {
   position: absolute;
   left: 8px;
   top: -48px;
-  z-index: 20;
+  z-index: 40;
   padding: 8px 14px;
   background: var(--surface);
   border: 1px solid var(--blue);
@@ -428,23 +438,6 @@ a {
   padding: 10px 20px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-}
-
-.wordmark {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  font-size: var(--fs-lg);
-}
-
-.wordmark strong {
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-
-.wordmark span {
-  color: var(--text-faint);
-  font-size: var(--fs-xs);
 }
 
 .masthead-spacer {
@@ -527,7 +520,9 @@ a {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   margin-bottom: 16px;
-  overflow: hidden;
+  /* clip, not hidden: it still rounds the corners but does not make the card
+     a scroll container, so the sticky decision bar inside sticks to the page. */
+  overflow: clip;
 }
 
 .section > header {
@@ -562,22 +557,14 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border-radius: 100px;
-  border: 1px solid var(--border-strong);
+  padding: 2px 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
   background: var(--sunken);
   color: var(--text-muted);
   font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
-}
-
-.badge .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
 }
 
 .badge.tone-good {
@@ -610,26 +597,6 @@ a {
   border-color: var(--blue-border);
 }
 
-.badge.tone-busy .dot {
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .badge.tone-busy .dot {
-    animation: none;
-  }
-}
-
 /* ------------------------------------------------------------- buttons --- */
 
 .button {
@@ -638,10 +605,10 @@ a {
   justify-content: center;
   gap: 8px;
   /* 44px tall with its border, the same as a text field beside it. */
-  min-height: 44px;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -663,10 +630,6 @@ a {
   transform: scale(0.97);
 }
 
-.button.is-busy {
-  cursor: progress;
-}
-
 .button:hover:not(:disabled) {
   background: var(--sunken);
   border-color: var(--border-control);
@@ -675,7 +638,7 @@ a {
 .button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 
 /* A disabled button is flat and grey in every variant, with its label still
@@ -690,31 +653,20 @@ a {
   cursor: not-allowed;
 }
 
-.button.is-busy:disabled {
-  cursor: progress;
-}
-
-/* A primary action that is in flight keeps its colour: it is working, not unavailable. */
-.button.primary.is-busy:disabled {
-  background: var(--blue-strong);
-  border-color: var(--blue-strong);
-  color: var(--surface);
-}
-
 .button.primary {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: var(--surface);
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .button.primary:hover:not(:disabled) {
-  background: var(--blue-strong);
-  border-color: var(--blue-strong);
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }
 
 .button.danger {
   color: var(--red);
-  border-color: var(--red-border);
+  border-color: var(--border-control);
   background: var(--surface);
 }
 
@@ -724,14 +676,14 @@ a {
 
 .button.small {
   min-height: 32px;
-  padding: 0.35rem 0.75rem;
+  padding: 0.25rem 0.75rem;
   font-size: var(--fs-sm);
 }
 
 .button.large {
-  min-height: 52px;
-  padding: 0.85rem 1.6rem;
-  font-size: var(--fs-lg);
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  font-size: var(--fs-md);
 }
 
 .button.ghost {
@@ -744,29 +696,6 @@ a {
   border-color: var(--border);
 }
 
-/* The one call to action on a coloured band: white, with indigo text. */
-.button.on-dark {
-  background: var(--on-ink);
-  border-color: var(--on-ink);
-  color: var(--ink);
-}
-
-.button.on-dark:hover:not(:disabled) {
-  background: var(--surface);
-  border-color: var(--surface);
-  box-shadow: 0 8px 24px rgba(10, 13, 28, 0.28);
-}
-
-.button.on-dark-ghost {
-  color: var(--on-ink);
-  border-color: var(--ink-line);
-}
-
-.button.on-dark-ghost:hover:not(:disabled) {
-  background: var(--glass-fill);
-  border-color: var(--on-ink);
-}
-
 .spinner {
   flex: none;
   width: 14px;
@@ -775,10 +704,6 @@ a {
   border: 2px solid currentColor;
   border-right-color: transparent;
   animation: spin 0.7s linear infinite;
-}
-
-.spin {
-  animation: spin 0.9s linear infinite;
 }
 
 @keyframes spin {
@@ -795,8 +720,7 @@ a {
   }
 
   /* A spinner that stops looks broken; slow it to a calm tick instead. */
-  .spinner,
-  .spin {
+  .spinner {
     animation-duration: 2.4s;
   }
 }
@@ -1012,36 +936,6 @@ a {
   font-family: var(--mono);
 }
 
-/* -------------------------------------------------------------- decision - */
-
-.change-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--sunken);
-  font-family: var(--mono);
-  font-size: var(--fs-sm);
-  margin-bottom: 14px;
-}
-
-.change-line .from {
-  color: var(--red);
-  text-decoration: line-through;
-}
-
-.change-line .to {
-  color: var(--green);
-  font-weight: 700;
-}
-
-.change-line .arrow {
-  color: var(--text-faint);
-}
-
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -1141,37 +1035,6 @@ details.raw pre {
   color: var(--text-muted);
 }
 
-.kv {
-  margin: 0;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 3px 14px;
-  font-size: var(--fs-sm);
-}
-
-.kv dt {
-  color: var(--text-faint);
-}
-
-.kv dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  overflow-wrap: anywhere;
-}
-
-/* --------------------------------------------------------------- receipt - */
-
-.check-list,
-.request-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .check {
   display: flex;
   align-items: flex-start;
@@ -1192,21 +1055,6 @@ details.raw pre {
   background: var(--red-soft);
 }
 
-.check .mark {
-  font-weight: 700;
-  flex: none;
-  width: 18px;
-  text-align: center;
-}
-
-.check.passed .mark {
-  color: var(--green);
-}
-
-.check.failed .mark {
-  color: var(--red);
-}
-
 .check .name {
   font-weight: 600;
   font-size: var(--fs-sm);
@@ -1217,23 +1065,6 @@ details.raw pre {
   font-size: var(--fs-xs);
   font-family: var(--mono);
   overflow-wrap: anywhere;
-}
-
-.request-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--sunken);
-}
-
-.request-row code {
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
 }
 
 .unresolved {
@@ -1545,7 +1376,7 @@ details.raw pre {
     box-shadow: var(--shadow-lifted);
   }
 
-  .decision-actions.sticky .button {
+  .decision-actions.sticky > * {
     flex: 1;
   }
 

@@ -1,13 +1,15 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
+import { CircleAlert, HardDrive } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
 import { AuthError, PASSWORD_MIN_LENGTH, useAuth } from '../auth';
-import { Button } from '../components/Button';
 import { Field } from '../components/Field';
-import { Wordmark } from '../components/Wordmark';
+import { NAV_LINK, SiteNav } from '../components/site/SiteChrome';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
 import { revealVariants } from '../motion';
 import { paths } from '../router';
 
@@ -93,92 +95,98 @@ export function AuthPage({ mode }: { mode: Mode }) {
   };
 
   return (
-    <div className="auth">
-      <aside className="auth-aside">
-        <Wordmark href={paths.landing} tone="light" />
-        <div className="auth-aside-body">
-          <p className="auth-statement">The agent finds the cause. You approve the fix.</p>
-          <ul>
-            <li>Evidence from logs, deployments and configuration, with its source.</li>
-            <li>One bounded rollback plan that expires if you wait too long.</li>
-            <li>A receipt that accounts for every affected request.</li>
-          </ul>
-        </div>
-      </aside>
+    <div className="min-h-screen bg-canvas text-ink">
+      <SiteNav onSkip={() => document.getElementById('main')?.focus()}>
+        <a className={NAV_LINK} href={paths.landing}>
+          Product
+        </a>
+        <a className={NAV_LINK} href={paths.notes}>
+          Field notes
+        </a>
+      </SiteNav>
 
-      <main className="auth-main" id="main">
-        <div className="auth-card">
-          <div className="auth-mobile-brand">
-            <Wordmark href={paths.landing} />
-          </div>
-          <h1>{copy.title}</h1>
-          <p className="auth-lede">{copy.lede}</p>
+      <main className="px-5 py-10 sm:py-16" id="main" tabIndex={-1}>
+        <div className="mx-auto w-full max-w-[26rem]">
+          <Card flush bodyClassName="p-6 sm:p-7">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">{copy.title}</h1>
+            <p className="mt-1.5 mb-6 text-sm text-ink-muted">{copy.lede}</p>
 
-          <form onSubmit={(event) => void submit(event)} noValidate>
-            <AnimatePresence initial={false}>
-              {formError && (
-                <motion.div
-                  className="alert error"
-                  role="alert"
-                  variants={revealVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                >
-                  <span aria-hidden="true">!</span>
-                  <div className="body">
-                    <p>{formError}</p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <form onSubmit={(event) => void submit(event)} noValidate>
+              <AnimatePresence initial={false}>
+                {formError && (
+                  <motion.div
+                    className="mb-4 flex items-start gap-2 rounded-control border border-red-line bg-red-soft px-3 py-2.5 text-sm text-red"
+                    role="alert"
+                    variants={revealVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                  >
+                    <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                    <p className="m-0">{formError}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-            {mode === 'signup' && <Field label="Full name" autoComplete="name" autoFocus {...bind('name')} />}
-            <Field
-              label="Work email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              autoFocus={mode === 'signin'}
-              {...bind('email')}
-            />
-            {mode === 'signup' && (
+              {mode === 'signup' && <Field label="Full name" autoComplete="name" autoFocus {...bind('name')} />}
               <Field
-                label="Workspace name"
-                hint="Usually your team or company."
-                autoComplete="organization"
-                {...bind('workspace')}
+                label="Work email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                autoFocus={mode === 'signin'}
+                {...bind('email')}
               />
-            )}
-            <Field
-              label="Password"
-              type="password"
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              hint={mode === 'signup' ? `At least ${PASSWORD_MIN_LENGTH} characters.` : undefined}
-              {...bind('password')}
-            />
+              {mode === 'signup' && (
+                <Field
+                  label="Workspace name"
+                  hint="Usually your team or company."
+                  autoComplete="organization"
+                  {...bind('workspace')}
+                />
+              )}
+              <Field
+                label="Password"
+                type="password"
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                hint={mode === 'signup' ? `At least ${PASSWORD_MIN_LENGTH} characters.` : undefined}
+                {...bind('password')}
+              />
 
-            <Button type="submit" variant="primary" size="large" busy={busy} className="auth-submit">
-              {busy ? copy.busy : copy.submit}
-            </Button>
-          </form>
+              <Button type="submit" variant="primary" busy={busy} className="mt-2 w-full">
+                {busy ? copy.busy : copy.submit}
+              </Button>
+            </form>
 
-          <p className="auth-switch">
-            {mode === 'signup' ? (
-              <>
-                Already have an account? <a href={paths.signin}>Sign in</a>
-              </>
-            ) : (
-              <>
-                New to IncidentPilot? <a href={paths.signup}>Create an account</a>
-              </>
-            )}
-          </p>
+            <p className="mt-5 mb-0 text-center text-sm text-ink-muted">
+              {mode === 'signup' ? (
+                <>
+                  Already have an account?{' '}
+                  <a className="font-medium" href={paths.signin}>
+                    Sign in
+                  </a>
+                </>
+              ) : (
+                <>
+                  New to IncidentPilot?{' '}
+                  <a className="font-medium" href={paths.signup}>
+                    Create an account
+                  </a>
+                </>
+              )}
+            </p>
+          </Card>
 
-          <p className="auth-disclosure">
-            In this build, accounts are saved in this browser only and are not sent anywhere. Do not reuse a password
-            from another service.
-          </p>
+          <aside
+            className="mt-4 flex items-start gap-2.5 rounded-card border border-line bg-subtle px-4 py-3 text-[13px] leading-5 text-ink-muted"
+            aria-label="About accounts in this build"
+          >
+            <HardDrive size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-muted" />
+            <p className="m-0">
+              <b className="font-semibold text-ink">Accounts are stored in this browser only.</b> In this build they are
+              not sent anywhere. Do not reuse a password from another service.
+            </p>
+          </aside>
         </div>
       </main>
     </div>

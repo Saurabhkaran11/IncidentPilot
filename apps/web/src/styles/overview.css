@@ -15,35 +15,26 @@
  */
 
 .app .ov {
-  --ov-gap: 20px;
-  --ov-gap-tight: 12px;
-  --ov-radius: 18px;
-  --ov-radius-sm: 12px;
-  --ov-pad: 22px;
+  --ov-gap: 14px;
+  --ov-gap-tight: 10px;
+  --ov-radius: var(--radius-card);
+  --ov-radius-sm: var(--radius-control);
+  --ov-pad: 16px;
   --ov-title-size: 15px;
   --ov-h1-size: 30px;
   --ov-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ov-hover-fill: color-mix(in srgb, var(--sem-blue) 6%, transparent);
-  --ov-lift: 0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 40px -18px rgba(15, 23, 42, 0.32);
-  padding: 24px 28px 72px;
+  --ov-lift: var(--shadow-card);
+  padding: 20px 24px 64px;
 }
 
 .app[data-theme='dark'] .ov {
   --ov-hover-fill: rgba(148, 163, 184, 0.07);
-  --ov-lift: 0 1px 0 rgba(0, 0, 0, 0.4), 0 22px 44px -18px rgba(0, 0, 0, 0.8);
+  --ov-lift: none;
 }
 
 .app .ov .overview-wrap {
   width: min(1360px, 100%);
-}
-
-/* -------------------------------------------------------------- masthead */
-
-.app .ov .ov-masthead {
-  align-items: center;
-  margin-bottom: var(--ov-gap);
-  padding: 20px var(--ov-pad);
-  border-radius: var(--ov-radius);
 }
 
 .app .ov .overview-title h1 {
@@ -52,56 +43,6 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.1;
-}
-
-.ov-context {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.context-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
-  border-radius: 999px;
-  background: var(--glass-chip, var(--dash-canvas));
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  color: var(--dash-muted-strong);
-}
-
-.context-chip svg {
-  color: var(--dash-muted);
-}
-
-.context-chip.sim svg {
-  color: var(--sem-blue);
-}
-
-.context-chip.live {
-  border-color: var(--tint-amber-border);
-  background: var(--tint-amber);
-  color: var(--on-tint-amber);
-}
-
-.context-chip.live svg {
-  color: currentColor;
-}
-
-.app .ov .overview-workspace {
-  font-weight: 600;
-  color: var(--dash-text);
-}
-
-.app .ov .overview-tools {
-  gap: 10px;
 }
 
 /* ------------------------------------------------------------------ grid */
@@ -128,44 +69,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* ------------------------------------------------------------ action row
-   Pending approvals lead the page. A waiting plan is an amber banner; with
-   nothing waiting the panel shrinks to one line. */
-
-.app .ov .ov-row-action:not(.quiet) .approvals {
-  border-color: color-mix(in srgb, var(--sem-amber) 40%, var(--glass-border, transparent));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sem-amber) 8%, transparent), transparent 55%);
-}
-
-.app .ov .ov-row-action.quiet .approvals {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  padding-block: 12px;
-}
-
-.app .ov .ov-row-action.quiet .approvals .panel-head {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.app .ov .ov-row-action.quiet .approvals .empty {
-  flex: 1 1 320px;
-  padding: 0;
-  border: 0;
-}
-
-.app .ov .ov-row-action:not(.quiet) .approvals .panel-head {
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-}
-
-.app .ov .ov-row-action .approval {
-  gap: 10px 24px;
-}
-
 .app .ov .approval-id {
   min-width: 0;
   max-width: 100%;
@@ -175,53 +78,10 @@
   max-width: 26ch;
 }
 
-.app .ov .approval-head {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Wide enough: what the plan is on the left, the run's stages on the right,
-   and the plan's facts in one line instead of a column. */
-@container ovgrid (min-width: 980px) {
-  .app .ov .ov-row-action .approval {
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
-    align-items: start;
-    column-gap: 24px;
-  }
-
-  .app .ov .ov-row-action .approval-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 28px;
-  }
-}
-
 /* ---------------------------------------------------------------- lab runner */
 
 .app .ov .lab > summary {
   font-size: var(--fs-sm);
-}
-
-.lab-icon {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--tint-blue);
-  color: var(--on-tint-blue);
-}
-
-.app .ov .lab-title {
-  font-size: var(--ov-title-size);
-  font-weight: 650;
-  color: var(--dash-text);
-}
-
-.lab-hint {
-  min-width: 0;
-  color: var(--dash-muted);
 }
 
 /* The disclosure is the card: the runner inside drops its own chrome and
@@ -428,24 +288,6 @@
     --ov-h1-size: 24px;
     padding: 16px 12px 56px;
   }
-
-  .app .ov .ov-masthead {
-    align-items: stretch;
-  }
-
-  .app .ov .overview-tools {
-    width: 100%;
-  }
-
-  .app .ov .overview-tools .picker,
-  .app .ov .overview-tools .button {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .app .ov .overview-tools .picker select {
-    width: 100%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -623,13 +465,6 @@
   color: var(--dash-text);
 }
 
-.kpi-value.unmeasured {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--dash-muted-strong);
-}
-
 .kpi-skeleton {
   display: inline-block;
   width: 72px;
@@ -722,21 +557,11 @@
   transition-delay: 350ms, 350ms, 0s;
 }
 
-.app .ov .kpi-cell.tip-dismissed .kpi-tip {
-  opacity: 0;
-  visibility: hidden;
-  transition: none;
-}
-
 /* The first row's tooltips open downwards, so the page header never hides them. */
 .kpi-cell:nth-child(-n + 3) .kpi-tip {
   top: calc(100% + 6px);
   bottom: auto;
   transform: translateY(-4px);
-}
-
-.kpi-card .sparkline {
-  margin-bottom: 2px;
 }
 
 @media (max-width: 1040px) {
@@ -1249,4 +1074,62 @@ a.kpi-note-row:focus-visible {
   color: var(--dash-muted);
   font-size: var(--fs-xs);
   line-height: 1.45;
+}
+
+/* ------------------------------------------- compact density (workbench)
+   Hierarchy comes from weight, size and hairlines, not lift: panels stay
+   flat on hover, and the six-stage indicator is one tight row. */
+
+.app .ov .card:hover,
+.app .ov .stepper:hover {
+  box-shadow: none;
+}
+
+.app .ov .stepper {
+  padding: 10px 12px 12px;
+}
+
+.app .ov .stepper-head {
+  margin-bottom: 8px;
+}
+
+.app .ov .stepper-head h2 {
+  font-size: var(--fs-sm);
+}
+
+.app .ov .stepper-head p,
+.app .ov .stage-note {
+  display: none;
+}
+
+.app .ov .stepper-track {
+  grid-template-columns: repeat(6, minmax(132px, 1fr));
+}
+
+.app .ov .stage-button {
+  gap: 2px;
+  margin-right: 12px;
+  padding: 6px 10px;
+  border-top-width: 1px;
+  border-radius: var(--radius-control);
+}
+
+.app .ov .stage-n {
+  width: 20px;
+  height: 20px;
+}
+
+.app .ov .stage-label {
+  font-size: var(--fs-xs);
+}
+
+.app .ov .stage-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.app .ov .stage-count {
+  font-size: var(--fs-md);
+  font-weight: 600;
 }

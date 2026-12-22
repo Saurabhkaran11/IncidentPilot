@@ -1,17 +1,21 @@
-import { CheckCircle2, Clock, ExternalLink, FileSearch, Inbox, RefreshCw, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, FileSearch, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { ApiError, api, newIdempotencyKey } from '../../api';
-import { formatCountdown, formatDateTime, shortHash } from '../../format';
+import { STATE_META, formatCountdown, formatDateTime, shortHash } from '../../format';
 import { useIncidentStream, useNow } from '../../hooks';
 import { paths } from '../../router';
 import type { Incident, IncidentListItem, IncidentState, PlanResponse } from '../../types';
 import { StateBadge } from '../Badge';
 import { DecisionSection } from '../DecisionSection';
 import { SlideOver } from '../SlideOver';
-import { PanelHead } from '../overview/PanelHead';
+import { refusalFor } from '../refusals';
+import { ApprovalCard as ApprovalCardView } from '../ui/ApprovalCard';
+import { Button } from '../ui/Button';
 import { CopyId } from '../ui/CopyId';
-import type { Stage } from './stages';
+import { cx } from '../ui/cx';
+import { RefusalRow } from '../ui/RefusalRow';
+import type { Stage, StepStatus } from './stages';
 import { STATUS_WORD, stepsFor } from './stages';
 
 /** The incident and its active plan, fetched again whenever the incident changes. */
@@ -61,58 +65,56 @@ function waited(fromIso: string, now: number): string {
   return `${Math.floor(hours / 24)}d ${hours % 24}h`;
 }
 
+const STEP_STYLE: Record<StepStatus, string> = {
+  done: 'bg-green-mark',
+  active: 'bg-blue-mark',
+  queued: 'bg-blue-mark/50',
+  waiting: 'bg-amber-mark',
+  halted: 'bg-red-mark',
+  partial: 'bg-amber-mark',
+  upcoming: 'bg-line-strong',
+};
+
+/** The six stages as a compact row: a dot per stage and its name; the status is spelled out for screen readers. */
 export function MiniTimeline({ stages, state }: { stages: Stage[]; state: IncidentState }) {
   const steps = stepsFor(state);
   return (
-    <ol className="mini-timeline" aria-label="Pipeline stages">
+    <ol className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-xs text-ink-muted" aria-label="Pipeline stages">
       {stages.map((stage, i) => (
-        <li key={stage.key} className={`status-${steps[i]}`}>
-          <span className="mini-dot" aria-hidden="true" />
-          <span className="mini-label">{stage.label}</span>
-          <span className="visually-hidden">: {STATUS_WORD[steps[i]]}</span>
+        <li key={stage.key} className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className={cx('size-2 rounded-full', STEP_STYLE[steps[i]])} />
+          <span className={steps[i] === 'upcoming' ? 'text-ink-faint' : 'font-medium text-ink'}>{stage.short}</span>
+          <span className="sr-only">: {STATUS_WORD[steps[i]]}</span>
         </li>
       ))}
     </ol>
   );
 }
 
-/** A ring that empties with the plan's real lifetime: amber under two minutes. */
-function ExpiryRing({ plan, now }: { plan: PlanResponse; now: number }) {
-  const created = Date.parse(plan.plan.created_at);
-  const expires = Date.parse(plan.presentation.expires_at);
-  const life = Math.max(1, expires - created);
-  const left = Math.max(0, expires - now);
-  const fraction = Math.min(1, left / life);
-  const r = 7;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg className={`expiry-ring${left < 120_000 ? ' urgent' : ''}`} viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
-      <circle cx="9" cy="9" r={r} className="track" />
-      <circle cx="9" cy="9" r={r} className="fill" strokeDasharray={c} strokeDashoffset={c * (1 - fraction)} />
-    </svg>
-  );
-}
-
-export function Expiry({ plan, now }: { plan: PlanResponse | null; now: number }) {
-  if (!plan) return <span className="sla muted">Plan loading…</span>;
+/** How long a plan has left, in amber mono; red under two minutes; a plain sentence once it has expired. */
+export function Expiry({ plan, now, className }: { plan: PlanResponse | null; now: number; className?: string }) {
+  if (!plan) return <span className={cx('text-ink-faint', className)}>Plan loading…</span>;
   const left = new Date(plan.presentation.expires_at).getTime() - now;
   if (left <= 0) {
     return (
-      <span className="sla expired" title={formatDateTime(plan.presentation.expires_at)}>
+      <span className={cx('inline-flex items-center gap-1.5 font-medium text-red', className)} title={formatDateTime(plan.presentation.expires_at)}>
         <Clock size={13} aria-hidden="true" />
         Plan expired. Re-investigate to continue.
       </span>
     );
   }
   return (
-    <span className={left < 120_000 ? 'sla urgent' : 'sla'} title={formatDateTime(plan.presentation.expires_at)}>
-      <ExpiryRing plan={plan} now={now} />
+    <span
+      className={cx('inline-flex items-center gap-1.5 font-mono tabular-nums', left < 120_000 ? 'font-semibold text-red' : 'text-amber', className)}
+      title={formatDateTime(plan.presentation.expires_at)}
+    >
+      <Clock size={13} aria-hidden="true" />
       Expires in {formatCountdown(plan.presentation.expires_at, now)}
     </span>
   );
 }
 
-function ApprovalCard({
+function PendingApproval({
   item,
   stages,
   now,
@@ -178,96 +180,71 @@ function ApprovalCard({
   };
 
   return (
-    <li className={`approval${expired ? ' is-expired' : ''}`}>
-      <div className="approval-main">
-        <div className="approval-head">
-          <CopyId value={item.incident_id} className="approval-id" />
-          <StateBadge state={item.state} />
-        </div>
-        <p className="approval-title">
-          {item.failed_requests} failed {item.failed_requests === 1 ? 'request' : 'requests'} in {item.app_id}
-        </p>
-        <p className="approval-meta">
-          {/* Counted from when the plan was created, not the incident's last update. */}
-          <span title={plan ? `Plan ready ${formatDateTime(plan.plan.created_at)}` : undefined}>
-            {plan ? `Waiting ${waited(plan.plan.created_at, now)}` : 'Waiting…'}
-          </span>
-          {error ? <span className="sla muted">Plan unavailable: {error.message}</span> : <Expiry plan={plan} now={now} />}
-        </p>
-        {plan && (
-          <p className="approval-diff">
-            alias <code>{plan.plan.alias_name}</code> <span className="from">v{plan.plan.from_version}</span>
-            <span aria-hidden="true"> → </span>
-            <span className="visually-hidden"> to </span>
-            <span className="to">v{plan.plan.to_version}</span>
-          </p>
-        )}
-        <dl className="approval-facts">
-          <div>
-            <dt>Affected service</dt>
-            <dd>{service ?? '…'}</dd>
-          </div>
-          <div>
-            <dt>Change</dt>
-            <dd>{plan ? `One alias move, replay ${plan.plan.replay_requests.length} requests` : '…'}</dd>
-          </div>
-          <div>
-            <dt>Approver</dt>
-            <dd>Operator role (shared)</dd>
-          </div>
-        </dl>
-        {refusal && (
-          <p className="approval-refusal" role="alert">
-            Refused ({refusal.code}): {refusal.message}
-          </p>
-        )}
-        <div className="approval-actions">
-          {expired ? (
-            <button
-              type="button"
-              className="button primary small"
-              onClick={() => void reinvestigate()}
-              disabled={busy !== null || !incident}
-            >
-              <RefreshCw size={14} aria-hidden="true" />
-              {busy === 'investigate' ? 'Queueing…' : 'Re-investigate'}
-            </button>
-          ) : confirmReject ? (
-            <>
-              <button
-                type="button"
-                className="button danger small"
-                onClick={() => void reject()}
-                disabled={busy !== null || !plan}
-              >
-                {busy === 'reject' ? 'Rejecting…' : 'Confirm reject'}
-              </button>
-              <button type="button" className="button small" onClick={() => setConfirmReject(false)} disabled={busy !== null}>
-                Keep plan
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="button primary small" onClick={() => onReview(item.incident_id)}>
-                Review plan
-              </button>
-              <button
-                type="button"
-                className="button small"
-                onClick={() => setConfirmReject(true)}
-                disabled={busy !== null || !plan}
-              >
-                Reject
-              </button>
-            </>
-          )}
-          <a className="text-button" href={paths.incident(item.incident_id)}>
-            <FileSearch size={14} aria-hidden="true" />
-            Evidence
-          </a>
-        </div>
-      </div>
-      <MiniTimeline stages={stages} state={item.state} />
+    <li className="m-0 list-none">
+      <ApprovalCardView
+        incidentId={item.incident_id}
+        idNode={<CopyId value={item.incident_id} className="approval-id" />}
+        status={{ tone: expired ? 'neutral' : 'awaiting', label: expired ? 'Plan expired' : STATE_META[item.state].label }}
+        title={`${item.failed_requests} failed ${item.failed_requests === 1 ? 'request' : 'requests'} in ${item.app_id}`}
+        headingLevel="h3"
+        evidence={[
+          { label: 'Affected service', value: service ?? '…' },
+          { label: 'Change', value: plan ? `One alias move, replay ${plan.plan.replay_requests.length} requests` : '…' },
+          { label: 'Approver', value: 'Operator role (shared)' },
+        ]}
+        diffs={plan ? [{ label: `alias ${plan.plan.alias_name}`, from: `v${plan.plan.from_version}`, to: `v${plan.plan.to_version}` }] : []}
+        meta={
+          <>
+            {/* Counted from when the plan was created, not the incident's last update. */}
+            <span className="font-mono tabular-nums" title={plan ? `Plan ready ${formatDateTime(plan.plan.created_at)}` : undefined}>
+              {plan ? `Waiting ${waited(plan.plan.created_at, now)}` : 'Waiting…'}
+            </span>
+            {error ? <span className="text-ink-faint">Plan unavailable: {error.message}</span> : <Expiry plan={plan} now={now} />}
+          </>
+        }
+        actions={
+          <>
+            {expired ? (
+              <Button variant="primary" size="sm" icon={<RefreshCw size={14} aria-hidden="true" />} onClick={() => void reinvestigate()} disabled={busy !== null || !incident}>
+                {busy === 'investigate' ? 'Queueing…' : 'Re-investigate'}
+              </Button>
+            ) : confirmReject ? (
+              <>
+                <Button variant="danger" size="sm" onClick={() => void reject()} disabled={busy !== null || !plan}>
+                  {busy === 'reject' ? 'Rejecting…' : 'Confirm reject'}
+                </Button>
+                <Button size="sm" onClick={() => setConfirmReject(false)} disabled={busy !== null}>
+                  Keep plan
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="primary" size="sm" onClick={() => onReview(item.incident_id)}>
+                  Review plan
+                </Button>
+                <Button variant="danger" size="sm" onClick={() => setConfirmReject(true)} disabled={busy !== null || !plan}>
+                  Reject
+                </Button>
+              </>
+            )}
+            <Button variant="ghost" size="sm" href={paths.incident(item.incident_id)} icon={<FileSearch size={14} aria-hidden="true" />}>
+              Evidence
+            </Button>
+          </>
+        }
+        extra={
+          <>
+            {refusal && (
+              <div role="alert" className="rounded-control border border-red-line bg-red-soft">
+                <ul className="m-0 list-none divide-y divide-line p-0">
+                  <RefusalRow item={refusalFor(refusal)} headingLevel="h4" />
+                </ul>
+              </div>
+            )}
+            <MiniTimeline stages={stages} state={item.state} />
+          </>
+        }
+      />
     </li>
   );
 }
@@ -288,32 +265,36 @@ export function PendingApprovals({
   // One clock for every card, ticking only while there is something to count down.
   const now = useNow(items.length ? 1000 : 60_000);
   return (
-    <section className="card approvals" aria-labelledby="approvals-heading">
-      <PanelHead id="approvals-heading" title="Pending approvals" icon={Inbox} tone="amber" count={items.length} />
+    <section
+      className={cx('approvals rounded-card border bg-surface', items.length ? 'border-amber-line' : 'border-line')}
+      aria-labelledby="approvals-heading"
+    >
+      <header className="flex items-center gap-2 px-4 py-2.5">
+        <h2 id="approvals-heading" className="text-sm font-semibold text-ink">
+          Waiting for your decision
+        </h2>
+        {items.length > 0 && (
+          <span className="rounded-control bg-amber-soft px-1.5 font-mono text-xs font-semibold tabular-nums text-amber">{items.length}</span>
+        )}
+        {items.length === 0 && !loading && (
+          <p className="m-0 ml-2 inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
+            <CheckCircle2 size={14} aria-hidden="true" className="text-green-mark" />
+            <b className="font-medium text-ink">Nothing is waiting on you.</b> Plans appear here the moment an investigation finishes.
+          </p>
+        )}
+      </header>
       {loading ? (
-        <div aria-busy="true" aria-label="Loading approvals">
+        <div aria-busy="true" aria-label="Loading approvals" className="px-4 pb-4">
           <div className="skeleton" style={{ height: 120 }} />
         </div>
-      ) : items.length === 0 ? (
-        <div className="empty">
-          <CheckCircle2 size={20} aria-hidden="true" />
-          <p>
-            <b>Nothing is waiting on you.</b> Plans appear here the moment an investigation finishes.
-          </p>
-        </div>
       ) : (
-        <ul className="approval-list">
-          {items.map((item) => (
-            <ApprovalCard
-              key={item.incident_id}
-              item={item}
-              stages={stages}
-              now={now}
-              onReview={onReview}
-              onChanged={onChanged}
-            />
-          ))}
-        </ul>
+        items.length > 0 && (
+          <ul className={cx('m-0 grid list-none gap-3 border-t border-line p-3', items.length > 1 && '@4xl:grid-cols-2')}>
+            {items.map((item) => (
+              <PendingApproval key={item.incident_id} item={item} stages={stages} now={now} onReview={onReview} onChanged={onChanged} />
+            ))}
+          </ul>
+        )
       )}
     </section>
   );

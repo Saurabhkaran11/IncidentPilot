@@ -10,6 +10,5 @@ import './ui.css';
 import './overview.css';
 import './incidents.css';
 import '../styles.css';
-import './site.css';
 import './app.css';
 import './glass.css';

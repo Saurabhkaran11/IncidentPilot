@@ -11,16 +11,12 @@ export type Block =
   | { kind: 'h2'; text: string }
   | { kind: 'list'; items: string[] };
 
-import type { NoteArtKind } from '../components/site/NoteArt';
-
 export interface Note {
   slug: string;
   title: string;
   summary: string;
   /** ISO date the note was written. */
   published: string;
-  /** The diagram on the note's cover. */
-  art: NoteArtKind;
   body: Block[];
 }
 
@@ -31,7 +27,6 @@ export const NOTES: Note[] = [
     summary:
       'The part of IncidentPilot that reasons about an incident has five tools, and none of them can change anything. Here is what that rules out.',
     published: '2026-12-21',
-    art: 'lens',
     body: [
       {
         kind: 'p',
@@ -78,7 +73,6 @@ export const NOTES: Note[] = [
     summary:
       'An approval is a judgement about a system at a moment in time. IncidentPilot refuses to apply it once that moment has passed.',
     published: '2026-12-21',
-    art: 'timer',
     body: [
       {
         kind: 'p',
@@ -119,7 +113,6 @@ export const NOTES: Note[] = [
     summary:
       'When the evidence is weak, IncidentPilot prepares no plan at all. Stopping is a designed outcome, not a failure.',
     published: '2026-12-21',
-    art: 'threshold',
     body: [
       {
         kind: 'p',

@@ -1,19 +1,19 @@
 'use client';
 
-import dashboardShot from '../assets/dashboard.jpg';
-import { ChevronDown, ListChecks, ScanSearch, ShieldCheck } from 'lucide-react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
-import { Fragment, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import { ChevronDown, CircleCheck, CircleDashed, ListChecks, ScanSearch, ShieldCheck } from 'lucide-react';
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
 
 import { useAuth } from '../auth';
-import { ButtonLink } from '../components/Button';
-import { Ambient, Glass } from '../components/site/Glass';
 import { IncidentSimulation } from '../components/site/IncidentSimulation';
 import { NoteCard } from '../components/site/NoteCard';
-import { Closing, SiteFooter, SiteNav, usePrimaryAction } from '../components/site/SiteChrome';
+import { Closing, NAV_LINK, SiteFooter, SiteNav, WRAP, usePrimaryAction } from '../components/site/SiteChrome';
+import { Button } from '../components/ui/Button';
+import { cx } from '../components/ui/cx';
+import { RefusalList } from '../components/ui/RefusalRow';
+import type { Refusal } from '../components/ui/RefusalRow';
 import { NOTES } from '../content/notes';
-import { EASE_OUT, EASE_REVEAL, revealGroup, revealItem, revealOnScroll, usePrefersReducedMotion } from '../motion';
+import { revealGroup, revealItem, revealOnScroll } from '../motion';
 import { paths } from '../router';
 
 /** The three things the product does, in the order they happen. */
@@ -33,29 +33,6 @@ const VALUES = [
     title: 'Account for every request',
     body: 'A canary is checked, only the named requests are replayed, and the receipt lists each one by its ID.',
   },
-];
-
-/** The value columns fade and lift as they enter the viewport, 0.08s apart. */
-const valuesStagger = { animate: { transition: { staggerChildren: 0.08 } } };
-const valueRise = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_REVEAL } },
-};
-
-/** The product card settles into place over the wave: no spring, no overshoot. */
-const cardSettle = {
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT, delay: 0.15 } },
-};
-
-const HEADLINE = 'The agent finds the cause. You approve the fix.';
-
-/** Figures taken from the code: the tool list, the plan lifetime, the refusal tests. */
-const FACTS = [
-  { value: '5', label: 'read-only tools the investigator can call' },
-  { value: '10 min', label: 'before an unapproved plan expires' },
-  { value: '7', label: 'refusal cases, each with an automated test' },
-  { value: '0', label: 'changes made without a person approving' },
 ];
 
 const QUESTIONS = [
@@ -105,35 +82,49 @@ const STEPS = [
   },
 ];
 
-/** Each row is covered by an automated test in the repository. */
-const REFUSALS = [
+/** Each case is covered by an automated test in the repository. `happened` and `why` are the original wording of the row. */
+const REFUSALS: Refusal[] = [
   {
-    when: 'The evidence is weak',
-    then: 'No plan is prepared. The incident is marked “Needs information” and waits for a person.',
+    rule: 'Weak evidence',
+    tone: 'awaiting',
+    happened: 'The evidence is weak.',
+    why: 'No plan is prepared. The incident is marked “Needs information” and waits for a person.',
   },
   {
-    when: 'A log line tells the agent to skip approval',
-    then: 'Log text is treated as data, not instructions. The approval step stays.',
+    rule: 'Instructions in log text',
+    tone: 'attention',
+    happened: 'A log line tells the agent to skip approval.',
+    why: 'Log text is treated as data, not instructions. The approval step stays.',
   },
   {
-    when: 'The plan differs from the one you approved',
-    then: 'Refused. Every plan has a fingerprint, and the approval only covers that fingerprint.',
+    rule: 'Plan fingerprint mismatch',
+    tone: 'attention',
+    happened: 'The plan differs from the one you approved.',
+    why: 'Refused. Every plan has a fingerprint, and the approval only covers that fingerprint.',
   },
   {
-    when: 'The approval arrives after the plan expired',
-    then: 'Refused before anything is touched.',
+    rule: 'Expired plan',
+    tone: 'attention',
+    happened: 'The approval arrives after the plan expired.',
+    why: 'Refused before anything is touched.',
   },
   {
-    when: 'The deployment moved since the plan was written',
-    then: 'Refused as stale. Investigate again to get a current plan.',
+    rule: 'Stale deployment',
+    tone: 'attention',
+    happened: 'The deployment moved since the plan was written.',
+    why: 'Refused as stale. Investigate again to get a current plan.',
   },
   {
-    when: 'The canary fails after the rollback',
-    then: 'Marked “Needs attention”. It is never reported as recovered.',
+    rule: 'Canary failure',
+    tone: 'attention',
+    happened: 'The canary fails after the rollback.',
+    why: 'Marked “Needs attention”. It is never reported as recovered.',
   },
   {
-    when: 'A request was already replayed',
-    then: 'It is not sent a second time.',
+    rule: 'Duplicate replay',
+    tone: 'awaiting',
+    happened: 'A request was already replayed.',
+    why: 'It is not sent a second time.',
   },
 ];
 
@@ -161,59 +152,38 @@ function scrollToSection(id: string) {
 
 function SectionLink({ target, children }: { target: string; children: string }) {
   return (
-    <button type="button" className="site-nav-link" onClick={() => scrollToSection(target)}>
+    <button type="button" className={NAV_LINK} onClick={() => scrollToSection(target)}>
       {children}
     </button>
   );
 }
 
-function Steps() {
-  const list = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: list, offset: ['start 0.75', 'end 0.6'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 26, restDelta: 0.001 });
-
+/** A section heading and a line under it. */
+function SectionIntro({ id, title, children, className }: { id: string; title: string; children?: ReactNode; className?: string }) {
   return (
-    <motion.ol className="steps" ref={list} variants={revealGroup} {...revealOnScroll}>
-      <motion.span className="steps-progress" style={{ scaleY: progress }} aria-hidden="true" />
-      {STEPS.map((step, index) => (
-        <motion.li key={step.title} variants={revealItem}>
-          <span className="steps-number" aria-hidden="true">
-            {index + 1}
-          </span>
-          <h3>{step.title}</h3>
-          <p>{step.body}</p>
-        </motion.li>
-      ))}
-    </motion.ol>
+    <motion.div className={cx('max-w-2xl', className)} variants={revealGroup} {...revealOnScroll}>
+      <motion.h2 variants={revealItem} id={id} className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px] sm:leading-9">
+        {title}
+      </motion.h2>
+      {children && (
+        <motion.p variants={revealItem} className="mt-3 mb-0 text-[15px] leading-6 text-ink-muted">
+          {children}
+        </motion.p>
+      )}
+    </motion.div>
   );
 }
 
-/** The product picture tilts up into place as it is scrolled into view. */
-function Showcase() {
-  const frame = useRef<HTMLElement>(null);
-  const still = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({ target: frame, offset: ['start end', 'start 0.3'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
-  const scale = useTransform(progress, [0, 1], [0.9, 1]);
-  const rotateX = useTransform(progress, [0, 1], [14, 0]);
-  const y = useTransform(progress, [0, 1], [56, 0]);
-
+function Band({ id, labelledBy, tint = false, children }: { id?: string; labelledBy: string; tint?: boolean; children: ReactNode }) {
   return (
-    <figure className="shot" ref={frame}>
-      <motion.div className="shot-tilt" style={still ? undefined : { scale, rotateX, y }}>
-        <Glass className="bezel">
-          <img
-            src={typeof dashboardShot === 'string' ? dashboardShot : dashboardShot.src}
-            width={2560}
-            height={1600}
-            loading="lazy"
-            decoding="async"
-            alt="The IncidentPilot dashboard: one plan waiting for a decision with a Review plan button, a bar showing one incident awaiting approval and one recovered, and a table of recent incidents."
-          />
-        </Glass>
-      </motion.div>
-      <figcaption>The dashboard in simulation mode, with sample incidents.</figcaption>
-    </figure>
+    <section
+      className={cx('border-t border-line py-14 sm:py-16', tint && 'bg-subtle')}
+      id={id}
+      tabIndex={id ? -1 : undefined}
+      aria-labelledby={labelledBy}
+    >
+      <div className={WRAP}>{children}</div>
+    </section>
   );
 }
 
@@ -222,7 +192,7 @@ export function Landing() {
   const primary = usePrimaryAction();
 
   return (
-    <div className="site">
+    <div className="min-h-screen bg-canvas text-ink">
       <SiteNav onSkip={() => scrollToSection('main')}>
         <SectionLink target="how-it-works">How it works</SectionLink>
         <SectionLink target="safeguards">Safeguards</SectionLink>
@@ -231,199 +201,163 @@ export function Landing() {
       </SiteNav>
 
       <main id="main" tabIndex={-1}>
-        <section className="values" aria-labelledby="values-heading">
-          <h2 id="values-heading" className="visually-hidden">
-            What IncidentPilot does
-          </h2>
-          <motion.ul
-            className="values-grid"
-            variants={valuesStagger}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true, amount: 0.3 }}
-          >
-            {VALUES.map(({ icon: Icon, title, body }) => (
-              <motion.li key={title} variants={valueRise}>
-                <span className="values-icon" aria-hidden="true">
-                  <Icon size={24} strokeWidth={1.5} />
-                </span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </motion.li>
-            ))}
-          </motion.ul>
-        </section>
-
-        <section className="hero">
-          {/* The indigo band: a wave along its top edge, a shallow curve along its bottom. */}
-          <div className="hero-backdrop" aria-hidden="true">
-            <svg className="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
-              <path d="M0 160V44C250 -8 520 8 770 72S1230 150 1440 104V160Z" />
-            </svg>
-            <div className="hero-fill">
-              <Ambient />
-            </div>
-          </div>
-          <div className="site-wrap hero-grid">
-            <div className="hero-copy">
-              <h1 className="hero-title">
-                {HEADLINE.split(' ').map((word, index) => (
-                  <Fragment key={index}>
-                    <span className="word" style={{ '--i': index } as CSSProperties}>
-                      {word}
-                    </span>{' '}
-                  </Fragment>
-                ))}
+        <section className="py-12 sm:py-16 lg:py-20">
+          <div className={cx(WRAP, 'grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-14')}>
+            <div className="min-w-0 lg:pt-4">
+              <h1 className="text-[34px] leading-[1.1] font-semibold tracking-tight text-ink sm:text-5xl sm:leading-[1.08]">
+                The agent finds the cause. You approve the fix.
               </h1>
-              <p className="hero-lede rise" style={{ '--i': 0 } as CSSProperties}>
+              <p className="mt-5 mb-0 max-w-xl text-base leading-7 text-ink-muted sm:text-lg sm:leading-8">
                 IncidentPilot investigates a failing AWS Lambda deployment, shows you the evidence, and proposes one
-                bounded rollback. Nothing changes until a person approves it, and every affected request is accounted
-                for afterwards.
+                bounded rollback. The investigator is read-only. Nothing changes until a person approves it, and every
+                affected request is accounted for afterwards.
               </p>
-              <div className="hero-actions rise" style={{ '--i': 1 } as CSSProperties}>
-                <ButtonLink variant="on-dark" size="large" href={primary.href}>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button variant="primary" href={primary.href}>
                   {primary.label}
-                </ButtonLink>
+                </Button>
                 {!account && (
-                  <ButtonLink variant="ghost" size="large" className="on-dark-ghost" href={paths.signin}>
+                  <Button variant="secondary" href={paths.signin}>
                     Sign in
-                  </ButtonLink>
+                  </Button>
                 )}
               </div>
-              <p className="hero-note rise" style={{ '--i': 2 } as CSSProperties}>
+              <p className="mt-4 mb-0 text-sm text-ink-muted">
                 Runs on your machine in simulation mode. No AWS account needed to try it.
               </p>
             </div>
-            <motion.div className="hero-card" variants={cardSettle} initial="initial" animate="animate">
+            <div className="min-w-0">
               <IncidentSimulation />
-            </motion.div>
-          </div>
-          <div className="site-wrap">
-            <Glass className="facts rise" style={{ '--i': 3 } as CSSProperties}>
-              <dl>
-                {FACTS.map((fact) => (
-                  <div key={fact.label}>
-                    <dt>{fact.label}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Glass>
+            </div>
           </div>
         </section>
 
-        <section className="band" id="how-it-works" tabIndex={-1} aria-labelledby="how-heading">
-          <div className="site-wrap band-grid">
-            <motion.div className="band-intro" variants={revealGroup} {...revealOnScroll}>
-              <motion.h2 variants={revealItem} id="how-heading">From first failure to recovery receipt</motion.h2>
-              <motion.p variants={revealItem}>
-                Investigation and execution are separate steps. The part that reasons can only read. The part that
-                changes things only acts on a plan a person approved. On AWS they are designed to run as separate
-                workers with separate permissions; on your own machine one worker runs both.
-              </motion.p>
-            </motion.div>
-            <Steps />
-          </div>
-        </section>
-
-        <section className="band band-night" aria-labelledby="showcase-heading">
-          <Ambient />
-          <div className="site-wrap">
-            <motion.div className="band-intro wide" variants={revealGroup} {...revealOnScroll}>
-              <motion.h2 variants={revealItem} id="showcase-heading">The decision that needs you comes first</motion.h2>
-              <motion.p variants={revealItem}>
-                The dashboard opens on the plans waiting for a person, then shows where every other incident stands.
-              </motion.p>
-            </motion.div>
-            <Showcase />
-          </div>
-        </section>
-
-        <section className="band" id="safeguards" tabIndex={-1} aria-labelledby="safeguards-heading">
-          <div className="site-wrap">
-            <motion.div className="band-intro wide" variants={revealGroup} {...revealOnScroll}>
-              <motion.h2 variants={revealItem} id="safeguards-heading">What it refuses to do</motion.h2>
-              <motion.p variants={revealItem}>An incident tool earns trust by what it will not do at three in the morning.</motion.p>
-            </motion.div>
-            <motion.dl className="refusals" variants={revealGroup} {...revealOnScroll}>
-              {REFUSALS.map((row) => (
-                <motion.div key={row.when} variants={revealItem}>
-                  <dt>{row.when}</dt>
-                  <dd>{row.then}</dd>
-                </motion.div>
+        <section className="border-t border-line py-12" aria-labelledby="values-heading">
+          <div className={WRAP}>
+            <h2 id="values-heading" className="sr-only">
+              What IncidentPilot does
+            </h2>
+            <motion.ul
+              className="m-0 grid list-none gap-4 p-0 md:grid-cols-3"
+              variants={revealGroup}
+              {...revealOnScroll}
+            >
+              {VALUES.map(({ icon: Icon, title, body }) => (
+                <motion.li
+                  key={title}
+                  variants={revealItem}
+                  className="rounded-card border border-line bg-surface p-5"
+                >
+                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="text-brand" />
+                  <h3 className="mt-3 text-base font-semibold text-ink">{title}</h3>
+                  <p className="mt-1.5 mb-0 text-sm leading-6 text-ink-muted">{body}</p>
+                </motion.li>
               ))}
-            </motion.dl>
+            </motion.ul>
           </div>
         </section>
 
-        <section className="band band-tint" id="field-notes" tabIndex={-1} aria-labelledby="notes-heading">
-          <div className="site-wrap">
-            <motion.div className="band-intro wide split" variants={revealGroup} {...revealOnScroll}>
-              <motion.div variants={revealItem}>
-                <h2 id="notes-heading">Field notes</h2>
-                <p>Short notes on how it is built and why, each mapped to behaviour that is in the repository.</p>
-              </motion.div>
-              <motion.a className="text-link" href={paths.notes} variants={revealItem}>
-                All field notes
-              </motion.a>
-            </motion.div>
-            <div className="notes-feature">
-              <NoteCard note={NOTES[0]} />
-              <div className="notes-side">
-                {NOTES.slice(1).map((note) => (
-                  <NoteCard key={note.slug} note={note} layout="row" />
+        <Band id="how-it-works" labelledBy="how-heading">
+          <SectionIntro id="how-heading" title="From first failure to recovery receipt">
+            Investigation and execution are separate steps. The part that reasons can only read. The part that changes
+            things only acts on a plan a person approved. On AWS they are designed to run as separate workers with
+            separate permissions; on your own machine one worker runs both.
+          </SectionIntro>
+          <motion.ol
+            className="m-0 mt-8 grid list-none gap-x-6 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-5"
+            variants={revealGroup}
+            {...revealOnScroll}
+          >
+            {STEPS.map((step, index) => (
+              <motion.li key={step.title} variants={revealItem} className="border-t-2 border-ink pt-3">
+                <span aria-hidden="true" className="font-mono text-xs tabular-nums text-ink-faint">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="mt-1 text-base font-semibold text-ink">{step.title}</h3>
+                <p className="mt-1.5 mb-0 text-sm leading-6 text-ink-muted">{step.body}</p>
+              </motion.li>
+            ))}
+          </motion.ol>
+        </Band>
+
+        <Band id="safeguards" labelledBy="safeguards-heading" tint>
+          <SectionIntro id="safeguards-heading" title="What it refuses to do">
+            An incident tool earns trust by what it will not do at three in the morning. Each case below is covered by
+            an automated test.
+          </SectionIntro>
+          <motion.div className="mt-8" variants={revealGroup} {...revealOnScroll}>
+            <RefusalList items={REFUSALS} label="Refusal cases" />
+          </motion.div>
+        </Band>
+
+        <Band id="field-notes" labelledBy="notes-heading">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro id="notes-heading" title="Field notes">
+              Short notes on how it is built and why, each mapped to behaviour that is in the repository.
+            </SectionIntro>
+            <a className="text-sm font-medium text-brand underline-offset-4 hover:underline" href={paths.notes}>
+              All field notes
+            </a>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {NOTES.map((note) => (
+              <NoteCard key={note.slug} note={note} />
+            ))}
+          </div>
+        </Band>
+
+        <Band id="status" labelledBy="status-heading" tint>
+          <SectionIntro id="status-heading" title="Where it stands today">
+            IncidentPilot is early and open source under the MIT licence. This is the honest list.
+          </SectionIntro>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-card border border-line bg-surface p-5">
+              <h3 className="text-base font-semibold text-ink">Working now</h3>
+              <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0">
+                {STATUS.works.map((line) => (
+                  <li key={line} className="flex gap-2.5 text-sm leading-6 text-ink">
+                    <CircleCheck size={16} aria-hidden="true" className="mt-1 shrink-0 text-green-mark" />
+                    {line}
+                  </li>
                 ))}
-              </div>
+              </ul>
+            </div>
+            <div className="rounded-card border border-line bg-surface p-5">
+              <h3 className="text-base font-semibold text-ink">Not done yet</h3>
+              <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0">
+                {STATUS.pending.map((line) => (
+                  <li key={line} className="flex gap-2.5 text-sm leading-6 text-ink">
+                    <CircleDashed size={16} aria-hidden="true" className="mt-1 shrink-0 text-amber-mark" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </section>
+        </Band>
 
-        <section className="band" id="status" tabIndex={-1} aria-labelledby="status-heading">
-          <div className="site-wrap">
-            <motion.div className="band-intro wide" variants={revealGroup} {...revealOnScroll}>
-              <motion.h2 variants={revealItem} id="status-heading">Where it stands today</motion.h2>
-              <motion.p variants={revealItem}>IncidentPilot is early and open source under the MIT licence. This is the honest list.</motion.p>
-            </motion.div>
-            <div className="status-grid">
-              <div>
-                <h3>Working now</h3>
-                <ul className="status-list works">
-                  {STATUS.works.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3>Not done yet</h3>
-                <ul className="status-list pending">
-                  {STATUS.pending.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="band band-tint" id="faq" tabIndex={-1} aria-labelledby="faq-heading">
-          <div className="site-wrap band-grid">
-            <motion.div className="band-intro" variants={revealGroup} {...revealOnScroll}>
-              <motion.h2 variants={revealItem} id="faq-heading">Questions people ask first</motion.h2>
-              <motion.p variants={revealItem}>Plain answers, including the ones that are not flattering yet.</motion.p>
-            </motion.div>
-            <div className="faq">
+        <Band id="faq" labelledBy="faq-heading">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <SectionIntro id="faq-heading" title="Questions people ask first">
+              Plain answers, including the ones that are not flattering yet.
+            </SectionIntro>
+            <div className="divide-y divide-line rounded-card border border-line bg-surface">
               {QUESTIONS.map((item) => (
-                <details key={item.q}>
-                  <summary>
+                <details key={item.q} className="group px-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                     <span>{item.q}</span>
-                    <ChevronDown size={18} aria-hidden="true" />
+                    <ChevronDown
+                      size={18}
+                      aria-hidden="true"
+                      className="shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+                    />
                   </summary>
-                  <p>{item.a}</p>
+                  <p className="m-0 pb-4 text-sm leading-6 text-ink-muted">{item.a}</p>
                 </details>
               ))}
             </div>
           </div>
-        </section>
+        </Band>
 
         <Closing />
       </main>

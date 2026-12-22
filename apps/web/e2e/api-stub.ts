@@ -145,6 +145,30 @@ const RECOVERED_EVENTS = {
   has_more: false,
 };
 
+const RECOVERED_RECEIPT = {
+  schema_version: '1.0',
+  receipt_id: 'receipt_recovered0000',
+  incident_id: RECOVERED_ID,
+  mode: 'fixture',
+  outcome: 'recovered',
+  plan_id: 'plan_recovered00000',
+  approval_id: 'approval_recovered0',
+  execution_id: 'exec_recovered00000',
+  applied_version: '6',
+  verification: [
+    { check: 'alias_version', passed: true, observed_at: '2026-12-21T17:55:11Z', evidence_id: null, details: 'alias at version 6' },
+    { check: 'canary_invocation', passed: true, observed_at: '2026-12-21T17:55:12Z', evidence_id: null, details: 'executed_version=6' },
+  ],
+  requests: [
+    { request_id: 'req_1', outcome: 'completed', result_id: 'res_1', details: null },
+    { request_id: 'req_2', outcome: 'completed', result_id: 'res_2', details: null },
+  ],
+  unresolved_request_ids: [],
+  timing_ms: { investigation: 4 },
+  usage: { model_id: 'stub-policy-v1', input_tokens: null, output_tokens: null, estimated_cost_usd: null },
+  created_at: '2026-12-21T17:55:14Z',
+};
+
 const DETAILS: Record<string, unknown> = { [AWAITING_ID]: AWAITING_DETAIL, [RECOVERED_ID]: RECOVERED_DETAIL };
 const EVENTS: Record<string, { items: unknown[]; last_sequence: number }> = {
   [AWAITING_ID]: AWAITING_EVENTS,
@@ -167,6 +191,7 @@ export async function stubApi(page: Page, options: { incidents?: unknown[] } = {
         json: after >= log.last_sequence ? { items: [], last_sequence: after, has_more: false } : { ...log, has_more: false },
       });
     }
+    if (pathname === `/v1/incidents/${RECOVERED_ID}/receipt`) return route.fulfill({ json: RECOVERED_RECEIPT });
     if (pathname === `/v1/incidents/${AWAITING_ID}/plans/${PLAN_ID}`) return route.fulfill({ json: AWAITING_PLAN });
     // Anything else answers the way the API does for an unknown record, so
     // the UI shows its own error state.

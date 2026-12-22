@@ -9,6 +9,7 @@ import type { GuardrailGroup } from '../components/EnvironmentDrawer';
 import { MAX_REPLAY_REQUESTS, PLAN_TTL_MINUTES } from '../components/pipeline/derive';
 import { stagesFor } from '../components/pipeline/stages';
 import { PageHeader } from '../components/ui/PageHeader';
+import { StatusPill } from '../components/ui/StatusPill';
 import type { Capabilities } from '../types';
 
 /*
@@ -29,10 +30,9 @@ function Page({ title, intro, children }: { title: string; intro: string; childr
 
 function Status({ on, onLabel = 'Enabled', offLabel = 'Off' }: { on: boolean; onLabel?: string; offLabel?: string }) {
   return (
-    <span className={on ? 'status-pill on' : 'status-pill off'}>
-      {on ? <Check size={13} aria-hidden="true" /> : <Minus size={13} aria-hidden="true" />}
+    <StatusPill tone={on ? 'recovered' : 'neutral'} icon={on ? Check : Minus}>
       {on ? onLabel : offLabel}
-    </span>
+    </StatusPill>
   );
 }
 
@@ -117,7 +117,7 @@ export function Playbooks({ capabilities }: { capabilities: Capabilities | null 
               Applies to {capabilities?.applications.map((app) => app.label).join(', ') || 'registered applications'}
             </p>
           </div>
-          {capabilities ? <Status on={enabled} /> : <span className="status-pill">Checking…</span>}
+          {capabilities ? <Status on={enabled} /> : <StatusPill>Checking…</StatusPill>}
         </header>
         <h3 className="drawer-section">Contract</h3>
         <ul className="glass-grid four" aria-label="Playbook contract">
@@ -237,7 +237,7 @@ export function Integrations({ capabilities }: { capabilities: Capabilities | nu
                   {capabilities ? (
                     <Status on={on} onLabel={live ? 'On' : 'Simulated'} offLabel="Off" />
                   ) : (
-                    <span className="status-pill">Checking…</span>
+                    <StatusPill>Checking…</StatusPill>
                   )}
                 </div>
                 <p>{cap.detail}</p>
@@ -313,7 +313,7 @@ export function Settings({ capabilities }: { capabilities: Capabilities | null }
         <section className="card" aria-labelledby="role-heading">
           <header className="card-head">
             <h2 id="role-heading">Role and permissions</h2>
-            <span className="status-pill on">Operator</span>
+            <StatusPill tone="recovered">Operator</StatusPill>
           </header>
           <ul className="feature-list">
             {PERMISSIONS.map((permission) => (
@@ -375,7 +375,7 @@ export function Settings({ capabilities }: { capabilities: Capabilities | null }
         <section className="card" aria-labelledby="access-heading">
           <header className="card-head">
             <h2 id="access-heading">Team access, keys and notifications</h2>
-            <span className="status-pill">Coming soon</span>
+            <StatusPill>Coming soon</StatusPill>
           </header>
           <div className="setting-row">
             <div>
