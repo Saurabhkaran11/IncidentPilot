@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        {/* The stylesheets size and lay out the app from #root, as in the Vite build. */}
+        {/* The stylesheets size and lay out the app from #root. */}
         <div id="root">{children}</div>
       </body>
     </html>

@@ -1,6 +1,6 @@
 # Next.js migration plan (frontend only)
 
-Status: phases 0 to 3 done; phase 4 in progress (22 Dec 2026). See "Progress and results" at the end. Scope: `apps/web` only. The backend and its tech stack are out of scope and will be decided separately.
+Status: phases 0 to 4 done (22 Dec 2026). See "Progress and results" at the end. Scope: `apps/web` only. The backend and its tech stack are out of scope and will be decided separately.
 
 ## Goal
 
@@ -130,3 +130,19 @@ structure the next step needs. The speed gain comes from rendering screens on
 the server (the incident list arriving already in the HTML), which needs real
 server accounts first. Until then, if first-load speed matters more than the
 structure, the Vite build is faster.
+
+### Phase 4
+
+- Removed `vite.config.ts`, `index.html`, `src/main.tsx`, the Vite scripts and
+  the `vite` and `@vitejs/plugin-react` packages. The last commit with the Vite
+  build is 42f4309.
+- Kept the Fontsource fonts rather than switching to `next/font`, and kept page
+  titles set by the app, so nothing visible changes. Both can move to Next.js
+  features when screens render on the server.
+
+### Next step
+
+Render screens on the server once real accounts exist: server sign-in with
+cookies, a route guard, data separated per client, then the incident list and
+Overview fetched on the server and streamed in. That is where the speed gain
+over the Vite build comes from.
