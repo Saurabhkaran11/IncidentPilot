@@ -1,0 +1,19 @@
+import type { NextConfig } from 'next';
+
+// The API binds 127.0.0.1 only and refuses non-loopback callers, so the Next
+// server proxies to it rather than the browser calling it cross-origin. That
+// also keeps the operator bearer token out of any CORS preflight path.
+const API = 'http://127.0.0.1:8080';
+
+const nextConfig: NextConfig = {
+  // This app has its own package-lock.json; don't let Turbopack pick a parent folder as the root.
+  turbopack: { root: process.cwd() },
+  async rewrites() {
+    return [
+      { source: '/v1/:path*', destination: `${API}/v1/:path*` },
+      { source: '/healthz', destination: `${API}/healthz` },
+    ];
+  },
+};
+
+export default nextConfig;

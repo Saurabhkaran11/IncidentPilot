@@ -16,7 +16,6 @@ import { useIncidentStream, useNow } from '../hooks';
 import type { IncidentListState } from '../hooks';
 import { navigate, paths } from '../router';
 import type { Capabilities } from '../types';
-import '../styles/incidents.css';
 
 interface Props {
   capabilities: Capabilities | null;

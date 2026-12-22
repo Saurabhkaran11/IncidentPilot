@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Browser tests for the critical journeys. They run against the production
- * build served by `vite preview` (so they test what ships, and do not collide
+ * build served by `next start` (so they test what ships, and do not collide
  * with a dev server you have open) and stub the control API -- see
  * e2e/api-stub.ts -- so they need neither the Python API nor a worker.
  */
@@ -23,7 +23,7 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort --host 127.0.0.1`,
+    command: `npm run build && npm run start -- --port ${PORT} --hostname 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,

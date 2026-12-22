@@ -32,7 +32,6 @@ import type { IncidentListState } from '../hooks';
 import { useEventLog, useNow } from '../hooks';
 import { revealVariants } from '../motion';
 import type { Capabilities, IncidentState } from '../types';
-import '../styles/overview.css';
 
 /** What each key figure filters the runs table to. */
 const STATE_FILTERS: Record<Exclude<KpiFilter, 'all'>, { label: string; match: (state: IncidentState) => boolean }> = {

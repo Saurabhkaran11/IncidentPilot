@@ -1,6 +1,5 @@
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 
-import '../../styles/ui.css';
 
 export type GlassTone = 'neutral' | 'blue' | 'amber' | 'green' | 'red';
 

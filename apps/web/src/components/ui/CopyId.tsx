@@ -1,7 +1,6 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import '../../styles/ui.css';
 
 /**
  * A long identifier, shortened to fit with an ellipsis, plus an icon button

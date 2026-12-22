@@ -201,7 +201,7 @@ function Showcase() {
       <motion.div className="shot-tilt" style={still ? undefined : { scale, rotateX, y }}>
         <Glass className="bezel">
           <img
-            src={dashboardShot}
+            src={typeof dashboardShot === 'string' ? dashboardShot : dashboardShot.src}
             width={2560}
             height={1600}
             loading="lazy"

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import '../../styles/ui.css';
 
 /**
  * The one page header every workspace page uses: the title, one line on what

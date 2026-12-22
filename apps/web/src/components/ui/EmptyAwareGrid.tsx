@@ -1,7 +1,6 @@
 import { Children, isValidElement } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import '../../styles/ui.css';
 
 /**
  * A list laid out as a grid that never leaves holes. Empty children (null,

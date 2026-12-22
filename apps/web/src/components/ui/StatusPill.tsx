@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import '../../styles/ui.css';
 
 export type PillTone = 'neutral' | 'blue' | 'amber' | 'green' | 'red';
 
