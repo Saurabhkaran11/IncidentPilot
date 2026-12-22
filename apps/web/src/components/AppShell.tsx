@@ -29,7 +29,7 @@ import { hasOperatorToken, setOperatorToken } from '../api';
 import { useAuth } from '../auth';
 import type { Account } from '../auth';
 import { popoverVariants, spring } from '../motion';
-import { paths } from '../router';
+import { onRouteChange, paths } from '../router';
 import type { Route } from '../router';
 import type { Capabilities, IncidentListItem } from '../types';
 import { CommandPalette } from './CommandPalette';
@@ -319,9 +319,7 @@ export function AppShell({ route, capabilities, awaitingCount, checking, inciden
 
   // Navigating closes the phone menu.
   useEffect(() => {
-    const close = () => setDrawerOpen(false);
-    window.addEventListener('hashchange', close);
-    return () => window.removeEventListener('hashchange', close);
+    return onRouteChange(() => setDrawerOpen(false));
   }, []);
 
   // "[" collapses or expands the sidebar, unless someone is typing.
@@ -360,7 +358,7 @@ export function AppShell({ route, capabilities, awaitingCount, checking, inciden
 
   return (
     <div className="app" data-theme={theme} data-sidebar={collapsed ? 'collapsed' : 'open'} data-drawer={drawerOpen ? 'open' : 'closed'}>
-      {/* A button, not a link: `#content` would be read as a route by the hash router. */}
+      {/* A button, not a link, so using it never changes the address. */}
       <button type="button" className="skip-link" onClick={() => document.getElementById('content')?.focus()}>
         Skip to content
       </button>

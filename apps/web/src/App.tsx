@@ -19,7 +19,7 @@ import { Overview } from './views/Overview';
 import { Inspector } from './views/Inspector';
 import { Pipelines } from './views/Pipelines';
 import { Workbench } from './views/Workbench';
-import { isAppRoute, navigate, parseRoute, paths, useRoute, viewKey } from './router';
+import { currentPath, isAppRoute, navigate, parseRoute, paths, useRoute, viewKey } from './router';
 import type { Route } from './router';
 import type { Capabilities } from './types';
 
@@ -58,7 +58,7 @@ function titleFor(route: Route): string {
  * resets the scroll position and moves keyboard and screen-reader focus to
  * the new screen's heading. Without it, focus is left on a removed element.
  */
-let lastEntered = viewKey(parseRoute(window.location.hash));
+let lastEntered = viewKey(parseRoute(currentPath()));
 
 function enterView(name: string) {
   return (node: HTMLElement | null) => {
@@ -210,8 +210,8 @@ export default function App() {
       // Remember where they were going, e.g. a shared incident link. Only an
       // app address is worth remembering: this effect can run again after the
       // address has already become the sign-in page.
-      if (isAppRoute(parseRoute(window.location.hash))) {
-        sessionStorage.setItem(NEXT_KEY, window.location.hash);
+      if (isAppRoute(parseRoute(currentPath()))) {
+        sessionStorage.setItem(NEXT_KEY, currentPath());
       }
       navigate(paths.signin, { replace: true });
     } else if (alreadySignedIn) {

@@ -2,7 +2,7 @@ import { ArrowRight, LayoutDashboard, ListTree, Search } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { STATE_META } from '../format';
-import { paths } from '../router';
+import { navigate, onRouteChange, paths } from '../router';
 import type { IncidentListItem } from '../types';
 
 interface Entry {
@@ -65,7 +65,7 @@ export function CommandPalette({ incidents }: { incidents: IncidentListItem[] })
   const go = (entry: Entry | undefined) => {
     if (!entry) return;
     close();
-    window.location.hash = entry.href.replace(/^#/, '');
+    navigate(entry.href);
   };
 
   useEffect(() => {
@@ -79,10 +79,10 @@ export function CommandPalette({ incidents }: { incidents: IncidentListItem[] })
     // Back, forward or a link elsewhere moves the page under it: close too.
     const onRoute = () => dialog.current?.close();
     document.addEventListener('keydown', onKey);
-    window.addEventListener('hashchange', onRoute);
+    const stopRoute = onRouteChange(onRoute);
     return () => {
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('hashchange', onRoute);
+      stopRoute();
     };
   }, []);
 

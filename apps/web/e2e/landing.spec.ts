@@ -6,7 +6,7 @@ test.describe('landing page', () => {
   test('explains the product and offers account creation', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The agent finds the cause. You approve the fix.');
-    await expect(page.getByRole('link', { name: 'Create account' }).first()).toHaveAttribute('href', '#/signup');
+    await expect(page.getByRole('link', { name: 'Create account' }).first()).toHaveAttribute('href', '/signup');
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
@@ -154,12 +154,12 @@ test.describe('landing page', () => {
   });
 
   test('a field note that does not exist shows a way home', async ({ page }) => {
-    await page.goto('/#/notes/no-such-note');
+    await page.goto('/notes/no-such-note');
     await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible();
   });
 
   test('an unknown address shows a way home', async ({ page }) => {
-    await page.goto('/#/nope');
+    await page.goto('/nope');
     await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible();
     await page.getByRole('link', { name: 'Go to the home page' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('The agent finds the cause');

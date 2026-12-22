@@ -178,7 +178,7 @@ export async function stubApi(page: Page, options: { incidents?: unknown[] } = {
 }
 
 export async function createAccount(page: Page): Promise<void> {
-  await page.goto('/#/signup');
+  await page.goto('/signup');
   await page.getByLabel('Full name').fill('Test Operator');
   await page.getByLabel('Work email').fill('operator@example.com');
   await page.getByLabel('Workspace name').fill('Platform Team');

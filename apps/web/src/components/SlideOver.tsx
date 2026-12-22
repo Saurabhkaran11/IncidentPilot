@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { onRouteChange } from '../router';
 
 /**
  * A panel that slides in from the right. Built on a modal <dialog>: the browser
@@ -35,8 +36,7 @@ export function SlideOver({
   // Leaving the page by Back or a link closes it as well.
   useEffect(() => {
     if (!open) return undefined;
-    window.addEventListener('hashchange', onClose);
-    return () => window.removeEventListener('hashchange', onClose);
+    return onRouteChange(onClose);
   }, [open, onClose]);
 
   return (

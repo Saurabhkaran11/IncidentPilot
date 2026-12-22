@@ -17,13 +17,13 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('accounts', () => {
   test('the app is behind sign-in', async ({ page }) => {
-    await page.goto('/#/app');
-    await expect(page).toHaveURL(/#\/signin$/);
+    await page.goto('/app');
+    await expect(page).toHaveURL(/\/signin$/);
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   });
 
   test('sign-up explains what is wrong with each field', async ({ page }) => {
-    await page.goto('/#/signup');
+    await page.goto('/signup');
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page.getByText('Enter your name.')).toBeVisible();
@@ -38,17 +38,17 @@ test.describe('accounts', () => {
 
     await expect(page.getByText('Enter an email address like name@company.com.')).toBeVisible();
     await expect(page.getByText('Use at least 10 characters.')).toBeVisible();
-    await expect(page).toHaveURL(/#\/signup$/);
+    await expect(page).toHaveURL(/\/signup$/);
   });
 
   test('create an account, sign out, and sign back in', async ({ page }) => {
     await createAccount(page);
-    await expect(page).toHaveURL(/#\/app$/);
+    await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole('heading', { name: /Welcome, Test\./ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Account menu for Test Operator' }).click();
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/#\/signin$/);
+    await expect(page).toHaveURL(/\/signin$/);
 
     await page.getByLabel('Work email').fill('operator@example.com');
     await page.getByLabel('Password', { exact: true }).fill('the-wrong-password');
@@ -67,7 +67,7 @@ test.describe('accounts', () => {
     await page.getByRole('button', { name: 'Account menu for Test Operator' }).click();
     await page.getByRole('button', { name: 'Sign out' }).click();
 
-    await page.goto('/#/signup');
+    await page.goto('/signup');
     await page.getByLabel('Full name').fill('Someone Else');
     await page.getByLabel('Work email').fill('Operator@Example.com');
     await page.getByLabel('Workspace name').fill('Other Team');
@@ -81,13 +81,13 @@ test.describe('accounts', () => {
     await page.getByRole('button', { name: 'Account menu for Test Operator' }).click();
     await page.getByRole('button', { name: 'Sign out' }).click();
 
-    // The address the workbench used before it moved under #/app.
+    // The address the workbench used before it moved under /app, as an old hash link.
     await page.goto(`/#/incidents/${AWAITING_ID}`);
-    await expect(page).toHaveURL(/#\/signin$/);
+    await expect(page).toHaveURL(/\/signin$/);
     await page.getByLabel('Work email').fill('operator@example.com');
     await page.getByLabel('Password', { exact: true }).fill('local-demo-pass-1');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page).toHaveURL(new RegExp(`#/incidents/${AWAITING_ID}$`));
+    await expect(page).toHaveURL(new RegExp(`/incidents/${AWAITING_ID}$`));
     await expect(page.getByRole('navigation', { name: 'Incidents' })).toBeVisible();
   });
 });
@@ -112,7 +112,7 @@ test.describe('dashboard', () => {
     const drawer = page.getByRole('dialog', { name: 'Review recovery plan' });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByText('Checks around the change')).toBeVisible();
-    await expect(drawer.getByRole('link', { name: /Open the full incident/ })).toHaveAttribute('href', `#/app/incidents/${AWAITING_ID}`);
+    await expect(drawer.getByRole('link', { name: /Open the full incident/ })).toHaveAttribute('href', `/app/incidents/${AWAITING_ID}`);
 
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
@@ -157,7 +157,7 @@ test.describe('dashboard', () => {
     await expect(page.getByRole('region', { name: 'Incidents over time' }).locator('.recharts-bar-rectangles path').first()).toBeVisible();
     const summary = page.getByRole('region', { name: /Summary/ });
     await expect(summary).toContainText('A recovery plan for document-demo has waited');
-    await expect(summary.getByRole('link', { name: 'Review the waiting plan' })).toHaveAttribute('href', `#/app/incidents/${AWAITING_ID}`);
+    await expect(summary.getByRole('link', { name: 'Review the waiting plan' })).toHaveAttribute('href', `/app/incidents/${AWAITING_ID}`);
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
@@ -282,14 +282,14 @@ test.describe('dashboard', () => {
     const graph = page.getByRole('region', { name: AWAITING_ID });
     // The stage that waits on a person opens first.
     await expect(graph.getByRole('heading', { name: 'Stage 5: Plan ready / approval' })).toBeVisible();
-    await expect(graph.getByRole('link', { name: 'Review and decide in the workbench' })).toHaveAttribute('href', `#/app/incidents/${AWAITING_ID}`);
+    await expect(graph.getByRole('link', { name: 'Review and decide in the workbench' })).toHaveAttribute('href', `/app/incidents/${AWAITING_ID}`);
 
     await graph.getByRole('button', { name: /Rules investigation/ }).click();
     await expect(graph.getByRole('button', { name: /Rules investigation/ })).toHaveAttribute('aria-expanded', 'true');
     await expect(graph.getByText('Investigation completed')).toBeVisible();
     await expect(graph).toContainText('Read-only: five MCP evidence tools');
 
-    await page.goto(`/#/app/pipelines/${RECOVERED_ID}`);
+    await page.goto(`/app/pipelines/${RECOVERED_ID}`);
     const done = page.getByRole('region', { name: RECOVERED_ID });
     await expect(done.getByRole('heading', { name: 'Stage 6: Verified recovery' })).toBeVisible();
     await expect(done).toContainText('recovered · receipt_recovered0000');
@@ -348,7 +348,7 @@ test.describe('dashboard', () => {
     await search.fill('awaiting');
     await expect(page.getByRole('listbox', { name: 'Results' }).getByRole('option')).toHaveCount(1);
     await search.press('Enter');
-    await expect(page).toHaveURL(new RegExp(`#/app/incidents/${AWAITING_ID}$`));
+    await expect(page).toHaveURL(new RegExp(`/app/incidents/${AWAITING_ID}$`));
     // Wait for the incident screen, as a person would, before searching again.
     await expect(page.getByRole('navigation', { name: 'Incidents' })).toBeVisible();
 
@@ -367,6 +367,35 @@ test.describe('dashboard', () => {
     await goTo(page, /Incidents/);
     await expect(page).toHaveTitle('Incidents | IncidentPilot');
     await expect(page.getByRole('heading', { level: 1, name: 'Incidents' })).toBeFocused();
+  });
+
+  test('addresses are real paths: old hash links redirect, links stay in the page, back and forward work', async ({ page }) => {
+    await stubApi(page);
+    await createAccount(page);
+
+    // An old bookmark from the hash-routing days opens the same screen at its path.
+    await page.goto('/#/app/pipelines');
+    await expect(page).toHaveURL(/\/app\/pipelines$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Pipelines' })).toBeVisible();
+
+    // A link changes screens without reloading the page.
+    await page.evaluate(() => {
+      (window as unknown as { __sameDocument?: boolean }).__sameDocument = true;
+    });
+    await goTo(page, /Incidents/);
+    await expect(page).toHaveURL(/\/app\/incidents$/);
+    expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/app\/pipelines$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Pipelines' })).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(/\/app\/incidents$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Incidents' })).toBeVisible();
+
+    // A reload keeps the screen, since the address is a real path.
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Incidents' })).toBeVisible();
   });
 
   test('the demo walkthrough keeps its place between screens', async ({ page }) => {
@@ -422,7 +451,7 @@ test.describe('dashboard', () => {
     const queue = page.getByRole('region', { name: 'Pending approvals' });
     // The plan was created at 18:55:03 the day before the pinned clock.
     await expect(queue.getByText('Waiting 14h 4m')).toBeVisible();
-    await expect(queue.getByRole('link', { name: 'Evidence' })).toHaveAttribute('href', `#/app/incidents/${AWAITING_ID}`);
+    await expect(queue.getByRole('link', { name: 'Evidence' })).toHaveAttribute('href', `/app/incidents/${AWAITING_ID}`);
 
     let decided: unknown = null;
     await page.route(`**/v1/incidents/${AWAITING_ID}/decisions`, async (route) => {
@@ -591,12 +620,12 @@ test.describe('dashboard', () => {
     await expect(notes.getByRole('listitem')).toHaveCount(3);
     await expect(notes.getByText('Not measured')).toHaveCount(2);
     await expect(notes.getByText(/Engineering hours saved/)).toBeVisible();
-    await expect(notes.getByRole('link', { name: /Integration health\s*Not measured/ })).toHaveAttribute('href', '#/app/integrations');
+    await expect(notes.getByRole('link', { name: /Integration health\s*Not measured/ })).toHaveAttribute('href', '/app/integrations');
     await figures.getByText('System notes').click();
 
     // Each card carries its definition as its description.
     await expect(figures.getByRole('link', { name: /Mean time to recovery/ })).toHaveAccessibleDescription(/first event to its recovery receipt/);
-    await expect(figures.getByRole('link', { name: /Mean time to recovery\s*16s/ })).toHaveAttribute('href', '#/app/performance');
+    await expect(figures.getByRole('link', { name: /Mean time to recovery\s*16s/ })).toHaveAttribute('href', '/app/performance');
 
     // The definition shows on keyboard focus and Escape dismisses it without moving focus.
     const total = figures.getByRole('button', { name: /Total incidents/ });
@@ -630,7 +659,7 @@ test.describe('dashboard', () => {
 
   test('incidents put the waiting plan first, with its checks and a way to decide', async ({ page }) => {
     await createAccount(page);
-    await page.goto(`/#/app/incidents/${AWAITING_ID}`);
+    await page.goto(`/app/incidents/${AWAITING_ID}`);
     const nav = page.getByRole('navigation', { name: 'Incidents' });
 
     const queue = nav.getByRole('region', { name: /Awaiting your decision/ });
@@ -665,7 +694,7 @@ test.describe('dashboard', () => {
 
   test('with no incident open, a status filter narrows the list and the incident table', async ({ page }) => {
     await createAccount(page);
-    await page.goto('/#/app/incidents');
+    await page.goto('/app/incidents');
     const nav = page.getByRole('navigation', { name: 'Incidents' });
     const table = page.getByRole('region', { name: 'Incident table' });
     const pills = nav.getByRole('group', { name: 'Filter incidents by status' });
@@ -698,14 +727,14 @@ test.describe('dashboard', () => {
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
     await table.getByRole('link', { name: `Open incident ${AWAITING_ID}` }).click();
-    await expect(page).toHaveURL(new RegExp(`#/app/incidents/${AWAITING_ID}$`));
+    await expect(page).toHaveURL(new RegExp(`/app/incidents/${AWAITING_ID}$`));
     await expect(page.getByRole('region', { name: 'Decision needed' })).toBeVisible();
   });
 
   test('an expired plan says so on the incident and in the queue', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-22T09:20:00Z'));
     await createAccount(page);
-    await page.goto(`/#/app/incidents/${AWAITING_ID}`);
+    await page.goto(`/app/incidents/${AWAITING_ID}`);
     const bar = page.getByRole('region', { name: 'Plan expired' });
     await expect(bar).toBeVisible();
     await expect(bar.getByRole('button', { name: 'Review plan' })).toBeVisible();
@@ -740,7 +769,7 @@ test.describe('dashboard', () => {
     // The activity panel shows the newest five; the rest are one link away.
     const feed = page.getByRole('region', { name: 'Live activity' });
     await expect(feed.getByRole('listitem')).toHaveCount(5);
-    await expect(feed.getByRole('link', { name: 'All 13 events' })).toHaveAttribute('href', '#/app/history');
+    await expect(feed.getByRole('link', { name: 'All 13 events' })).toHaveAttribute('href', '/app/history');
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 });

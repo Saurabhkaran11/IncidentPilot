@@ -1,10 +1,11 @@
 /**
- * Hash routing for the whole app.
+ * Routing for the whole app, on real URLs (`/app/incidents/<id>`).
  *
- * The workbench already kept the selected incident in the URL hash so that a
- * refresh restores the same work item. This extends that to every screen
- * instead of adding a router dependency. Hash routes also mean the static
- * build works from any path with no server rewrite rules.
+ * Next.js serves the same page for every path (app/[[...slug]]) and the app
+ * picks the screen from the address. Navigation uses the History API, so it
+ * never reloads the page: `navigate()` for code, and one document-level click
+ * handler for ordinary `<a href="/...">` links. Old `#/...` addresses from the
+ * hash-routing days are rewritten to the matching path when the app starts.
  */
 
 import { useEffect, useState } from 'react';
@@ -27,8 +28,9 @@ export type Route =
   | { name: 'note'; slug: string }
   | { name: 'notfound' };
 
-export function parseRoute(hash: string): Route {
-  const path = hash.replace(/^#/, '').replace(/\/+$/, '') || '/';
+/** Accepts a path (`/app/incidents`) or an old hash address (`#/app/incidents`). */
+export function parseRoute(address: string): Route {
+  const path = address.replace(/^#/, '').replace(/[?#].*$/, '').replace(/\/+$/, '') || '/';
   if (path === '/') return { name: 'landing' };
   if (path === '/signin') return { name: 'signin' };
   if (path === '/signup') return { name: 'signup' };
@@ -44,8 +46,8 @@ export function parseRoute(hash: string): Route {
   if (path === '/app/settings') return { name: 'settings' };
   if (path === '/app/inspector') return { name: 'inspector' };
 
-  // `#/incidents/<id>` is the address the workbench used before it moved
-  // under `#/app`; keep old links and bookmarks working.
+  // `/incidents/<id>` is the address the workbench used before it moved
+  // under `/app`; keep old links and bookmarks working.
   const incident = /^(?:\/app)?\/incidents\/([\w-]+)$/.exec(path);
   if (incident) return { name: 'incidents', incidentId: incident[1] };
 
@@ -64,35 +66,83 @@ export function viewKey(route: Route): string {
 }
 
 export const paths = {
-  landing: '#/',
-  signin: '#/signin',
-  signup: '#/signup',
-  overview: '#/app',
-  incidents: '#/app/incidents',
-  incident: (id: string) => `#/app/incidents/${id}`,
-  pipelines: '#/app/pipelines',
-  pipeline: (id: string) => `#/app/pipelines/${id}`,
-  agents: '#/app/agents',
-  performance: '#/app/performance',
-  history: '#/app/history',
-  playbooks: '#/app/playbooks',
-  integrations: '#/app/integrations',
-  settings: '#/app/settings',
-  inspector: '#/app/inspector',
-  notes: '#/notes',
-  note: (slug: string) => `#/notes/${slug}`,
+  landing: '/',
+  signin: '/signin',
+  signup: '/signup',
+  overview: '/app',
+  incidents: '/app/incidents',
+  incident: (id: string) => `/app/incidents/${id}`,
+  pipelines: '/app/pipelines',
+  pipeline: (id: string) => `/app/pipelines/${id}`,
+  agents: '/app/agents',
+  performance: '/app/performance',
+  history: '/app/history',
+  playbooks: '/app/playbooks',
+  integrations: '/app/integrations',
+  settings: '/app/settings',
+  inspector: '/app/inspector',
+  notes: '/notes',
+  note: (slug: string) => `/notes/${slug}`,
 } as const;
 
+/** Fired on window whenever the route may have changed: navigate(), links, back and forward. */
+export const ROUTE_EVENT = 'incidentpilot:route';
+
+function announce(): void {
+  window.dispatchEvent(new Event(ROUTE_EVENT));
+}
+
+/** The current address as a path, e.g. `/app/incidents/inc_123`. */
+export function currentPath(): string {
+  return window.location.pathname || '/';
+}
+
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
-  if (to === window.location.hash) {
-    // The browser fires no `hashchange` for the address it is already on, so
-    // anything waiting on the route would wait forever. Tell it ourselves.
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  } else if (options.replace) {
-    window.location.replace(to);
-  } else {
-    window.location.hash = to;
+  const target = to.replace(/^#/, '') || '/';
+  if (target !== currentPath()) {
+    if (options.replace) window.history.replaceState(null, '', target);
+    else window.history.pushState(null, '', target);
   }
+  // Also announced when the address is unchanged, so anything waiting on the
+  // route (focus, closing a drawer) still runs.
+  announce();
+}
+
+/** Calls `listener` after every route change. Returns the unsubscribe function. */
+export function onRouteChange(listener: () => void): () => void {
+  window.addEventListener(ROUTE_EVENT, listener);
+  return () => window.removeEventListener(ROUTE_EVENT, listener);
+}
+
+let started = false;
+
+/**
+ * One-time setup, run before the first render: rewrite an old `#/...` address
+ * to its path, follow back and forward, and keep same-site link clicks inside
+ * the app instead of reloading the page.
+ */
+export function startRouter(): void {
+  if (started) return;
+  started = true;
+
+  if (window.location.hash.startsWith('#/')) {
+    window.history.replaceState(null, '', window.location.hash.slice(1));
+  }
+
+  window.addEventListener('popstate', announce);
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const anchor = (event.target as Element | null)?.closest?.('a[href]');
+    if (!(anchor instanceof HTMLAnchorElement)) return;
+    if (anchor.target && anchor.target !== '_self') return;
+    if (anchor.hasAttribute('download') || anchor.origin !== window.location.origin) return;
+    const href = anchor.getAttribute('href') ?? '';
+    if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/v1/')) return;
+    event.preventDefault();
+    navigate(anchor.pathname);
+  });
 }
 
 export function isAppRoute(route: Route): boolean {
@@ -111,13 +161,13 @@ export function isAppRoute(route: Route): boolean {
 }
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const [route, setRoute] = useState<Route>(() => parseRoute(currentPath()));
 
-  useEffect(() => {
-    const onHashChange = () => setRoute(parseRoute(window.location.hash));
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  useEffect(() => onRouteChange(() => setRoute(parseRoute(currentPath()))), []);
 
   return route;
 }
+
+// Runs when the module first loads, before any screen reads the address, so an
+// old `#/...` link is already a path by the time the first route is parsed.
+if (typeof window !== 'undefined') startRouter();
