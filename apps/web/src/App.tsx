@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 
 import { ApiError, api } from './api';
 import { useAuth } from './auth';
@@ -8,22 +8,34 @@ import { ButtonLink } from './components/Button';
 import { useDemoRun } from './components/DemoPanel';
 import { useIncidentList } from './hooks';
 import { pageVariants } from './motion';
-import { AuthPage } from './views/AuthPage';
 import { findNote } from './content/notes';
-import { Landing } from './views/Landing';
-import { NotePage, NotesIndex } from './views/Notes';
-import { Integrations, Playbooks, Settings } from './views/Console';
-import { Agents } from './views/Agents';
-import { History, Performance } from './views/Analytics';
-import { Overview } from './views/Overview';
-import { Inspector } from './views/Inspector';
-import { Pipelines } from './views/Pipelines';
-import { Workbench } from './views/Workbench';
+import { APP_SCREENS, load } from './screens';
 import { currentPath, isAppRoute, navigate, parseRoute, paths, useRoute, viewKey } from './router';
 import type { Route } from './router';
 import type { Capabilities } from './types';
 
 const NEXT_KEY = 'incidentpilot.next';
+
+
+const Landing = lazy(() => load.landing().then((m) => ({ default: m.Landing })));
+const AuthPage = lazy(() => load.auth().then((m) => ({ default: m.AuthPage })));
+const NotesIndex = lazy(() => load.notes().then((m) => ({ default: m.NotesIndex })));
+const NotePage = lazy(() => load.notes().then((m) => ({ default: m.NotePage })));
+const Overview = lazy(() => load.overview().then((m) => ({ default: m.Overview })));
+const Workbench = lazy(() => load.workbench().then((m) => ({ default: m.Workbench })));
+const Pipelines = lazy(() => load.pipelines().then((m) => ({ default: m.Pipelines })));
+const Agents = lazy(() => load.agents().then((m) => ({ default: m.Agents })));
+const Performance = lazy(() => load.analytics().then((m) => ({ default: m.Performance })));
+const History = lazy(() => load.analytics().then((m) => ({ default: m.History })));
+const Playbooks = lazy(() => load.console().then((m) => ({ default: m.Playbooks })));
+const Integrations = lazy(() => load.console().then((m) => ({ default: m.Integrations })));
+const Settings = lazy(() => load.console().then((m) => ({ default: m.Settings })));
+const Inspector = lazy(() => load.inspector().then((m) => ({ default: m.Inspector })));
+
+/** Shown for the moment a screen's file is still downloading. No id, so focus waits for the real heading. */
+function ScreenLoading() {
+  return <div className="screen-loading" aria-busy="true" aria-label="Loading" />;
+}
 
 const TITLES: Record<Route['name'], string> = {
   landing: 'IncidentPilot: the agent finds the cause, you approve the fix',
@@ -58,21 +70,42 @@ function titleFor(route: Route): string {
  * resets the scroll position and moves keyboard and screen-reader focus to
  * the new screen's heading. Without it, focus is left on a removed element.
  */
-let lastEntered = viewKey(parseRoute(currentPath()));
+// Null until the first screen mounts: that one keeps the browser's own focus and scroll.
+let lastEntered: string | null = null;
 
 function enterView(name: string) {
   return (node: HTMLElement | null) => {
     if (!node || name === lastEntered) return;
+    const first = lastEntered === null;
     lastEntered = name;
+    if (first) return;
     window.scrollTo(0, 0);
     // A field with autofocus has already claimed focus; leave it there.
     if (node.contains(document.activeElement)) return;
     // A dialog opened while the old screen was leaving (search, say) keeps focus.
     if (document.activeElement?.closest('dialog[open]')) return;
-    const target = node.querySelector<HTMLElement>('h1') ?? node.querySelector<HTMLElement>('#content, #main');
-    if (!target) return;
-    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
+    const find = () => node.querySelector<HTMLElement>('h1') ?? node.querySelector<HTMLElement>('#content, #main');
+    const focus = (target: HTMLElement) => {
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    };
+    const target = find();
+    if (target) {
+      focus(target);
+      return;
+    }
+    // The screen's file is still downloading: focus its heading once it renders,
+    // unless the person has moved focus somewhere else in the meantime.
+    const focusedAtStart = document.activeElement;
+    const observer = new MutationObserver(() => {
+      const found = find();
+      if (!found) return;
+      observer.disconnect();
+      const now = document.activeElement;
+      if (now === focusedAtStart || now === document.body || node.contains(now)) focus(found);
+    });
+    observer.observe(node, { childList: true, subtree: true });
+    window.setTimeout(() => observer.disconnect(), 10_000);
   };
 }
 
@@ -133,6 +166,19 @@ function SignedInApp({ route }: { route: Route }) {
 
   useEffect(loadCapabilities, [loadCapabilities]);
 
+  // Fetch the other app screens once the current one is up, while the browser is idle.
+  useEffect(() => {
+    const preload = () => APP_SCREENS.forEach((loader) => void loader().catch(() => undefined));
+    // Safari has no requestIdleCallback yet; a short delay does the same job there.
+    const idle = window.requestIdleCallback as typeof window.requestIdleCallback | undefined;
+    if (idle) {
+      const id = idle(preload, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(preload, 1500);
+    return () => clearTimeout(id);
+  }, []);
+
   const awaitingCount = list.items.filter((item) => item.state === 'awaiting_approval').length;
 
   return (
@@ -156,27 +202,29 @@ function SignedInApp({ route }: { route: Route }) {
             animate="animate"
             exit="exit"
           >
-            {route.name === 'incidents' ? (
-              <Workbench capabilities={capabilities} list={list} demo={demo} selectedId={route.incidentId} />
-            ) : route.name === 'pipelines' ? (
-              <Pipelines capabilities={capabilities} list={list} selectedId={route.incidentId} />
-            ) : route.name === 'agents' ? (
-              <Agents capabilities={capabilities} list={list} />
-            ) : route.name === 'performance' ? (
-              <Performance capabilities={capabilities} list={list} />
-            ) : route.name === 'history' ? (
-              <History capabilities={capabilities} list={list} />
-            ) : route.name === 'playbooks' ? (
-              <Playbooks capabilities={capabilities} />
-            ) : route.name === 'integrations' ? (
-              <Integrations capabilities={capabilities} />
-            ) : route.name === 'settings' ? (
-              <Settings capabilities={capabilities} />
-            ) : route.name === 'inspector' ? (
-              <Inspector capabilities={capabilities} list={list} />
-            ) : (
-              <Overview capabilities={capabilities} list={list} demo={demo} />
-            )}
+            <Suspense fallback={<ScreenLoading />}>
+              {route.name === 'incidents' ? (
+                <Workbench capabilities={capabilities} list={list} demo={demo} selectedId={route.incidentId} />
+              ) : route.name === 'pipelines' ? (
+                <Pipelines capabilities={capabilities} list={list} selectedId={route.incidentId} />
+              ) : route.name === 'agents' ? (
+                <Agents capabilities={capabilities} list={list} />
+              ) : route.name === 'performance' ? (
+                <Performance capabilities={capabilities} list={list} />
+              ) : route.name === 'history' ? (
+                <History capabilities={capabilities} list={list} />
+              ) : route.name === 'playbooks' ? (
+                <Playbooks capabilities={capabilities} />
+              ) : route.name === 'integrations' ? (
+                <Integrations capabilities={capabilities} />
+              ) : route.name === 'settings' ? (
+                <Settings capabilities={capabilities} />
+              ) : route.name === 'inspector' ? (
+                <Inspector capabilities={capabilities} list={list} />
+              ) : (
+                <Overview capabilities={capabilities} list={list} demo={demo} />
+              )}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       )}
@@ -241,12 +289,14 @@ export default function App() {
         animate="animate"
         exit="exit"
       >
-        {route.name === 'landing' && <Landing />}
-        {route.name === 'signin' && <AuthPage key="signin" mode="signin" />}
-        {route.name === 'signup' && <AuthPage key="signup" mode="signup" />}
-        {route.name === 'notes' && <NotesIndex />}
-        {route.name === 'note' && (findNote(route.slug) ? <NotePage slug={route.slug} /> : <NotFound />)}
-        {route.name === 'notfound' && <NotFound />}
+        <Suspense fallback={<ScreenLoading />}>
+          {route.name === 'landing' && <Landing />}
+          {route.name === 'signin' && <AuthPage key="signin" mode="signin" />}
+          {route.name === 'signup' && <AuthPage key="signup" mode="signup" />}
+          {route.name === 'notes' && <NotesIndex />}
+          {route.name === 'note' && (findNote(route.slug) ? <NotePage slug={route.slug} /> : <NotFound />)}
+          {route.name === 'notfound' && <NotFound />}
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );

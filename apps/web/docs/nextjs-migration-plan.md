@@ -1,6 +1,6 @@
 # Next.js migration plan (frontend only)
 
-Status: planned, not started. Scope: `apps/web` only. The backend and its tech stack are out of scope and will be decided separately.
+Status: phases 0 to 3 done; phase 4 in progress (22 Dec 2026). See "Progress and results" at the end. Scope: `apps/web` only. The backend and its tech stack are out of scope and will be decided separately.
 
 ## Goal
 
@@ -82,3 +82,51 @@ Every phase must end with: all 88 test runs passing, screenshots of all 10 views
 ## Out of scope
 
 The landing page's design, the backend and its tech stack, deploys, and AI model keys.
+
+## Progress and results
+
+### Phase 3 changed during the work
+
+Moving every screen into its own route folder now would have cost behaviour
+for no gain: Next.js page changes don't support the exit animations between
+screens, and the shared incident polling and demo walkthrough would have had
+to move into a layout. That restructure only pays off once screens render on
+the server, so it moves to that later phase.
+
+Phase 3 instead delivers its measurable goal, loading each page only when it
+is opened, inside the client app:
+
+- Each screen is a separate file loaded with React `lazy()` (`src/screens.ts`).
+- After sign-in, the other app screens download in the background while the
+  browser is idle, so moving between them stays instant.
+- `src/boot.ts` starts the current screen's file and the first API requests
+  (capabilities, incident list) as soon as the page script runs, instead of
+  one after another.
+
+### Measured load times (22 Dec 2026)
+
+Interleaved A/B test (`perf-ab`): 9 cold loads per page per build, alternating
+between the Vite production build and the Next.js production build on the
+same machine, against the local API in fixture mode. Medians. The machine was
+heavily loaded during the runs (load average 34 to 50 on 8 cores), so treat the
+absolute numbers as rough; the comparison is the useful part.
+
+| Page | JS before data (KB, compressed) | Heading visible (ms) | Data visible (ms) |
+|---|---|---|---|
+| Overview | 199 -> 260 | 153 -> 434 | 192 -> 461 |
+| Incidents | 199 -> 245 | 157 -> 399 | 238 -> 405 |
+| Performance | 320 -> 368 | 217 -> 565 | 473 -> 580 |
+| Landing | 187 -> 232 | 191 -> 389 | 217 -> 401 |
+
+**Result: the Next.js build is slower on first load for now**, by roughly 150
+to 300 ms to the first heading. Reasons:
+
+- Next.js adds its own runtime (about 45 KB compressed).
+- With no server rendering, the app can only start once Next.js has started
+  and handed over to the browser; the Vite build runs one script straight away.
+
+What this migration does give now: real URLs, per-page files, and the
+structure the next step needs. The speed gain comes from rendering screens on
+the server (the incident list arriving already in the HTML), which needs real
+server accounts first. Until then, if first-load speed matters more than the
+structure, the Vite build is faster.

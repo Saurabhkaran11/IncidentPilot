@@ -16,6 +16,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { SESSION_KEY } from './storageKeys';
 
 export interface Account {
   id: string;
@@ -56,7 +57,6 @@ export const PASSWORD_MIN_LENGTH = 10;
 // ------------------------------------------------------------ local store --
 
 const ACCOUNTS_KEY = 'incidentpilot.accounts.v1';
-const SESSION_KEY = 'incidentpilot.session.v1';
 const PBKDF2_ITERATIONS = 210_000;
 
 interface StoredAccount extends Account {

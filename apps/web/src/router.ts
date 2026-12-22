@@ -117,9 +117,10 @@ export function onRouteChange(listener: () => void): () => void {
 let started = false;
 
 /**
- * One-time setup, run before the first render: rewrite an old `#/...` address
- * to its path, follow back and forward, and keep same-site link clicks inside
- * the app instead of reloading the page.
+ * One-time setup, called by Root.tsx before the app's first render (and after
+ * Next.js has taken over the page, which would otherwise put back the address
+ * it started with): rewrite an old `#/...` address to its path, follow back and
+ * forward, and keep same-site link clicks inside the app instead of reloading.
  */
 export function startRouter(): void {
   if (started) return;
@@ -167,7 +168,3 @@ export function useRoute(): Route {
 
   return route;
 }
-
-// Runs when the module first loads, before any screen reads the address, so an
-// old `#/...` link is already a path by the time the first route is parsed.
-if (typeof window !== 'undefined') startRouter();

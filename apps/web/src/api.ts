@@ -102,15 +102,45 @@ async function request<T>(
   return (text ? JSON.parse(text) : null) as T;
 }
 
+/*
+ * Requests started before the app has rendered (see boot.ts), handed to the
+ * first caller that asks for the same address. A started request is used at
+ * most once and only while fresh; after that, calls go to the network as usual.
+ */
+const EARLY_MAX_AGE_MS = 10_000;
+const early = new Map<string, { startedAt: number; promise: Promise<unknown> }>();
+
+/** Starts GET requests now so their answers are on the way while the app loads. */
+export function startEarly(paths: readonly string[]): void {
+  for (const path of paths) {
+    if (early.has(path)) continue;
+    const promise = request<unknown>(path);
+    promise.catch(() => undefined); // the caller that takes it sees the error
+    early.set(path, { startedAt: Date.now(), promise });
+  }
+}
+
+function getOnce<T>(path: string): Promise<T> {
+  const started = early.get(path);
+  if (started) {
+    early.delete(path);
+    if (Date.now() - started.startedAt < EARLY_MAX_AGE_MS) return started.promise as Promise<T>;
+  }
+  return request<T>(path);
+}
+
+export const CAPABILITIES_PATH = '/v1/capabilities';
+export const INCIDENTS_PATH = '/v1/incidents?limit=50';
+
 /** One key per user action; reuse it verbatim when the user retries. */
 export function newIdempotencyKey(): string {
   return crypto.randomUUID();
 }
 
 export const api = {
-  capabilities: () => request<Capabilities>('/v1/capabilities'),
+  capabilities: () => getOnce<Capabilities>(CAPABILITIES_PATH),
 
-  listIncidents: () => request<IncidentListResponse>('/v1/incidents?limit=50'),
+  listIncidents: () => getOnce<IncidentListResponse>(INCIDENTS_PATH),
 
   getIncident: (id: string) => request<Incident>(`/v1/incidents/${id}`),
 

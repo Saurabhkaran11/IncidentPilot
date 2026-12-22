@@ -4293,3 +4293,8 @@ th.num .sort-button {
 .setting-row > .status-pill {
   flex: none;
 }
+
+/* Placeholder while a screen's file downloads: holds the space so the shell doesn't jump */
+.screen-loading {
+  min-height: 60vh;
+}
