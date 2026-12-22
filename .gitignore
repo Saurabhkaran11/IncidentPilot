@@ -42,3 +42,13 @@ infra/node_modules/
 infra/cdk.out/
 evals/results/*.json
 incident_id.txt
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+.playwright-mcp/
+
+# TypeScript build cache and Next.js output
+*.tsbuildinfo
+apps/web/.next/
+apps/web/out/
