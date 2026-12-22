@@ -55,8 +55,12 @@ router = APIRouter()
 REGISTERED_INCIDENT_SOURCES = frozenset({"incidentpilot.demo-dispatcher", "incidentpilot.eventbridge"})
 
 
-def _iso(value: datetime | None) -> str | None:
-    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ") if value else None
+def _iso(value: datetime) -> str:
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _iso_or_none(value: datetime | None) -> str | None:
+    return _iso(value) if value else None
 
 
 def _principal(request: Request) -> Principal:
@@ -393,7 +397,7 @@ def start_investigation(
                 update={"active_plan_id": None, "version": inc.version + 1, "updated_at": datetime.now(UTC)}
             ),
         )
-        incident = store.get_incident(incident_id)
+        incident = store.require_incident(incident_id)
 
     operation_id = queue_investigation(store, incident.incident_id)
     response = schemas.AcceptedResponse(
@@ -460,7 +464,7 @@ def get_incident(
         impact=schemas.ImpactOut(
             failed_requests=incident.impact.failed_requests,
             completed_requests=incident.impact.completed_requests,
-            first_failure_at=_iso(incident.impact.first_failure_at),
+            first_failure_at=_iso_or_none(incident.impact.first_failure_at),
             service=incident.impact.service,
         ),
         diagnosis=(
@@ -566,6 +570,10 @@ def get_plan(
     if plan is None or plan.incident_id != incident_id:
         raise ApiError(ErrorCode.NOT_FOUND, "plan not found for this incident")
     digest = store.get_plan_digest(plan_id)
+    if digest is None:
+        # A plan is only ever stored together with its digest; without one it
+        # cannot be approved, so do not present it as approvable.
+        raise ApiError(ErrorCode.NOT_FOUND, "plan not found for this incident")
     replay_count = len(plan.replay_requests)
     confirmation = (
         f"Approve rollback to version {plan.to_version} and replay these {replay_count} requests."
@@ -577,7 +585,10 @@ def get_plan(
         plan_digest=digest,
         presentation={
             "confirmation": confirmation,
-            "action": f"Point alias '{plan.alias_name}' from version {plan.from_version} back to version {plan.to_version}.",
+            "action": (
+                f"Point alias '{plan.alias_name}' from version {plan.from_version} "
+                f"back to version {plan.to_version}."
+            ),
             "expires_at": _iso(plan.expires_at),
             "affected_request_ids": [r.request_id for r in plan.replay_requests],
         },
@@ -693,7 +704,7 @@ def decide(
             incident_id=incident_id,
         )
     )
-    current = store.get_incident(incident_id)
+    current = store.require_incident(incident_id)
     store.update_incident(
         incident_id,
         current.version,
@@ -737,8 +748,8 @@ def get_operation(
         phase=operation.phase,
         created_at=_iso(operation.created_at),
         updated_at=_iso(operation.updated_at),
-        started_at=_iso(operation.started_at),
-        finished_at=_iso(operation.finished_at),
+        started_at=_iso_or_none(operation.started_at),
+        finished_at=_iso_or_none(operation.finished_at),
         error=operation.error,
         result=operation.result,
     )

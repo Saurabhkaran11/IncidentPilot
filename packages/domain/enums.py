@@ -16,6 +16,7 @@ class Mode(StrEnum):
 
 class AgentMode(StrEnum):
     BEDROCK = "bedrock"
+    NVIDIA = "nvidia"
     STUB = "stub"
 
 

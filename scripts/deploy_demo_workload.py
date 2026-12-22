@@ -98,7 +98,9 @@ def run_canary(client, qualifier: str) -> tuple[bool, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--region", required=True)
-    parser.add_argument("--skip-canary", action="store_true", help="record G without proving it healthy (not recommended)")
+    parser.add_argument(
+        "--skip-canary", action="store_true", help="record G without proving it healthy (not recommended)"
+    )
     args = parser.parse_args()
 
     import boto3
@@ -183,7 +185,7 @@ def main() -> int:
     print(f"\nwrote trusted manifests to {MANIFEST_DIR.relative_to(ROOT)}")
     print(f"  known-good = {good_version}, faulty = {bad_version}")
     print("\nNext:")
-    print(f"  INCIDENTPILOT_MODE=aws_live python scripts/run_api.py")
+    print("  INCIDENTPILOT_MODE=aws_live python scripts/run_api.py")
     print(f"  python scripts/inject_fault.py --version {bad_version}   # break it on purpose")
     return 0
 

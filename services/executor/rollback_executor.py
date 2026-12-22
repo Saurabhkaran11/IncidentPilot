@@ -159,7 +159,8 @@ def _validate_preconditions(store: ControlPlaneStore, plan: RecoveryPlan, approv
         raise ExecutionAborted("PLAN_DIGEST_MISMATCH", "plan digest does not match the approved digest")
     # Expiry blocks the *start* of a new mutation only; once this operation's
     # execution record exists, we are continuing an already-approved attempt.
-    already_attempted = bool(store.get_execution_record(operation_id).actual_alias_revision_id)
+    record = store.get_execution_record(operation_id)
+    already_attempted = bool(record and record.actual_alias_revision_id)
     if not already_attempted and datetime.now(UTC) > plan.expires_at:
         raise ExecutionAborted("PLAN_EXPIRED", "plan expired before execution started")
 

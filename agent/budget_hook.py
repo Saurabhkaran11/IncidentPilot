@@ -9,6 +9,7 @@ does not ship a combined call-count + wall-clock budget, so this is a small
 from __future__ import annotations
 
 import time
+from typing import Any
 
 from strands.hooks import BeforeInvocationEvent, BeforeToolCallEvent, HookProvider, HookRegistry
 
@@ -20,7 +21,7 @@ class InvestigationBudgetHook(HookProvider):
         self.tool_call_count = 0
         self._started: float | None = None
 
-    def register_hooks(self, registry: HookRegistry) -> None:
+    def register_hooks(self, registry: HookRegistry, **kwargs: Any) -> None:
         registry.add_callback(BeforeInvocationEvent, self._on_start)
         registry.add_callback(BeforeToolCallEvent, self._on_before_tool)
 

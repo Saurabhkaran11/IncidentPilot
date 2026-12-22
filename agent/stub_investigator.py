@@ -160,7 +160,10 @@ def _decide(
         return DiagnosisOut(
             incident_id=incident_id,
             assessment=Assessment.INSUFFICIENT_EVIDENCE,
-            summary="Requests are failing with AccessDenied, but no deployment or configuration difference corroborates a wrong-target cause.",
+            summary=(
+                "Requests are failing with AccessDenied, but no deployment or configuration "
+                "difference corroborates a wrong-target cause."
+            ),
             hypotheses=[
                 HypothesisOut(
                     description="Deployment points at the wrong results table.",

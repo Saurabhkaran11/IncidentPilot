@@ -66,14 +66,16 @@ def render_markdown(receipt: Receipt) -> str:
     lines += ["", "## Timing", ""]
     lines += [f"- {name}: {value} ms" for name, value in sorted(receipt.timing_ms.items())] or ["_Not measured._"]
 
+    usage = receipt.usage
+    cost = f"${usage.estimated_cost_usd:.4f}" if usage.estimated_cost_usd is not None else "not measured"
     lines += [
         "",
         "## Model usage",
         "",
-        f"- Model: `{receipt.usage.model_id}`",
-        f"- Input tokens: {receipt.usage.input_tokens if receipt.usage.input_tokens is not None else 'not measured'}",
-        f"- Output tokens: {receipt.usage.output_tokens if receipt.usage.output_tokens is not None else 'not measured'}",
-        f"- Estimated cost: {f'${receipt.usage.estimated_cost_usd:.4f}' if receipt.usage.estimated_cost_usd is not None else 'not measured'}",
+        f"- Model: `{usage.model_id}`",
+        f"- Input tokens: {usage.input_tokens if usage.input_tokens is not None else 'not measured'}",
+        f"- Output tokens: {usage.output_tokens if usage.output_tokens is not None else 'not measured'}",
+        f"- Estimated cost: {cost}",
         "",
     ]
     return "\n".join(lines)

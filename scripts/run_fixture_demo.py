@@ -183,7 +183,8 @@ def main() -> int:
     incident = store.get_incident(incident.incident_id)
     if incident.state != IncidentState.AWAITING_APPROVAL:
         log(
-            f"incident state is {incident.state.value}, not awaiting_approval -- stopping here (this is a valid abstention outcome)."
+            f"incident state is {incident.state.value}, not awaiting_approval -- "
+            "stopping here (this is a valid abstention outcome)."
         )
         return 0
 

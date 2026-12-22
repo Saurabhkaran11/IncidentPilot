@@ -65,7 +65,7 @@ def open_or_attach_incident(
         incident = store.get_incident(existing_incident_id)
         return existing_incident_id, incident.active_operation_id if incident else None
 
-    app_config = store.get_app_config(app_id)
+    app_config = store.require_app_config(app_id)
     fingerprint = deployment_fingerprint(gateway, app_config.function_name, app_config.alias_name, app_id)
 
     requests = store.list_demo_requests(demo_run_id)
@@ -120,7 +120,7 @@ def open_or_attach_incident(
                 }
             ),
         )
-        incident = store.get_incident(incident.incident_id)
+        incident = store.require_incident(incident.incident_id)
 
     store.record_source_event(source, source_event_id, incident.incident_id)
 
@@ -149,7 +149,7 @@ def queue_investigation(store: ControlPlaneStore, incident_id: str) -> str:
             updated_at=now,
         )
     )
-    current = store.get_incident(incident_id)
+    current = store.require_incident(incident_id)
     store.update_incident(
         incident_id,
         current.version,
