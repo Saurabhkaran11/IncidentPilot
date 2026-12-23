@@ -48,8 +48,8 @@ function download(file: GeneratedFile): void {
   document.body.append(link);
   link.click();
   link.remove();
-  // Revoked on the next task, once the browser has started the download.
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  // Revoked a few seconds later: some browsers read the URL after click() returns.
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 function FileBlock({ file, note }: { file: GeneratedFile; note?: string }) {
@@ -105,14 +105,14 @@ function FileBlock({ file, note }: { file: GeneratedFile; note?: string }) {
 }
 
 /** The last step: the summary, the four files, and what this page cannot do. */
-export function Review({ draft, files }: { draft: ConnectDraft; files: GeneratedFile[] | null }) {
+export function Review({ draft, files, failed = false }: { draft: ConnectDraft; files: GeneratedFile[] | null; failed?: boolean }) {
   return (
     <>
       <Summary draft={draft} />
       <h3 className="connect-files-heading">Generated files</h3>
       {files === null ? (
-        <p className="text-sm text-ink-muted" role="status">
-          Generating the files…
+        <p className={failed ? 'text-sm text-red' : 'text-sm text-ink-muted'} role="status">
+          {failed ? "Couldn't generate the files in this browser (it needs a secure https page)." : 'Generating the files…'}
         </p>
       ) : (
         files.map((file) => (

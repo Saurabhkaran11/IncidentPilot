@@ -70,7 +70,7 @@ export function StepFields({
             label="AWS account ID"
             hint="12 digits, no spaces or hyphens."
             inputMode="numeric"
-            maxLength={14}
+            maxLength={20}
             {...ID_INPUT}
             {...text('accountId')}
           />

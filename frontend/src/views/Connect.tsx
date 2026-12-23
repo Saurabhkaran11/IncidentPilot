@@ -69,6 +69,7 @@ export function Connect() {
   // Steps whose errors are showing: Continue or a jump found them invalid.
   const [checked, setChecked] = useState<ReadonlySet<StepId>>(() => new Set());
   const [files, setFiles] = useState<GeneratedFile[] | null>(null);
+  const [generateFailed, setGenerateFailed] = useState(false);
   const [notice, setNotice] = useState('');
   const [focus, setFocus] = useState<{ to: 'heading' | 'error'; seq: number } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -96,9 +97,16 @@ export function Connect() {
   useEffect(() => {
     if (step !== 'review') return;
     let cancelled = false;
-    void generateFiles(normalise(draft)).then((generated) => {
-      if (!cancelled) setFiles(generated);
-    });
+    setGenerateFailed(false);
+    generateFiles(normalise(draft))
+      .then((generated) => {
+        if (!cancelled) setFiles(generated);
+      })
+      .catch((cause: unknown) => {
+        // Web Crypto is missing outside a secure context (plain http on a non-local host).
+        console.error('Could not generate the Connect files', cause);
+        if (!cancelled) setGenerateFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -109,18 +117,22 @@ export function Connect() {
     const targetIndex = STEPS.indexOf(target);
     // Moving forward needs every step before the target to be valid; the
     // first one that is not opens with its errors showing.
+    // The log group defaults from the function name on the way into Evidence or
+    // past it (a jump from the step list), before anything is checked.
+    let next = draft;
+    if (targetIndex >= STEPS.indexOf('evidence') && !draft.logGroup.trim() && LOG_GROUP_FUNCTION.test(clean.functionName)) {
+      next = { ...next, logGroup: `/aws/lambda/${clean.functionName}` };
+    }
     if (targetIndex > index) {
-      const blocking = STEPS.slice(0, targetIndex).find((s) => hasErrors(validateStep(s, clean)));
+      const nextClean = normalise(next);
+      const blocking = STEPS.slice(0, targetIndex).find((s) => hasErrors(validateStep(s, nextClean)));
       if (blocking) {
+        if (next !== draft) save(next);
         setChecked((previous) => new Set(previous).add(blocking));
         setStep(blocking);
         setFocus({ to: 'error', seq: Date.now() });
         return;
       }
-    }
-    let next = draft;
-    if (target === 'evidence' && !draft.logGroup.trim() && LOG_GROUP_FUNCTION.test(clean.functionName)) {
-      next = { ...next, logGroup: `/aws/lambda/${clean.functionName}` };
     }
     if (target === 'review') {
       setFiles(null);
@@ -236,7 +248,7 @@ export function Connect() {
 
             {step === 'review' ? (
               <>
-                <Review draft={clean} files={files} />
+                <Review draft={clean} files={files} failed={generateFailed} />
                 {actions}
               </>
             ) : (

@@ -259,6 +259,40 @@ test.describe('connect a product wizard', () => {
     await expect(main(page).getByRole('button', { name: /^Download / })).toHaveCount(0);
   });
 
+  test('jumping ahead from the step list fills in the log group before checking it', async ({ page }) => {
+    await openWizard(page);
+    await fillWorkspace(page);
+    await fillAccount(page);
+    await page.getByLabel('Display name').fill(V.label);
+    await page.getByLabel('Lambda function name').fill(V.functionName);
+    await page.getByLabel('Execution role ARN').fill(V.roleArn);
+    // Straight to Review: Evidence still needs its tables, but not a log group.
+    await steps(page).getByRole('button', { name: 'Review' }).click();
+    await expect(stepHeading(page, 'Evidence and data')).toBeVisible();
+    await expect(page.getByLabel('CloudWatch log group')).toHaveValue(V.logGroup);
+    await expect(page.getByLabel('CloudWatch log group')).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('DynamoDB results table')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('when the browser cannot generate the files the page says why', async ({ page }) => {
+    // Sign up first: the password digest needs Web Crypto too.
+    await createAccount(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(Crypto.prototype, 'subtle', { configurable: true, get: () => undefined });
+    });
+    await page.goto('/app/connect');
+    await expect(main(page).getByRole('heading', { level: 1, name: 'Connect a product' })).toBeVisible();
+    await fillWorkspace(page);
+    await fillAccount(page);
+    await fillApplication(page);
+    await fillEvidence(page);
+    await fillApprovers(page);
+    await expect(stepHeading(page, 'Review')).toBeVisible();
+    await expect(main(page).getByRole('status').filter({ hasText: "Couldn't generate the files in this browser (it needs a secure https page)." })).toBeVisible();
+    await expect(main(page).getByText('Generating the files…')).toHaveCount(0);
+    await expect(main(page).getByRole('button', { name: /^Download / })).toHaveCount(0);
+  });
+
   test('on a phone the step list works by keyboard without sideways scroll', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await openWizard(page);
