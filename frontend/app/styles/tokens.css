@@ -44,11 +44,9 @@
   /* Only the semantic colours below exist. */
   --color-*: initial;
 
-  /* Type: one sans and one mono, loaded by next/font in app/layout.tsx. */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Type, loaded by next/font in app/layout.tsx: Figtree for public pages, Instrument Sans inside .app (below), one mono. */
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  /* Editorial accent: one italic phrase in the landing headline. Not for UI text. */
-  --font-serif: var(--font-instrument-serif), 'Iowan Old Style', Georgia, serif;
 
   /* Landing atmosphere: a cool sky wash that fades into the canvas. Decoration
      only; never behind body text that needs contrast from it. */
@@ -153,6 +151,15 @@
   --color-focus: #8fb0ff;
   --shadow-card: none;
   --shadow-raised: 0 12px 32px -16px rgb(0 0 0 / 0.6);
+}
+
+/* The console sets type in Instrument Sans. The legacy aliases are repeated here
+   because the block that defines them resolves --font-sans at :root only. */
+.app {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: var(--font-sans);
+  --sans: var(--font-sans);
+  --dash-font: var(--font-sans);
 }
 
 /* ------------------------------------------------- brief names (aliases) */

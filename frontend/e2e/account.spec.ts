@@ -890,12 +890,12 @@ test.describe('dashboard', () => {
     const button = page.getByRole('button', { name: 'Sign in' });
     for (const control of [input, button]) {
       const family = await control.evaluate((node) => getComputedStyle(node).fontFamily);
-      expect(family).toMatch(/Inter/);
+      expect(family).toMatch(/Figtree/);
     }
     await createAccount(page);
     for (const control of [page.getByLabel('Period'), page.getByRole('button', { name: 'New run' })]) {
       const family = await control.evaluate((node) => getComputedStyle(node).fontFamily);
-      expect(family).toMatch(/Inter/);
+      expect(family).toMatch(/Instrument Sans/);
     }
   });
 

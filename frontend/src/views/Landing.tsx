@@ -348,7 +348,7 @@ export function Landing() {
               className="mx-auto mt-5 max-w-4xl text-[40px] leading-[1.05] font-semibold tracking-tight text-balance text-ink sm:text-6xl lg:text-[68px]"
             >
               The agent finds the cause.{' '}
-              <span className="font-serif text-[1.1em] font-normal tracking-normal italic">You approve the fix.</span>
+              <span className="not-italic">You approve the fix.</span>
             </h1>
             <p className="mx-auto mt-5 mb-0 max-w-2xl text-base leading-7 text-pretty text-ink-muted sm:text-lg sm:leading-8">
               IncidentPilot investigates a failing AWS Lambda deployment, shows you the evidence, and proposes one
