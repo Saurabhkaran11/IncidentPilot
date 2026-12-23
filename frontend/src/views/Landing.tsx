@@ -329,8 +329,8 @@ export function Landing() {
   const primary = usePrimaryAction();
 
   return (
-    <div className="sky-backdrop min-h-screen text-ink">
-      <SiteNav sky onSkip={() => scrollToSection('main')}>
+    <div className="min-h-screen bg-canvas text-ink">
+      <SiteNav onSkip={() => scrollToSection('main')}>
         <SectionLink target="overview">Overview</SectionLink>
         <SectionLink target="field-notes">Field notes</SectionLink>
         <SectionLink target="safeguards">Safeguards</SectionLink>
@@ -545,7 +545,7 @@ export function Landing() {
         <Closing />
       </main>
 
-      <SiteFooter sky />
+      <SiteFooter />
     </div>
   );
 }

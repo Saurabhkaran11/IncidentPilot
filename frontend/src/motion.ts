@@ -81,9 +81,7 @@ export const pageVariants: Variants = {
 };
 
 /**
- * A public or sign-in page arriving: opacity only. These pages draw the sky on
- * a position: fixed layer, and any transform on an ancestor would size that
- * layer to the whole page for the length of the fade.
+ * A public or sign-in page arriving: opacity only.
  */
 export const publicPageVariants: Variants = {
   initial: { opacity: 0 },

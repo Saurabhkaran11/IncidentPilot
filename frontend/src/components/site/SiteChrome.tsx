@@ -29,23 +29,13 @@ export function usePrimaryAction(): { href: string; label: string } {
  * sign-up pages. `children` are the page's own links (section links on the
  * home page, page links elsewhere).
  */
-export function SiteNav({ children, onSkip, sky = false }: { children?: ReactNode; onSkip: () => void; sky?: boolean }) {
+export function SiteNav({ children, onSkip }: { children?: ReactNode; onSkip: () => void }) {
   const { account } = useAuth();
   const primary = usePrimaryAction();
   // Below 768px the section links live in a menu; "Sign in" stays in the bar.
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
-  // Over the sky the bar is clear at the top of the page and turns to frosted glass once the page scrolls.
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    if (!sky) return;
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [sky]);
-  const glass = scrolled || menuOpen;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -70,16 +60,7 @@ export function SiteNav({ children, onSkip, sky = false }: { children?: ReactNod
       <button type="button" className="skip-link" onClick={onSkip}>
         Skip to content
       </button>
-      <header
-        className={cx(
-          'sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-200',
-          !sky
-            ? 'border-line bg-canvas'
-            : glass
-              ? 'border-white/60 bg-surface/90 supports-[backdrop-filter]:bg-surface/65 supports-[backdrop-filter]:backdrop-blur-md'
-              : 'border-transparent bg-transparent',
-        )}
-      >
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas">
         <div className={cx(WRAP, 'max-sm:px-4')}>
           <div className="flex h-14 items-center justify-between gap-2 sm:gap-4">
             <Wordmark href={paths.landing} />
@@ -112,7 +93,7 @@ export function SiteNav({ children, onSkip, sky = false }: { children?: ReactNod
           </div>
         </div>
         {children && (
-          <div id={menuId} hidden={!menuOpen} className={cx('border-t border-line md:hidden', sky ? 'bg-surface/80' : 'bg-canvas')}>
+          <div id={menuId} hidden={!menuOpen} className="border-t border-line bg-canvas md:hidden">
             {menuOpen && (
               <nav
                 aria-label="Sections"
@@ -265,11 +246,11 @@ function StayInTheLoop() {
   );
 }
 
-export function SiteFooter({ sky = false }: { sky?: boolean } = {}) {
+export function SiteFooter() {
   const { account } = useAuth();
   const year = useCopyrightYear();
   return (
-    <footer className={cx('border-t', sky ? 'border-white/60 bg-surface/60 backdrop-blur-md' : 'border-line bg-canvas')}>
+    <footer className="border-t border-line bg-canvas">
       <div className={WRAP}>
         <StayInTheLoop />
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 py-10 md:grid-cols-4">

@@ -95,8 +95,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
   };
 
   return (
-    <div className="sky-backdrop relative min-h-screen text-ink">
-      <SiteNav sky onSkip={() => document.getElementById('main')?.focus()}>
+    <div className="relative min-h-screen bg-canvas text-ink">
+      <SiteNav onSkip={() => document.getElementById('main')?.focus()}>
         <a className={NAV_LINK} href={paths.landing}>
           Product
         </a>
@@ -107,11 +107,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
       <main className="relative overflow-hidden px-5 py-10 sm:py-16" id="main" tabIndex={-1}>
         <div className="relative mx-auto w-full max-w-[26rem]">
-          <Card
-            flush
-            bodyClassName="p-6 sm:p-7"
-            className="border-white/60! bg-surface/92! shadow-[0_20px_50px_rgb(15_23_42/0.08)]! backdrop-blur-xl"
-          >
+          <Card flush bodyClassName="p-6 sm:p-7">
             <h1 className="text-2xl font-semibold tracking-tight text-ink">{copy.title}</h1>
             <p className="mt-1.5 mb-6 text-sm text-ink-muted">{copy.lede}</p>
 
@@ -182,7 +178,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           </Card>
 
           <aside
-            className="mt-4 flex items-start gap-2.5 rounded-card border border-white/60 bg-surface/80 px-4 py-3 backdrop-blur-md text-[13px] leading-5 text-ink-muted"
+            className="mt-4 flex items-start gap-2.5 rounded-card border border-line bg-surface px-4 py-3 text-[13px] leading-5 text-ink-muted"
             aria-label="Password advice"
           >
             <KeyRound size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-muted" />

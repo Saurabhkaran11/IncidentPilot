@@ -40,3 +40,21 @@ test('console surfaces have no blur or glow', async ({ page }) => {
   const aurora = await page.locator('.app-main').evaluate((n) => getComputedStyle(n).backgroundImage);
   expect(aurora).toBe('none');
 });
+
+test('public and sign-in pages use flat surfaces', async ({ page }) => {
+  for (const path of ['/', '/signin', '/signup']) {
+    await page.goto(path);
+    const found = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('body *')];
+      const images = all.filter((n) => getComputedStyle(n).backgroundImage.includes('url(')).length;
+      const blurred = all.filter((n) => {
+        const s = getComputedStyle(n);
+        return s.backdropFilter !== 'none' && s.backdropFilter !== '';
+      }).length;
+      const bodyImage = getComputedStyle(document.body).backgroundImage.includes('url(');
+      const sky = document.querySelectorAll('.sky-backdrop').length;
+      return { images, blurred, bodyImage, sky };
+    });
+    expect(found, path).toEqual({ images: 0, blurred: 0, bodyImage: false, sky: 0 });
+  }
+});
