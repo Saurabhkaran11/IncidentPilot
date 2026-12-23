@@ -115,7 +115,7 @@ def build_server() -> Server:
                 isError=is_error,
             )
         except TimeoutError:
-            payload = {
+            payload: dict[str, Any] = {
                 "schema_version": "1.0",
                 "status": "error",
                 "data": None,

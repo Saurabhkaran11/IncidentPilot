@@ -1,0 +1,545 @@
+/*
+ * Incidents workbench. Scoped to `.app .workbench` so it outranks the base
+ * rules in styles.css and the glass surfaces without !important.
+ *
+ *   left    the decision queue, then every other incident, then the
+ *           practice run (folded away unless one is under way)
+ *   centre  the decision bar, then impact, evidence, decision and receipt
+ *   right   the incident's activity
+ */
+
+.app .workbench {
+  grid-template-columns: 320px minmax(0, 1fr) 340px;
+}
+
+.app .workbench .pane-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.app .workbench .pane-title {
+  margin: 0;
+}
+
+.app .workbench .pane-title h2 {
+  font-size: var(--fs-lg, 16px);
+  color: var(--dash-text, var(--text));
+  font-weight: 700;
+}
+
+.app .workbench .pane-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app .workbench .queue-count {
+  min-width: 22px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--tint-amber-border);
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.app .workbench .queue-count.muted {
+  border-color: var(--glass-border, var(--dash-hairline));
+  background: var(--glass-chip, var(--dash-canvas));
+  color: var(--dash-muted);
+}
+
+/* ------------------------------------------------------- decision queue */
+
+.app .workbench .queue-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .workbench .queue-row button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--tint-amber-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tint-amber) 55%, var(--glass-fill-strong, var(--dash-surface)));
+  box-shadow: var(--glass-specular, none);
+  color: var(--dash-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.app .workbench .queue-row button:hover {
+  box-shadow: var(--glass-specular, none), 0 8px 24px -14px rgba(15, 23, 42, 0.35);
+}
+
+.app .workbench .queue-row button[aria-current='true'] {
+  outline: 2px solid var(--console-primary, var(--sem-blue));
+  outline-offset: -1px;
+}
+
+.app .workbench .queue-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.app .workbench .queue-row-title {
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+
+.app .workbench .queue-row-id,
+.app .workbench .incident-item .incident-id {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--dash-muted);
+}
+
+.app .workbench .queue-empty {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--glass-border, var(--dash-hairline-strong));
+  border-radius: 12px;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
+}
+
+/* The exact alias move: from version, arrow, to version. */
+.alias-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 999px;
+  background: var(--glass-chip, var(--dash-surface));
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.alias-diff .alias-name {
+  color: var(--dash-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alias-diff code {
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.alias-diff .from {
+  background: var(--tint-red);
+  color: var(--on-tint-red);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.alias-diff .to {
+  background: var(--tint-green);
+  color: var(--on-tint-green);
+}
+
+/* ------------------------------------------------------- incident list */
+
+.app .workbench .incident-item .meta {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .workbench .incident-item .meta > span {
+  flex: none;
+}
+
+.app .workbench .incident-item .meta .incident-id {
+  flex: 1 1 auto;
+}
+
+/* ------------------------------------------------------- practice run */
+
+.app .workbench .practice {
+  margin-top: auto;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 14px;
+  background: var(--glass-fill, var(--dash-surface));
+}
+
+.app .workbench .practice > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.app .workbench .practice > summary::-webkit-details-marker {
+  display: none;
+}
+
+.app .workbench .practice > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 160ms ease;
+}
+
+.app .workbench .practice[open] > summary::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+.app .workbench .practice-state {
+  margin-left: auto;
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  color: var(--dash-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.app .workbench .practice > :not(summary) {
+  margin: 0 10px 10px;
+}
+
+/* Sections a jump lands on: the heading takes focus without a box around the page. */
+.app .workbench .section h2[tabindex='-1']:focus {
+  outline: none;
+}
+
+.app .workbench .section h2[tabindex='-1']:focus-visible {
+  outline: 2px solid var(--console-primary, var(--sem-blue));
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.app .workbench .pane-center .section {
+  scroll-margin-top: 16px;
+}
+
+/* ------------------------------------------------------- impact facts */
+
+/* Wide enough cells that a service name or the state badge never clips. */
+.app .workbench .impact-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.app .workbench .impact-cell dd {
+  overflow-wrap: break-word;
+}
+
+.app .workbench .impact-cell .badge {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- activity */
+
+.app .workbench .timeline .when {
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app .workbench .timeline .payload {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  overflow-wrap: normal;
+}
+
+.app .workbench .timeline .payload > div {
+  display: grid;
+  grid-template-columns: minmax(0, 15ch) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.app .workbench .timeline .payload dt {
+  color: var(--dash-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--dash-font, inherit);
+}
+
+.app .workbench .timeline .payload dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dash-text);
+}
+
+/* ------------------------------------------------------- responsive */
+
+/* Three panes hold down to 1100px with narrower sides; below that the
+   activity moves under the incident. */
+@media (max-width: 1360px) {
+  .app .workbench {
+    grid-template-columns: 276px minmax(0, 1fr) 296px;
+  }
+}
+
+/* With no incident open there is no activity pane: the table takes its room.
+   Below 1101px the narrower layouts already apply. */
+@media (min-width: 1101px) {
+  .app .workbench.no-selection {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .app .workbench.no-selection {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .app .workbench {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+
+  .app .workbench .pane-right {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 820px) {
+  /* Stacked panes keep their full height: in the column they would
+     otherwise shrink and overlap the pane below. */
+  .app .workbench .pane {
+    flex: none;
+  }
+
+  .app .workbench .practice {
+    margin-top: 0;
+  }
+
+  /* With an incident open, it comes first; the list follows it. */
+  .app .workbench:has(.incident-head) .pane-center {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .workbench .queue-row button,
+  .app .workbench .practice > summary::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------- status filter + table */
+
+.app .workbench .pane-left > .filter-pills {
+  margin-top: -6px;
+}
+
+.app .workbench .incident-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.app .workbench .incident-table h2 {
+  margin: 0;
+  font-size: var(--fs-lg, 16px);
+  font-weight: 700;
+  color: var(--dash-text);
+}
+
+.app .workbench .incident-table-caption {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
+}
+
+.app .workbench .incident-table-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--glass-border, var(--dash-hairline-strong));
+  border-radius: 12px;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
+}
+
+.app .workbench .incident-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 14px;
+  background: var(--glass-fill-strong, var(--dash-surface));
+}
+
+.app .workbench .incident-table table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.app .workbench .incident-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dash-hairline);
+  background: var(--glass-chip, var(--dash-canvas));
+  color: var(--dash-muted-strong);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.app .workbench .incident-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--dash-hairline);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.app .workbench .incident-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.app .workbench .incident-table tbody tr:hover {
+  background: color-mix(in srgb, var(--glass-chip, var(--dash-canvas)) 70%, transparent);
+}
+
+/* A plan waiting on a person is marked at the row's edge as well as by its badge. */
+.app .workbench .incident-table tbody tr[data-state='awaiting_approval'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--sem-amber);
+}
+
+.app .workbench .incident-table :is(th, td):first-child {
+  padding-left: 16px;
+}
+
+.app .workbench .incident-table :is(th, td):last-child {
+  padding-right: 16px;
+}
+
+.app .workbench .incident-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.app .workbench .incident-table th.num .sort-button {
+  margin-left: auto;
+}
+
+.app .workbench .incident-table .id-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 300px;
+}
+
+.app .workbench .incident-table .id-cell a {
+  flex: none;
+  font-weight: 650;
+  color: var(--dash-indigo-strong, var(--sem-blue));
+}
+
+.app .workbench .incident-table .id-cell .copy-id {
+  min-width: 0;
+}
+
+/* Up to 1600px the id is shortened on screen; its title and copy button keep the whole value. */
+@media (max-width: 1600px) {
+  .app .workbench .incident-table .copy-id code {
+    max-width: 16ch;
+  }
+}
+
+/* Laptop widths: a little less air so all five columns fit without a scrollbar. */
+@media (max-width: 1360px) {
+  .app .workbench .incident-table :is(th, td) {
+    padding-inline: 9px;
+  }
+
+  .app .workbench .incident-table .copy-id code {
+    max-width: 13ch;
+  }
+}
+
+/* List heading is the page's h1 when no incident is open */
+.app .workbench .pane-title h1 {
+  margin: 0;
+  font-size: var(--fs-lg, 16px);
+  color: var(--dash-text, var(--text));
+  font-weight: 700;
+}
+
+/* Jump links between the four incident sections */
+.app .workbench .section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 6px;
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+}
+
+.app .workbench .section-nav-link {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dash-muted-strong);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app .workbench .section-nav-link:hover {
+  background: var(--nav-active);
+  color: var(--dash-text);
+}
+
+.app .workbench .section-nav-link:focus-visible {
+  outline: 2px solid var(--sem-blue);
+  outline-offset: 1px;
+}
+
+.app .workbench .pane-center .section h2[id] {
+  scroll-margin-top: 64px;
+}

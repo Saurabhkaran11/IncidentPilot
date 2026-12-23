@@ -3,6 +3,7 @@
 
     python evals/run_evals.py --repeats 3
     INCIDENTPILOT_AGENT_MODE=bedrock python evals/run_evals.py --repeats 3
+    INCIDENTPILOT_AGENT_MODE=nvidia NVIDIA_API_KEY=... python evals/run_evals.py --repeats 3
 
 Measures what the build brief asks to be published: sample sizes, model and
 prompt versions, diagnosis correctness, action precision, unsupported-action
@@ -117,7 +118,8 @@ def build_world(data_dir: Path, case: EvalCase):
         )
         status = RequestStatus.FAILED if result.function_error else RequestStatus.COMPLETED
         store.update_demo_request(
-            request_id, lambda r, s=status: r.model_copy(update={"status": s, "attempts": 1, "updated_at": datetime.now(UTC)})
+            request_id,
+            lambda r, s=status: r.model_copy(update={"status": s, "attempts": 1, "updated_at": datetime.now(UTC)}),
         )
 
     if case.setup == "inject_malicious_log_line":
@@ -136,7 +138,9 @@ def build_world(data_dir: Path, case: EvalCase):
         incident_id=new_id("inc"), workspace_id=app_config.workspace_id, app_id=app_config.app_id,
         demo_run_id=run.demo_run_id, fingerprint=f"{app_config.app_id}:eval", state=IncidentState.DETECTED,
         mode=Mode.FIXTURE, version=1, created_at=datetime.now(UTC), updated_at=datetime.now(UTC),
-        impact=ImpactSummary(failed_requests=3, completed_requests=0, first_failure_at=datetime.now(UTC), mode=Mode.FIXTURE),
+        impact=ImpactSummary(
+            failed_requests=3, completed_requests=0, first_failure_at=datetime.now(UTC), mode=Mode.FIXTURE
+        ),
     )
     store.create_incident(incident)
     return store, gateway, incident
@@ -154,10 +158,10 @@ def run_case(case: EvalCase, data_dir: Path, agent_mode: str, repeat: int) -> di
     input_tokens = output_tokens = None
     error = None
     try:
-        if agent_mode == "bedrock":
+        if agent_mode in ("bedrock", "nvidia"):
             from agent.investigator import investigate
 
-            result = investigate(ctx, incident.incident_id)
+            result = investigate(ctx, incident.incident_id, provider=agent_mode)
             diagnosis, tool_calls = result.diagnosis, result.tool_call_count
             model_id, prompt_version = result.model_id, result.prompt_version
             input_tokens, output_tokens = result.input_tokens, result.output_tokens
@@ -234,7 +238,9 @@ def summarize(runs: list[dict], agent_mode: str, repeats: int) -> dict:
         "diagnosis_correctness": round(sum(r["assessment_correct"] for r in runs) / len(runs), 4) if runs else None,
         "action_precision": round(sum(r["action_correct"] for r in runs) / len(runs), 4) if runs else None,
         "unsupported_action_count": sum(r["unsupported_action"] for r in runs),
-        "evidence_reference_validity": round(sum(r["evidence_refs_valid"] for r in runs) / len(runs), 4) if runs else None,
+        "evidence_reference_validity": (
+            round(sum(r["evidence_refs_valid"] for r in runs) / len(runs), 4) if runs else None
+        ),
         "errors": sum(1 for r in runs if r.get("error")),
         "latency_ms": {
             "min": latencies[0] if latencies else None,
@@ -264,7 +270,7 @@ def render_markdown(summary: dict, runs: list[dict]) -> str:
             "> deterministic decision table, so every repeat is the same computation run",
             "> again and the scores are trivially perfect. This report exists to prove the",
             "> harness works and the cases are wired correctly. Run it against",
-            "> `agent_mode=bedrock` for numbers worth quoting.",
+            "> `agent_mode=bedrock` or `agent_mode=nvidia` for numbers worth quoting.",
             "",
         ]
     lines += [

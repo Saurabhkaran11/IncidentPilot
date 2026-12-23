@@ -1,3 +1,5 @@
+@layer theme, base, components, utilities;
+
 /*
  * One stylesheet, custom properties, no framework.
  *
@@ -8,24 +10,58 @@
  */
 
 :root {
-  --canvas: #f4f5f7;
+  /* Surfaces: a white page, with one faintly tinted surface for alternating
+     sections and for the application's canvas. */
+  --canvas: #f8f9fc;
   --surface: #ffffff;
-  --sunken: #fafbfc;
-  --border: #dfe3e8;
-  --border-strong: #c4cbd4;
+  --sunken: #f8f9fc;
+  --skeleton: #eef0f6;
 
-  --text: #16191f;
-  --text-muted: #59636f;
-  --text-faint: #7d8794;
+  /* Hairlines are the heading slate at low opacity, so they sit correctly on
+     white and on the tinted surface alike. */
+  --border: rgba(22, 27, 46, 0.08);
+  --border-strong: rgba(22, 27, 46, 0.16);
+  /* The edge of something you type into or operate: still one pixel, but
+     3.3:1 on white so the control can be found without its label. */
+  --border-control: rgba(22, 27, 46, 0.5);
+  /* The crisp edge of a card on a light surface. Cards are defined by this
+     line; a shadow appears only when one is hovered. */
+  --border-card: #e2e8f0;
+  --shadow-hover: 0 10px 28px rgba(22, 27, 46, 0.1), 0 2px 6px rgba(22, 27, 46, 0.05);
+  /* Dates and reading times: 4.8:1 on white. */
+  --text-meta: #64748b;
+  --footer-surface: #f8fafc;
+  /* A hovered card's edge leans toward the cover art's blue. */
+  --border-card-hover: rgba(37, 99, 235, 0.4);
+  /* The navigation bar: white at 80%, frosted. */
+  --nav-frost: rgba(255, 255, 255, 0.8);
 
-  --blue: #1a54cf;
-  --blue-strong: #143fa0;
-  --blue-soft: #edf3fe;
-  --blue-border: #b9cdf5;
+  /* Text: deep slate for headings, balanced slate for body copy, muted grey
+     for table headers and metadata. The grey is measured at 4.7:1 on the
+     palest status tint (the pink of a failed row), its hardest background. */
+  --text: #161b2e;
+  --text-muted: #4a5268;
+  --text-faint: #626a80;
 
+  /* Primary: royal indigo. Used for the main action, links, the logo pill
+     and the hero band, and not for decoration. */
+  --blue: #3b4ce2;
+  --blue-strong: #2e3dc7;
+  --blue-soft: #eef0fd;
+  --blue-border: #c5cbf6;
+  --blue-ring: rgba(59, 76, 226, 0.2);
+
+  /* Secondary: coral, for small accents only (a mark, a dot, a highlight).
+     It is never a text colour: 2.5:1 on white. */
+  --coral: #ff7b61;
+  --coral-strong: #f0654a;
+
+  /* Status colours keep their meaning inside the product: amber is a person
+     deciding, green a check that passed, red a failure. */
   --amber: #8a5200;
   --amber-soft: #fff6e6;
   --amber-border: #efd09a;
+  --amber-mark: #b86a00;
 
   --green: #0d6e3a;
   --green-soft: #eaf6ef;
@@ -35,15 +71,247 @@
   --red-soft: #fdeceb;
   --red-border: #f1b7b2;
 
-  --radius: 8px;
-  --radius-sm: 5px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-lifted: 0 4px 14px rgba(16, 24, 40, 0.09);
+  --radius: 6px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(22, 27, 46, 0.05);
+  --shadow-lifted: 0 6px 18px rgba(22, 27, 46, 0.08);
+  /* The ambient shadow under cards and panels. */
+  --shadow-float: 0 16px 40px rgba(22, 27, 46, 0.08);
+  --shadow-deep: 0 24px 60px rgba(10, 13, 28, 0.35);
 
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+  /* Bands. "Ink" is the indigo band behind the hero; "night" is the deep
+     slate band behind the product picture and the closing action. */
+  --ink: #3b4ce2;
+  --ink-line: rgba(255, 255, 255, 0.3);
+  --on-ink: #ffffff;
+  /* Secondary text on the indigo band: 4.8:1 even on the band's grid lines. */
+  --on-ink-muted: #e9ecff;
+  --night: #161b2e;
+  --on-night-muted: #b4bbd0;
+  --signal: var(--coral);
+  --code-surface: #1b2036;
+  /* JSON on the code surface: each 7.9:1 or better. */
+  --code-key: #9db4ff;
+  --code-string: #8fd9a8;
+  --code-literal: #ffc27a;
+  --on-code: #d9deee;
+
+  /* Glass: a translucent pane for chrome and frames on the coloured bands.
+     Text on glass is always white; light content surfaces stay opaque. */
+  --glass-fill: rgba(255, 255, 255, 0.1);
+  --glass-fill-top: rgba(255, 255, 255, 0.2);
+  --glass-edge: rgba(255, 255, 255, 0.3);
+  --glass-highlight: rgba(255, 255, 255, 0.5);
+  --glass-sheen: rgba(255, 255, 255, 0.22);
+  --glass-blur: 22px;
+  /* Smoked glass, for the panes that carry text: a slate tint keeps what is
+     behind them dark enough for white and near-white type. */
+  --glass-smoke: rgba(22, 27, 46, 0.3);
+  --glass-smoke-top: rgba(22, 27, 46, 0.2);
+  --glass-solid: #4455e4;
+
+  /* Field note cover art: one ground, white strokes, blue for the idea, and
+     orange only where the subject is time running out. */
+  --art-ground: #0f172a;
+  --art-blue: #2563eb;
+  --art-warn: #f97316;
+  --art-stroke: #ffffff;
+  --art-quiet: rgba(255, 255, 255, 0.32);
+  --art-grid: rgba(255, 255, 255, 0.06);
+
+  /* Signed-in dashboard: white cards layered on a cool off-white canvas.
+     Neutral by default; indigo and coral carry the data, pastels mark state. */
+  --dash-font: 'Plus Jakarta Sans Variable', 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+  --dash-canvas: #f7f8fa;
+  --dash-surface: #ffffff;
+  --dash-hairline: #e4e7ec;
+  --dash-hairline-strong: #d0d5dd;
+  --dash-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --dash-shadow-hover: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --dash-radius: 12px;
+  --dash-text: #101828;
+  --dash-muted: #5d6679; /* 5.7:1 on white, 5.4:1 on the canvas */
+  --dash-muted-strong: #475467;
+  --dash-indigo: #5b5ce6;
+  --dash-indigo-strong: #4546d1;
+  --dash-indigo-tint: #b9baf6;
+  --dash-coral: #ff5a36;
+  --dash-slate: #c6cad3;
+  --dash-amber: #e5a00d;
+  --tint-coral: #fff1ee;
+  --tint-indigo: #eef2ff;
+  --tint-green: #ecfdf5;
+  --tint-amber: #fffbeb;
+  --tint-amber-border: #fde68a;
+  --on-tint-coral: #b42318;
+  --on-tint-indigo: #3f3fc0;
+  --on-tint-green: #047857;
+  --on-tint-amber: #92400e;
+
+  /* Console semantics: amber waits on a person, blue is running, emerald is
+     recovered or verified, crimson is stopped. Text always names the state. */
+  --console-primary: #101828;
+  --on-console-primary: #ffffff;
+  --nav-active: #eef1f6;
+  --glass-bar: rgba(255, 255, 255, 0.82);
+  --atmosphere-a: rgba(37, 99, 235, 0);
+  --atmosphere-b: rgba(124, 58, 237, 0);
+  --sem-violet: #7c3aed;
+  --sem-cyan: #0891b2;
+  --console-primary-hover: #1d2939;
+  --sem-amber: #d97706;
+  --sem-blue: #2563eb;
+  --sem-green: #059669;
+  --sem-red: #d92d20;
+  --tint-blue: #eff6ff;
+  --tint-red: #fef3f2;
+  --on-tint-blue: #1d4ed8;
+  --on-tint-red: #b42318;
+  --border-blue: #bfdbfe;
+  --border-green: #a7f3d0;
+  --border-red: #fecdca;
+
+  --display: 'Bricolage Grotesque Variable', 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  /* Reading text on the public pages. */
+  --prose-size: 16px;
+  --prose-leading: 1.6;
+  --prose-measure: 62ch;
+
+  /* Type scale. Every font-size in the three stylesheets is one of these
+     eight steps (the public pages add fluid display sizes on top). */
+  --fs-micro: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 28px;
+
+  /* Spacing, on a 4px base. New rules use these instead of one-off values. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-24: 96px;
+
+  /* Motion. Mirrored in src/motion.ts. */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 360ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   color-scheme: light;
+}
+
+/* Midnight: the signed-in app's default theme. Scoped to `.app`, so the
+   landing page and field notes keep the light palette above. Text pairs
+   are measured against --dash-surface (#121826) and --dash-canvas
+   (#0a0e17); every pair is at least 4.5:1. Glass (translucent fill plus
+   blur) is used only for the top bar, the sidebar and drawers. */
+.app[data-theme='dark'] {
+  color-scheme: dark;
+
+  --dash-canvas: #0a0e17;
+  --dash-surface: #121826;
+  --dash-raised: #182033;
+  --dash-hairline: rgba(148, 163, 184, 0.14);
+  --dash-hairline-strong: rgba(148, 163, 184, 0.28);
+  --dash-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --dash-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
+  --dash-text: #e7ebf3;
+  --dash-muted: #9aa4b6;
+  --dash-muted-strong: #bac2d0;
+  --dash-indigo: #8b7cff;
+  --dash-indigo-strong: #a99dff;
+  --dash-indigo-tint: #4b4499;
+  --dash-coral: #ff7a5c;
+  --dash-slate: #475569;
+  --dash-amber: #f5b83d;
+
+  --tint-coral: rgba(255, 122, 92, 0.14);
+  --tint-indigo: rgba(139, 124, 255, 0.16);
+  --tint-green: rgba(52, 211, 153, 0.12);
+  --tint-amber: rgba(245, 184, 61, 0.12);
+  --tint-amber-border: rgba(245, 184, 61, 0.38);
+  --tint-blue: rgba(91, 140, 255, 0.14);
+  --tint-red: rgba(248, 113, 113, 0.12);
+  --on-tint-coral: #ffb4a3;
+  --on-tint-indigo: #c9c0ff;
+  --on-tint-green: #6ee7b7;
+  --on-tint-amber: #fcd58a;
+  --on-tint-blue: #aec6ff;
+  --on-tint-red: #fca5a5;
+  --border-blue: rgba(91, 140, 255, 0.4);
+  --border-green: rgba(52, 211, 153, 0.38);
+  --border-red: rgba(248, 113, 113, 0.4);
+
+  /* Fills behind white text. Hover goes darker, not lighter: the lighter blue
+     that reads better on a dark page drops white text below 4.5:1. */
+  --console-primary: #3563f0;
+  --console-primary-hover: #2b54d9;
+  --on-console-primary: #ffffff;
+  --nav-active: rgba(148, 163, 184, 0.12);
+  --glass-bar: rgba(14, 19, 31, 0.72);
+  --atmosphere-a: rgba(59, 108, 255, 0.12);
+  --atmosphere-b: rgba(139, 92, 246, 0.09);
+  --sem-amber: #f5b83d;
+  --sem-blue: #5b8cff;
+  --sem-green: #34d399;
+  --sem-red: #f87171;
+  --sem-violet: #a78bfa;
+  --sem-cyan: #22d3ee;
+
+  /* The workbench and shared components read these. */
+  --canvas: #0a0e17;
+  --surface: #121826;
+  --sunken: #0e131e;
+  --skeleton: #1b2335;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-control: rgba(148, 163, 184, 0.62);
+  --border-card: rgba(148, 163, 184, 0.14);
+  --border-card-hover: rgba(91, 140, 255, 0.5);
+  --text: #e7ebf3;
+  --text-muted: #bac2d0;
+  --text-faint: #9aa4b6;
+  --text-meta: #9aa4b6;
+  --footer-surface: #0e131e;
+  --nav-frost: rgba(14, 19, 31, 0.72);
+  /* On the light theme --blue is both a fill and link text. On a dark page the
+     two jobs need different blues, so they are split: --blue and --blue-strong
+     are the bright ones, for links, tags, rings and borders; fills that carry
+     white text use --console-primary above. */
+  --blue: #7ea2ff;
+  --blue-strong: #9db8ff;
+  --blue-soft: rgba(91, 140, 255, 0.14);
+  --blue-border: rgba(91, 140, 255, 0.4);
+  --blue-ring: rgba(91, 140, 255, 0.4);
+  --amber: #fcd58a;
+  --amber-soft: rgba(245, 184, 61, 0.12);
+  --amber-border: rgba(245, 184, 61, 0.38);
+  --amber-mark: #f5b83d;
+  --green: #6ee7b7;
+  --green-soft: rgba(52, 211, 153, 0.12);
+  --green-border: rgba(52, 211, 153, 0.38);
+  --red: #fca5a5;
+  --red-soft: rgba(248, 113, 113, 0.12);
+  --red-border: rgba(248, 113, 113, 0.4);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --code-surface: #0b1020;
 }
 
 * {
@@ -61,36 +329,68 @@ body {
   background: var(--canvas);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+/* Element defaults live in the base layer, below Tailwind's utilities, so a
+   utility (m-0, text-sm, font-semibold, text-ink) always beats them. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* The display face is for the three heading levels and nothing else. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--display);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  code {
+    font-family: var(--mono);
+  }
+
+  p {
+    margin: 0 0 0.6em;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: var(--blue);
+  }
 }
 
-p {
-  margin: 0 0 0.6em;
+/* Links ease between colours instead of snapping. */
+a,
+.button.link {
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-p:last-child {
-  margin-bottom: 0;
+/* The visible keyboard ring is drawn by tokens.css (2px brand outline, the
+   control keeps its own radius). This is only the fallback for elements that
+   one does not reach, and it sits in the base layer so it never beats it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
 }
 
-a {
-  color: var(--blue);
-}
-
-:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-  border-radius: 3px;
+/* Headings and regions that receive focus from a script (after a page change)
+   are landing points for screen readers, not controls: no ring around them. */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 .visually-hidden {
@@ -109,7 +409,7 @@ a {
   position: absolute;
   left: 8px;
   top: -48px;
-  z-index: 20;
+  z-index: 40;
   padding: 8px 14px;
   background: var(--surface);
   border: 1px solid var(--blue);
@@ -138,23 +438,6 @@ a {
   padding: 10px 20px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-}
-
-.wordmark {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  font-size: 15px;
-}
-
-.wordmark strong {
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-
-.wordmark span {
-  color: var(--text-faint);
-  font-size: 12px;
 }
 
 .masthead-spacer {
@@ -190,10 +473,8 @@ a {
 }
 
 .pane-header h2 {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-faint);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -202,9 +483,9 @@ a {
 .mode-banner {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 9px 20px;
-  font-size: 13px;
+  gap: 8px;
+  padding: 7px 20px;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--amber-border);
   background: var(--amber-soft);
   color: var(--amber);
@@ -222,7 +503,6 @@ a {
 
 .mode-banner .detail {
   color: inherit;
-  opacity: 0.85;
 }
 
 /* --------------------------------------------------------------- cards --- */
@@ -240,7 +520,9 @@ a {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   margin-bottom: 16px;
-  overflow: hidden;
+  /* clip, not hidden: it still rounds the corners but does not make the card
+     a scroll container, so the sticky decision bar inside sticks to the page. */
+  overflow: clip;
 }
 
 .section > header {
@@ -253,18 +535,16 @@ a {
   background: var(--sunken);
 }
 
-.section > header h3 {
-  font-size: 13px;
+.section > header :is(h2, h3) {
+  font-size: var(--fs-sm);
   letter-spacing: 0.01em;
 }
 
 .section > header .step {
   font-variant-numeric: tabular-nums;
   color: var(--text-faint);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  font-weight: 500;
 }
 
 .section-body {
@@ -277,22 +557,14 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border-radius: 100px;
-  border: 1px solid var(--border-strong);
+  padding: 2px 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
   background: var(--sunken);
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
-}
-
-.badge .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
 }
 
 .badge.tone-good {
@@ -325,68 +597,76 @@ a {
   border-color: var(--blue-border);
 }
 
-.badge.tone-busy .dot {
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .badge.tone-busy .dot {
-    animation: none;
-  }
-}
-
 /* ------------------------------------------------------------- buttons --- */
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
+  gap: 8px;
+  /* 44px tall with its border, the same as a text field beside it. */
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-weight: 600;
-  font-size: 13px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: var(--fs-md);
+  line-height: 1.3;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* The press: a button gives slightly under the pointer and springs back. */
+.button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .button:hover:not(:disabled) {
   background: var(--sunken);
-  border-color: #a9b2bd;
+  border-color: var(--border-control);
 }
 
-.button:disabled {
-  opacity: 0.55;
+.button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+/* A disabled button is flat and grey in every variant, with its label still
+   readable (4.7:1): it should say what is unavailable, not vanish. */
+.button:disabled,
+.button.primary:disabled,
+.button.danger:disabled {
+  background: var(--skeleton);
+  border-color: var(--border);
+  color: var(--text-faint);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .button.primary {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .button.primary:hover:not(:disabled) {
-  background: var(--blue-strong);
-  border-color: var(--blue-strong);
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }
 
 .button.danger {
   color: var(--red);
-  border-color: var(--red-border);
+  border-color: var(--border-control);
   background: var(--surface);
 }
 
@@ -395,8 +675,54 @@ a {
 }
 
 .button.small {
-  padding: 5px 10px;
-  font-size: 12px;
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  font-size: var(--fs-sm);
+}
+
+.button.large {
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  font-size: var(--fs-md);
+}
+
+.button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.button.ghost:hover:not(:disabled) {
+  background: var(--sunken);
+  border-color: var(--border);
+}
+
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+
+  /* A spinner that stops looks broken; slow it to a calm tick instead. */
+  .spinner {
+    animation-duration: 2.4s;
+  }
 }
 
 .button.link {
@@ -434,14 +760,22 @@ a {
   cursor: pointer;
 }
 
+.incident-item button {
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
 .incident-item button:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-lifted);
 }
 
 .incident-item button[aria-current='true'] {
   border-color: var(--blue);
   box-shadow: 0 0 0 1px var(--blue);
-  background: #fdfeff;
+  background: var(--surface);
 }
 
 .incident-item .row {
@@ -454,12 +788,12 @@ a {
 .incident-item .headline {
   font-weight: 600;
   margin: 6px 0 3px;
-  font-size: 13.5px;
+  font-size: var(--fs-md);
 }
 
 .incident-item .meta {
   color: var(--text-faint);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-family: var(--mono);
 }
 
@@ -479,21 +813,19 @@ a {
 }
 
 .impact-cell dt {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-faint);
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-weight: 500;
   margin-bottom: 4px;
 }
 
 .impact-cell dd {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .impact-headline {
-  font-size: 19px;
+  font-size: var(--fs-xl);
   font-weight: 650;
   letter-spacing: -0.02em;
   margin: 0 0 4px;
@@ -505,7 +837,7 @@ a {
 
 .state-blurb {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 /* -------------------------------------------------------------- evidence - */
@@ -537,8 +869,12 @@ a {
   margin-bottom: 6px;
 }
 
-.evidence-card h4 {
-  font-size: 13px;
+/* A card title inside a section: body face, not the display face of h1-h3. */
+.evidence-card :is(h3, h4) {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 
 .evidence-facts {
@@ -546,7 +882,7 @@ a {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 2px 12px;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 
 .evidence-facts dt {
@@ -556,7 +892,7 @@ a {
 .evidence-facts dd {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   overflow-wrap: anywhere;
 }
 
@@ -567,16 +903,14 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .observed-tag {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  font-weight: 500;
   color: var(--text-faint);
 }
 
@@ -592,50 +926,18 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  font-weight: 600;
   color: var(--blue-strong);
   margin-bottom: 6px;
 }
 
 .interpretation .model-note {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--blue-strong);
   opacity: 0.85;
   font-family: var(--mono);
-}
-
-/* -------------------------------------------------------------- decision - */
-
-.change-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--sunken);
-  font-family: var(--mono);
-  font-size: 13px;
-  margin-bottom: 14px;
-}
-
-.change-line .from {
-  color: var(--red);
-  text-decoration: line-through;
-}
-
-.change-line .to {
-  color: var(--green);
-  font-weight: 700;
-}
-
-.change-line .arrow {
-  color: var(--text-faint);
 }
 
 .chip-list {
@@ -649,7 +951,7 @@ a {
 
 .chip {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   padding: 3px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
@@ -658,10 +960,8 @@ a {
 }
 
 .field-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
   font-weight: 600;
   margin: 16px 0 6px;
 }
@@ -698,7 +998,7 @@ ul.plain li {
   background: var(--amber-soft);
   border-radius: var(--radius-sm);
   color: var(--amber);
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 
@@ -720,7 +1020,7 @@ details.raw > summary {
   cursor: pointer;
   padding: 9px 13px;
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   list-style-position: inside;
 }
@@ -734,40 +1034,9 @@ details.raw pre {
   margin: 0;
   padding: 0 13px 13px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   overflow-x: auto;
   color: var(--text-muted);
-}
-
-.kv {
-  margin: 0;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 3px 14px;
-  font-size: 12.5px;
-}
-
-.kv dt {
-  color: var(--text-faint);
-}
-
-.kv dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-/* --------------------------------------------------------------- receipt - */
-
-.check-list,
-.request-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .check {
@@ -790,48 +1059,16 @@ details.raw pre {
   background: var(--red-soft);
 }
 
-.check .mark {
-  font-weight: 700;
-  flex: none;
-  width: 18px;
-  text-align: center;
-}
-
-.check.passed .mark {
-  color: var(--green);
-}
-
-.check.failed .mark {
-  color: var(--red);
-}
-
 .check .name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 .check .details {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-family: var(--mono);
   overflow-wrap: anywhere;
-}
-
-.request-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--sunken);
-}
-
-.request-row code {
-  font-family: var(--mono);
-  font-size: 12px;
 }
 
 .unresolved {
@@ -896,19 +1133,19 @@ details.raw pre {
 
 .timeline .when {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   color: var(--text-faint);
 }
 
 .timeline .what {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 .timeline .payload {
   margin: 3px 0 0;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -949,18 +1186,22 @@ details.raw pre {
   min-width: 0;
 }
 
-.alert h4 {
-  font-size: 13px;
+/* An alert title reads as body text at whatever heading level the page needs. */
+.alert :is(h2, h3, h4) {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  letter-spacing: normal;
+  line-height: 1.5;
   margin-bottom: 3px;
 }
 
 .alert p {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 .alert code {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
 }
 
 /* ---------------------------------------------------------------- empty -- */
@@ -972,7 +1213,7 @@ details.raw pre {
 }
 
 .empty h3 {
-  font-size: 15px;
+  font-size: var(--fs-lg);
   margin-bottom: 6px;
   color: var(--text);
 }
@@ -980,11 +1221,11 @@ details.raw pre {
 .empty p {
   max-width: 44ch;
   margin-inline: auto;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #eef0f3 25%, #e4e7eb 50%, #eef0f3 75%);
+  background: linear-gradient(90deg, var(--skeleton) 25%, var(--border) 50%, var(--skeleton) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.3s linear infinite;
   border-radius: var(--radius-sm);
@@ -1016,10 +1257,8 @@ details.raw pre {
 }
 
 .demo-panel h2 {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-faint);
+  font-size: var(--fs-md);
+  color: var(--text);
   margin-bottom: 8px;
 }
 
@@ -1043,7 +1282,7 @@ details.raw pre {
   background: var(--sunken);
   border: 1px solid var(--border-strong);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -1059,25 +1298,26 @@ details.raw pre {
 .demo-step .body {
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 
 .demo-step p {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   margin-bottom: 5px;
 }
 
 .command {
   display: block;
   font-family: var(--mono);
-  font-size: 11px;
-  background: #1c2128;
-  color: #d7dde5;
+  font-size: var(--fs-micro);
+  background: var(--code-surface);
+  color: var(--on-code);
   padding: 8px 9px;
   border-radius: var(--radius-sm);
-  overflow-x: auto;
-  white-space: pre;
+  /* Wraps so the whole command is readable; Copy takes it intact. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 5px 0;
 }
 
@@ -1092,7 +1332,7 @@ details.raw pre {
 .token-form input {
   font: inherit;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   padding: 6px 9px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1144,7 +1384,7 @@ details.raw pre {
     box-shadow: var(--shadow-lifted);
   }
 
-  .decision-actions.sticky .button {
+  .decision-actions.sticky > * {
     flex: 1;
   }
 

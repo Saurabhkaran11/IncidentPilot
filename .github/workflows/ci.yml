@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev,nvidia]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Type check
+        run: mypy packages services agent mcp_server
+
+      # Fixture mode only: no AWS account, no model key, no network.
+      - name: Tests
+        run: pytest -q
+
+      - name: API matches the published contract
+        run: python scripts/export_openapi.py --check
+
+      - name: Offline demo runs end to end
+        run: python scripts/run_fixture_demo.py

@@ -16,7 +16,7 @@ from packages.aws.gateway import AwsGateway
 from packages.domain.config import AppConfig
 from packages.domain.enums import ReceiptRequestOutcome, RequestStatus
 from packages.domain.events import EventType
-from packages.domain.models import RequestExecutionOutcome
+from packages.domain.models import DemoRequest, RequestExecutionOutcome
 from packages.domain.plan import RecoveryPlan
 from packages.storage.interface import ControlPlaneStore
 
@@ -115,12 +115,14 @@ def run_replay(
             # closing over them: correct today only because the store calls
             # the mutator synchronously, and that is not a property worth
             # depending on.
-            store.update_demo_request(
-                ref.request_id,
-                lambda r, s=new_status, rid=ref.request_id: r.model_copy(
+            def record_outcome(
+                r: DemoRequest, s: RequestStatus = new_status, rid: str = ref.request_id
+            ) -> DemoRequest:
+                return r.model_copy(
                     update={"status": s, "result_id": rid, "attempts": r.attempts + 1, "updated_at": datetime.now(UTC)}
-                ),
-            )
+                )
+
+            store.update_demo_request(ref.request_id, record_outcome)
 
         outcomes.append(outcome)
         store.append_event(

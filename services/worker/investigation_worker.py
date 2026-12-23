@@ -80,8 +80,8 @@ def run_investigation(
     )
 
     try:
-        if agent_mode == "bedrock":
-            future = _POOL.submit(_run_bedrock, ctx, incident_id)
+        if agent_mode in ("bedrock", "nvidia"):
+            future = _POOL.submit(_run_llm, ctx, incident_id, agent_mode)
         else:
             future = _POOL.submit(_run_stub, ctx, store, gateway, incident_id)
         diagnosis_out, tool_call_count, duration_ms, resolved_agent_mode, model_id = future.result(
@@ -177,8 +177,8 @@ def _build_plan(
     from packages.domain.plan import canonical_bytes, compute_plan_digest
     from packages.domain.plan_policy import PlanPolicyRejection, ReleaseDiffSnapshot, evaluate
 
-    incident = store.get_incident(incident_id)
-    app_config = store.get_app_config(incident.app_id)
+    incident = store.require_incident(incident_id)
+    app_config = store.require_app_config(incident.app_id)
     diff_resp = evidence_tools.get_release_diff(ctx, store, gateway, incident_id)
     if diff_resp["status"] == "error" or diff_resp["data"] is None:
         store.append_event(
@@ -240,7 +240,7 @@ def _build_plan(
             "expires_at": outcome.expires_at.isoformat(),
         },
     )
-    current = store.get_incident(incident_id)
+    current = store.require_incident(incident_id)
     store.update_incident(
         incident_id,
         current.version,
@@ -260,11 +260,11 @@ def _run_stub(ctx: RunContext, store: ControlPlaneStore, gateway: AwsGateway, in
     return diagnosis_out, tool_calls, duration_ms, "stub", "stub-policy-v1"
 
 
-def _run_bedrock(ctx: RunContext, incident_id: str):
+def _run_llm(ctx: RunContext, incident_id: str, provider: str):
     from agent.investigator import investigate
 
-    result = investigate(ctx, incident_id)
-    return result.diagnosis, result.tool_call_count, result.duration_ms, "bedrock", result.model_id
+    result = investigate(ctx, incident_id, provider=provider)
+    return result.diagnosis, result.tool_call_count, result.duration_ms, provider, result.model_id
 
 
 def _fail_to_needs_attention(store: ControlPlaneStore, incident_id: str, operation_id: str, message: str) -> None:

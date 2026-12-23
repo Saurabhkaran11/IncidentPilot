@@ -13,8 +13,7 @@ export function ImpactSection({ incident }: { incident: Incident }) {
   return (
     <section className="section" aria-labelledby="impact-heading">
       <header>
-        <h3 id="impact-heading">Impact</h3>
-        <span className="step">Section 1 of 4</span>
+        <h2 id="impact-heading">Impact</h2>
       </header>
       <div className="section-body">
         <p className="impact-headline">
@@ -22,8 +21,7 @@ export function ImpactSection({ incident }: { incident: Incident }) {
           {impact.failed_requests === 1 ? '' : 's'} failed
           {impact.completed_requests > 0 && (
             <>
-              {' '}
-              · <span className="count">{impact.completed_requests}</span> completed
+, <span className="count">{impact.completed_requests}</span> completed
             </>
           )}
         </p>

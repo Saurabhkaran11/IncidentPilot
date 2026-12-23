@@ -4,6 +4,9 @@ import { ApiError, api } from '../api';
 import { REQUEST_OUTCOME_META, formatDateTime, formatDuration } from '../format';
 import type { Incident, Receipt } from '../types';
 import { Badge } from './Badge';
+import { Button } from './ui/Button';
+import { ReceiptTable } from './ui/ReceiptTable';
+import { RefusalRow } from './ui/RefusalRow';
 
 const RECEIPT_OUTCOME_META = {
   recovered: { tone: 'good' as const, label: 'Recovered' },
@@ -16,6 +19,9 @@ const CHECK_LABELS: Record<string, string> = {
   canary_invocation: 'Canary invocation executed on that version',
   canary_result_and_hash: 'Canary wrote a durable result with a matching hash',
 };
+
+const RETRY_FIRST_MS = 2000;
+const RETRY_MAX_MS = 10_000;
 
 function download(filename: string, contents: string) {
   const url = URL.createObjectURL(new Blob([contents], { type: 'text/markdown;charset=utf-8' }));
@@ -30,39 +36,66 @@ function download(filename: string, contents: string) {
  * Section 4 -- the product's central artifact. Two rules it enforces: a failed
  * check never renders green, and unresolved requests stay visible.
  */
-export function ReceiptSection({ incident }: { incident: Incident }) {
+/**
+ * True when a receipt should exist by now. The incident's `latest_receipt_id`
+ * is not always populated, so the terminal state is what tells us.
+ */
+export function receiptExpected(incident: Incident): boolean {
+  return (
+    incident.latest_receipt_id !== null ||
+    incident.state === 'recovered' ||
+    incident.state === 'service_restored_pending_requests' ||
+    incident.state === 'needs_attention'
+  );
+}
+
+export function ReceiptSection({
+  incident,
+  headingLevel = 'h3',
+}: {
+  incident: Incident;
+  /** The level of "Recovery receipt": h3 inside an incident page, h2 on the receipt page (under its h1). */
+  headingLevel?: 'h2' | 'h3';
+}) {
+  const Heading = headingLevel;
+  const SubHeading = headingLevel === 'h2' ? 'h3' : 'h4';
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  // The incident's `latest_receipt_id` is not always populated, so the
-  // terminal state is what tells us a receipt should exist by now.
-  const expectReceipt =
-    incident.latest_receipt_id !== null ||
-    incident.state === 'recovered' ||
-    incident.state === 'service_restored_pending_requests' ||
-    incident.state === 'needs_attention';
+  const expectReceipt = receiptExpected(incident);
 
   useEffect(() => {
     let cancelled = false;
+    let timer: number | undefined;
     if (!expectReceipt) {
       setReceipt(null);
       setError(null);
       return;
     }
-    void (async () => {
+    // While the receipt is not written yet, ask again: 2s, 4s, 8s, then every
+    // 10s. Any other outcome (the receipt, or a real error) stops the loop.
+    let delay = RETRY_FIRST_MS;
+    const fetchReceipt = async () => {
       try {
         const next = await api.getReceipt(incident.incident_id);
-        if (!cancelled) {
-          setReceipt(next);
-          setError(null);
-        }
+        if (cancelled) return;
+        setReceipt(next);
+        setError(null);
       } catch (caught) {
-        if (!cancelled) setError(caught as ApiError);
+        if (cancelled) return;
+        const failure = caught as ApiError;
+        setError(failure);
+        if (failure.code === 'RECEIPT_NOT_READY') {
+          timer = window.setTimeout(() => void fetchReceipt(), delay);
+          delay = Math.min(delay * 2, RETRY_MAX_MS);
+        }
       }
-    })();
+    };
+    void fetchReceipt();
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [incident.incident_id, incident.state, incident.latest_receipt_id, expectReceipt]);
 
@@ -82,32 +115,35 @@ export function ReceiptSection({ incident }: { incident: Incident }) {
   const failedChecks = receipt?.verification.filter((check) => !check.passed) ?? [];
 
   return (
-    <section className="section" aria-labelledby="receipt-heading">
-      <header>
-        <h3 id="receipt-heading">Recovery receipt</h3>
-        <span className="step">Section 4 of 4</span>
+    <section className="rounded-card border border-line bg-surface" aria-labelledby="receipt-heading">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <Heading id="receipt-heading" className="text-sm font-semibold text-ink">
+          Recovery receipt
+        </Heading>
+        {receipt && (
+          <Button size="sm" onClick={() => void exportMarkdown()} disabled={exporting}>
+            {exporting ? 'Exporting…' : 'Export receipt (Markdown)'}
+          </Button>
+        )}
       </header>
-      <div className="section-body">
+      <div className="flex flex-col gap-5 px-4 py-4">
         {!expectReceipt && (
-          <p className="state-blurb">
+          <p className="m-0 text-sm text-ink-muted">
             The receipt is written once an approved action has been applied and verified. It will account
             for every affected request, recovered or not.
           </p>
         )}
 
         {expectReceipt && !receipt && error?.code === 'RECEIPT_NOT_READY' && (
-          <p className="state-blurb" role="status">
+          <p className="m-0 text-sm text-ink-muted" role="status">
             The execution finished but the receipt is not written yet. It appears here shortly.
           </p>
         )}
 
         {expectReceipt && !receipt && error && error.code !== 'RECEIPT_NOT_READY' && (
-          <div className="alert error" role="alert">
-            <span aria-hidden="true">!</span>
-            <div className="body">
-              <h4>Could not load the receipt</h4>
-              <p>{error.message}</p>
-            </div>
+          <div className="rounded-control border border-red-line bg-red-soft px-3 py-2.5 text-sm text-red" role="alert">
+            <p className="m-0 font-semibold">Could not load the receipt</p>
+            <p className="m-0">{error.message}</p>
           </div>
         )}
 
@@ -120,98 +156,133 @@ export function ReceiptSection({ incident }: { incident: Incident }) {
 
         {receipt && outcome && (
           <>
-            <div className="alert" role="status" style={{ alignItems: 'center' }}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm" role="status">
               <Badge tone={outcome.tone}>{outcome.label}</Badge>
-              <div className="body">
-                <p>
-                  Rolled <code>{receipt.applied_version ? `to version ${receipt.applied_version}` : 'no version'}</code>{' '}
-                  under approval <code>{receipt.approval_id}</code>. Receipt {receipt.receipt_id}, written{' '}
-                  {formatDateTime(receipt.created_at)}.
-                </p>
-              </div>
+              <span>
+                Rolled{' '}
+                <code className="font-mono text-[13px] tabular-nums">
+                  {receipt.applied_version ? `to version ${receipt.applied_version}` : 'no version'}
+                </code>{' '}
+                under approval <code className="font-mono text-[13px]">{receipt.approval_id}</code>.
+              </span>
             </div>
 
-            {failedChecks.length > 0 && (
-              <div className="alert error" role="alert">
-                <span aria-hidden="true">!</span>
-                <div className="body">
-                  <h4>
-                    {failedChecks.length} verification check{failedChecks.length === 1 ? '' : 's'} failed
-                  </h4>
-                  <p>This incident is not recovered. Do not treat the service as healthy.</p>
-                </div>
-              </div>
-            )}
-
-            <div className="field-label">Verification checks</div>
-            <ul className="check-list">
-              {receipt.verification.map((check) => (
-                <li className={`check ${check.passed ? 'passed' : 'failed'}`} key={check.check}>
-                  <span className="mark" aria-hidden="true">
-                    {check.passed ? '✓' : '✕'}
-                  </span>
-                  <div>
-                    <div className="name">
-                      {CHECK_LABELS[check.check] ?? check.check}{' '}
-                      <span className="state-blurb">— {check.passed ? 'passed' : 'FAILED'}</span>
-                    </div>
-                    <div className="details">
-                      {check.details ?? check.check} · {formatDateTime(check.observed_at)}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="field-label">Per-request outcomes ({receipt.requests.length})</div>
-            <ul className="request-list">
-              {receipt.requests.map((request) => {
-                const meta = REQUEST_OUTCOME_META[request.outcome];
-                return (
-                  <li className="request-row" key={request.request_id}>
-                    <code>{request.request_id}</code>
-                    <Badge tone={meta.tone}>{meta.label}</Badge>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {receipt.unresolved_request_ids.length > 0 ? (
-              <div className="unresolved" role="alert">
-                <strong>
-                  {receipt.unresolved_request_ids.length} request
-                  {receipt.unresolved_request_ids.length === 1 ? '' : 's'} still unresolved
-                </strong>
-                <ul className="chip-list" style={{ marginTop: 6 }}>
-                  {receipt.unresolved_request_ids.map((id) => (
-                    <li className="chip" key={id}>
-                      {id}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <p className="state-blurb" style={{ marginTop: 10 }}>
-                No unresolved requests. Every request in the approved batch has a recorded outcome.
-              </p>
-            )}
-
-            <div className="field-label">Elapsed</div>
-            <dl className="kv">
-              {Object.entries(receipt.timing_ms).map(([phase, ms]) => (
-                <div key={phase} style={{ display: 'contents' }}>
-                  <dt>{phase}</dt>
-                  <dd>{formatDuration(ms)}</dd>
+            <dl className="m-0 grid gap-x-8 gap-y-2 text-[13px] sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ['Receipt', receipt.receipt_id],
+                ['Incident', receipt.incident_id],
+                ['Written', formatDateTime(receipt.created_at)],
+                ['Mode', receipt.mode],
+              ].map(([term, value]) => (
+                <div key={term} className="min-w-0">
+                  <dt className="text-xs text-ink-muted">{term}</dt>
+                  <dd className="m-0 truncate font-mono tabular-nums text-ink" title={value}>
+                    {value}
+                  </dd>
                 </div>
               ))}
-              <dt>model</dt>
-              <dd>{receipt.usage.model_id}</dd>
             </dl>
 
-            <div className="decision-actions" style={{ marginTop: 16 }}>
-              <button type="button" className="button" onClick={() => void exportMarkdown()} disabled={exporting}>
-                {exporting ? 'Exporting…' : 'Export receipt (Markdown)'}
-              </button>
+            {failedChecks.length > 0 && (
+              <div role="alert" className="rounded-card border border-red-line bg-red-soft">
+                <ul className="m-0 list-none p-0">
+                  <RefusalRow
+                    headingLevel={SubHeading}
+                    item={{
+                      rule: 'Verification failed',
+                      happened: `${failedChecks.length} verification check${failedChecks.length === 1 ? '' : 's'} failed after the rollback.`,
+                      why: 'This incident is not recovered, and it is never reported as recovered. Do not treat the service as healthy.',
+                      tone: 'attention',
+                    }}
+                  />
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <SubHeading className="mb-2 text-sm font-semibold text-ink">Verification checks</SubHeading>
+              <ReceiptTable
+                label="Verification checks"
+                rows={receipt.verification}
+                rowKey={(check) => check.check}
+                minWidth={720}
+                columns={[
+                  {
+                    key: 'check',
+                    header: 'Check',
+                    width: '36%',
+                    wrap: true,
+                    cell: (check) => CHECK_LABELS[check.check] ?? check.check,
+                  },
+                  {
+                    key: 'result',
+                    header: 'Result',
+                    width: '110px',
+                    cell: (check) => <Badge tone={check.passed ? 'good' : 'bad'}>{check.passed ? 'Passed' : 'Failed'}</Badge>,
+                  },
+                  { key: 'details', header: 'Detail', mono: true, wrap: true, cell: (check) => check.details ?? check.check },
+                  { key: 'at', header: 'Observed at', width: '215px', mono: true, cell: (check) => formatDateTime(check.observed_at) },
+                ]}
+              />
+            </div>
+
+            <div>
+              <SubHeading className="mb-2 text-sm font-semibold text-ink">Per-request outcomes ({receipt.requests.length})</SubHeading>
+              <ReceiptTable
+                label="Per-request outcomes"
+                rows={receipt.requests}
+                rowKey={(request) => request.request_id}
+                minWidth={1000}
+                columns={[
+                  { key: 'id', header: 'Request ID', width: '300px', mono: true, cell: (request) => request.request_id },
+                  {
+                    key: 'outcome',
+                    header: 'Outcome',
+                    width: '190px',
+                    cell: (request) => {
+                      const meta = REQUEST_OUTCOME_META[request.outcome];
+                      return <Badge tone={meta.tone}>{meta.label}</Badge>;
+                    },
+                  },
+                  { key: 'result', header: 'Result ID', width: '300px', mono: true, cell: (request) => request.result_id ?? '—' },
+                  { key: 'detail', header: 'Detail', mono: true, wrap: true, cell: (request) => request.details ?? '—' },
+                ]}
+              />
+              {receipt.unresolved_request_ids.length > 0 ? (
+                <div className="mt-3 rounded-control border border-red-line bg-red-soft px-3 py-2.5 text-sm text-red" role="alert">
+                  <strong>
+                    {receipt.unresolved_request_ids.length} request
+                    {receipt.unresolved_request_ids.length === 1 ? '' : 's'} still unresolved
+                  </strong>
+                  <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
+                    {receipt.unresolved_request_ids.map((id) => (
+                      <li key={id} className="rounded-control border border-red-line bg-surface px-1.5 py-0.5 font-mono text-xs">
+                        {id}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="mt-2 mb-0 text-[13px] text-ink-muted">
+                  No unresolved requests. Every request in the approved batch has a recorded outcome.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <SubHeading className="mb-2 text-sm font-semibold text-ink">Elapsed</SubHeading>
+              <dl className="m-0 grid gap-x-8 gap-y-2 text-[13px] sm:grid-cols-2 lg:grid-cols-4">
+                {Object.entries(receipt.timing_ms).map(([phase, ms]) => (
+                  <div key={phase}>
+                    <dt className="text-xs text-ink-muted">{phase}</dt>
+                    <dd className="m-0 font-mono tabular-nums text-ink">{formatDuration(ms)}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt className="text-xs text-ink-muted">model</dt>
+                  <dd className="m-0 font-mono text-ink">{receipt.usage.model_id}</dd>
+                </div>
+              </dl>
             </div>
 
             <details className="raw">

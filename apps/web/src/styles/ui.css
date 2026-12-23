@@ -1,0 +1,210 @@
+/* Cascade layers, lowest first. tokens.css declares the same order. */
+@layer theme, base, components, utilities;
+
+
+/* ----------------------------------------------------------- status pill */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 9px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: 999px;
+  background: var(--glass-chip, var(--dash-canvas));
+  color: var(--dash-muted-strong);
+  font-size: var(--fs-xs, 12px);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.status-pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-pill.tone-amber {
+  border-color: transparent;
+  background: var(--tint-amber);
+  color: var(--on-tint-amber);
+}
+
+.status-pill.tone-red {
+  border-color: transparent;
+  background: var(--tint-red);
+  color: var(--on-tint-red);
+}
+
+.status-pill.tone-green {
+  border-color: transparent;
+  background: var(--tint-green);
+  color: var(--on-tint-green);
+}
+
+.status-pill.tone-blue {
+  border-color: transparent;
+  background: var(--tint-blue);
+  color: var(--on-tint-blue);
+}
+
+/* --------------------------------------------------------------- copy id */
+
+.copy-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.copy-id code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy-id-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--dash-muted-strong);
+  cursor: pointer;
+}
+
+.copy-id-button:hover {
+  border-color: var(--glass-border, var(--dash-hairline));
+  background: var(--glass-chip, var(--dash-canvas));
+  color: var(--dash-text);
+}
+
+.copy-id-button:focus-visible {
+  outline: 2px solid var(--sem-blue);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------- filter pills */
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 6px 0 11px;
+  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border-radius: var(--radius-control);
+  background: var(--glass-chip, var(--dash-surface));
+  color: var(--dash-text, var(--text));
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--glass-border-solid, var(--dash-hairline-strong));
+}
+
+.filter-pill[aria-pressed='true'] {
+  border-color: var(--border-blue, var(--sem-blue));
+  background: var(--tint-blue);
+  color: var(--on-tint-blue);
+}
+
+.filter-pill:focus-visible {
+  outline: 2px solid var(--focus, var(--sem-blue));
+  outline-offset: 2px;
+}
+
+.filter-pill-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-pill {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------- page header */
+
+/* Every workspace page opens the same way: title, one line, facts, actions. */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 24px;
+}
+
+.page-header-text {
+  min-width: 0;
+  max-width: 72ch;
+}
+
+.page-header h1 {
+  margin: 0 0 6px;
+  font-family: var(--dash-font, inherit);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--dash-text, var(--text));
+}
+
+.page-header-intro {
+  margin: 0;
+  font-size: var(--fs-md, 15px);
+  line-height: 1.5;
+  color: var(--dash-muted-strong, var(--muted));
+}
+
+.page-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Card and contract grids are lists: no browser indent or bullets. */
+ul.glass-grid,
+ol.glass-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

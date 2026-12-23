@@ -16,10 +16,15 @@ dependencies = [
   "boto3>=1.35,<2",
   "python-dateutil>=2.9,<3",
   "strands-agents>=1.55.1,<2",
-  "mcp>=1.23.0,<2.2",
+  # mcp 2.x removed the decorator API (Server.list_tools/call_tool) that
+  # mcp_server/server.py is written against; stay on 1.x until it is migrated.
+  "mcp>=1.23.0,<2",
 ]
 
 [project.optional-dependencies]
+nvidia = [
+  "strands-agents[openai]>=1.55.1,<2",
+]
 dev = [
   "pytest>=8.3,<9",
   "pytest-asyncio>=0.24,<1",

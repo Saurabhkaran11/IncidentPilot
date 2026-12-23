@@ -40,6 +40,10 @@ class ConcurrencyConflict(Exception):
     """Raised on a failed optimistic-concurrency or conditional write."""
 
 
+class RecordNotFound(LookupError):
+    """Raised by the ``require_*`` helpers when a record that must exist does not."""
+
+
 class NotFound(Exception):
     """Raised when a required record does not exist."""
 
@@ -81,6 +85,13 @@ class ControlPlaneStore(ABC):
     # -- app / deployment configuration (trusted, not user-writable via API) --
     @abstractmethod
     def get_app_config(self, app_id: str) -> AppConfig | None: ...
+
+    def require_app_config(self, app_id: str) -> AppConfig:
+        """``get_app_config`` for callers that cannot proceed without one."""
+        config = self.get_app_config(app_id)
+        if config is None:
+            raise RecordNotFound(f"no app config for app_id {app_id!r}")
+        return config
 
     @abstractmethod
     def put_app_config(self, config: AppConfig) -> None: ...
@@ -127,6 +138,13 @@ class ControlPlaneStore(ABC):
 
     @abstractmethod
     def get_incident(self, incident_id: str) -> Incident | None: ...
+
+    def require_incident(self, incident_id: str) -> Incident:
+        """``get_incident`` for callers already holding an ID the store issued."""
+        incident = self.get_incident(incident_id)
+        if incident is None:
+            raise RecordNotFound(f"no incident {incident_id!r}")
+        return incident
 
     @abstractmethod
     def find_active_incident(self, app_id: str, demo_run_id: str, fingerprint: str) -> Incident | None:

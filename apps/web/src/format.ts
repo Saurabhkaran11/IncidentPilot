@@ -26,6 +26,20 @@ export function formatDateTime(iso: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? '—' : DATETIME.format(date);
 }
 
+const SHORT_DATETIME = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+
+/** "Dec 21, 6:55 PM". For table cells, where the year and seconds are noise. */
+export function formatShortDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '—' : SHORT_DATETIME.format(date);
+}
+
 /** "4m 12s" / "expired". Used for the plan expiry countdown. */
 export function formatCountdown(targetIso: string, now: number): string {
   const remaining = new Date(targetIso).getTime() - now;

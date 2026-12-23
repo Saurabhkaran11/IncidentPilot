@@ -1,4 +1,7 @@
+import { motion } from 'motion/react';
+
 import { eventLabel, formatTime } from '../format';
+import { enter } from '../motion';
 import type { IncidentEvent } from '../types';
 
 /** Event types whose node gets a colour, so the eye finds the turning points. */
@@ -13,16 +16,16 @@ function toneFor(type: string): string {
  * Sanitized event payloads only -- these are the server's own event records,
  * never model reasoning. Values are rendered as escaped text.
  */
-function summarize(data: Record<string, unknown>): string {
-  const parts: string[] = [];
+function summarize(data: Record<string, unknown>): [string, string][] {
+  const parts: [string, string][] = [];
   for (const [key, value] of Object.entries(data)) {
     if (value === null || value === undefined) continue;
     if (key === 'operation_id') continue;
     const rendered = Array.isArray(value) ? `${value.length}` : String(value);
     if (rendered.length > 90) continue;
-    parts.push(`${key}=${rendered}`);
+    parts.push([key.replace(/_/g, ' '), rendered]);
   }
-  return parts.join('  ');
+  return parts;
 }
 
 export function Timeline({ events, live }: { events: IncidentEvent[]; live: boolean }) {
@@ -34,14 +37,31 @@ export function Timeline({ events, live }: { events: IncidentEvent[]; live: bool
     <>
       <ol className="timeline">
         {events.map((event) => (
-          <li key={event.event_id} className={toneFor(event.type)}>
+          <motion.li
+            key={event.event_id}
+            className={toneFor(event.type)}
+            // Each event slides in from the side it was appended on.
+            initial={{ opacity: 0, x: 8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={enter}
+          >
             <span className="node" aria-hidden="true" />
             <div className="when">
-              {formatTime(event.occurred_at)} · #{event.sequence}
+              <time dateTime={event.occurred_at}>{formatTime(event.occurred_at)}</time>
+              <span>#{event.sequence}</span>
             </div>
             <div className="what">{eventLabel(event.type)}</div>
-            <p className="payload">{summarize(event.data)}</p>
-          </li>
+            {summarize(event.data).length > 0 && (
+              <dl className="payload">
+                {summarize(event.data).map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{key}</dt>
+                    <dd title={value}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </motion.li>
         ))}
       </ol>
       {live && (

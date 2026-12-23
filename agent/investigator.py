@@ -1,4 +1,4 @@
-"""``agent_mode: "bedrock"`` -- the real Strands investigator.
+"""``agent_mode: "bedrock"`` or ``"nvidia"`` -- the real Strands investigator.
 
 Spawns ``mcp_server/server.py`` as a bound-context stdio subprocess (one per
 investigation -- see ``mcp_server/context.py``), gives the agent only those
@@ -12,6 +12,11 @@ InvokeModel access to the configured model ID in the target region; without
 that, use ``agent_mode: "stub"`` (``agent/stub_investigator.py``), which
 implements the identical decision policy deterministically for CI, tests,
 and demos where Bedrock access isn't available.
+
+``agent_mode: "nvidia"`` runs the same agent, tools, prompt and budget on a
+model served by NVIDIA's OpenAI-compatible API (build.nvidia.com). It needs
+``NVIDIA_API_KEY`` and the ``openai`` extra (``pip install -e ".[nvidia]"``);
+choose the model with ``INCIDENTPILOT_NVIDIA_MODEL_ID``.
 """
 
 from __future__ import annotations
@@ -22,7 +27,6 @@ from dataclasses import dataclass
 
 from mcp import StdioServerParameters, stdio_client
 from strands import Agent
-from strands.models import BedrockModel
 
 from agent.budget_hook import InvestigationBudgetHook
 from agent.prompt import PROMPT_VERSION, SYSTEM_PROMPT
@@ -35,6 +39,10 @@ MAX_DURATION_SECONDS = 90
 #: Verify this against Bedrock model access actually granted in the target
 #: account/region before a live demo -- see docs/decisions/0008-model-selection.md.
 DEFAULT_MODEL_ID = os.environ.get("INCIDENTPILOT_BEDROCK_MODEL_ID", "anthropic.claude-3-5-sonnet-20241022-v2:0")
+
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+DEFAULT_NVIDIA_MODEL_ID = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+PROVIDERS = ("bedrock", "nvidia")
 
 
 class InvestigatorError(RuntimeError):
@@ -89,7 +97,43 @@ def _extract_usage(result: object) -> tuple[int | None, int | None]:
     return None, None
 
 
-def investigate(ctx: RunContext, incident_id: str, *, model_id: str | None = None) -> InvestigationResult:
+def resolve_model_id(provider: str, model_id: str | None = None) -> str:
+    if provider not in PROVIDERS:
+        raise InvestigatorError(f"unknown model provider {provider!r}; expected one of {PROVIDERS}")
+    if model_id:
+        return model_id
+    if provider == "nvidia":
+        return os.environ.get("INCIDENTPILOT_NVIDIA_MODEL_ID", DEFAULT_NVIDIA_MODEL_ID)
+    return DEFAULT_MODEL_ID
+
+
+def build_model(provider: str, model_id: str):
+    """Construct the Strands model for ``provider``. Imports are lazy so each
+    provider's SDK is only required when that provider is actually used."""
+    if provider == "bedrock":
+        from strands.models import BedrockModel
+
+        return BedrockModel(model_id=model_id, temperature=0.1)
+    if provider == "nvidia":
+        api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
+        if not api_key:
+            raise InvestigatorError("agent_mode=nvidia needs the NVIDIA_API_KEY environment variable")
+        try:
+            from strands.models.openai import OpenAIModel
+        except ImportError as exc:
+            raise InvestigatorError('agent_mode=nvidia needs the openai package: pip install -e ".[nvidia]"') from exc
+
+        return OpenAIModel(
+            client_args={"api_key": api_key, "base_url": NVIDIA_BASE_URL},
+            model_id=model_id,
+            params={"temperature": 0.1, "max_tokens": 4096},
+        )
+    raise InvestigatorError(f"unknown model provider {provider!r}; expected one of {PROVIDERS}")
+
+
+def investigate(
+    ctx: RunContext, incident_id: str, *, model_id: str | None = None, provider: str = "bedrock"
+) -> InvestigationResult:
     """Run one bounded investigation. Raises ``InvestigatorError`` on failure.
 
     Callers (``services/worker``) must themselves enforce the outer 90s
@@ -99,14 +143,14 @@ def investigate(ctx: RunContext, incident_id: str, *, model_id: str | None = Non
     """
     from strands.tools.mcp import MCPClient
 
-    resolved_model_id = model_id or DEFAULT_MODEL_ID
+    resolved_model_id = resolve_model_id(provider, model_id)
+    model = build_model(provider, resolved_model_id)
     budget = InvestigationBudgetHook(MAX_TOOL_CALLS, MAX_DURATION_SECONDS)
     mcp_client = MCPClient(lambda: stdio_client(_mcp_server_params(ctx)))
 
     with mcp_client:
-        bedrock_model = BedrockModel(model_id=resolved_model_id, temperature=0.1)
         agent = Agent(
-            model=bedrock_model,
+            model=model,
             tools=[mcp_client],
             system_prompt=SYSTEM_PROMPT,
             hooks=[budget],
@@ -129,6 +173,8 @@ def investigate(ctx: RunContext, incident_id: str, *, model_id: str | None = Non
                     f"structured output failed after one repair attempt: {second_exc}"
                 ) from second_exc
 
+        if not isinstance(diagnosis, DiagnosisOut):
+            raise InvestigatorError("model returned no structured diagnosis")
         if diagnosis.incident_id != incident_id:
             raise InvestigatorError(f"model returned incident_id {diagnosis.incident_id!r}, expected {incident_id!r}")
 

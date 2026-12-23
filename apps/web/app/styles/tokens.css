@@ -1,0 +1,323 @@
+/*
+ * IncidentPilot design tokens: the single source of truth for every route
+ * (landing, sign-in and sign-up, field notes, and the /app workbench).
+ *
+ * Direction: high-precision technical minimalism. Porcelain canvas, white
+ * cards, hairline borders, 6px controls and 8px cards, one restrained brand
+ * blue, and status colours that only ever mean one thing:
+ *   amber  a person must decide (awaiting approval, expires in ...)
+ *   red    stopped: refused, failed, needs attention
+ *   blue   in progress, investigating
+ *   green  recovered, verified
+ * Every coloured element also carries a word or an icon.
+ *
+ * How it is wired:
+ *   1. Tailwind v4 theme and utilities, without Tailwind's preflight reset,
+ *      so the existing stylesheets keep their own base rules.
+ *   2. @theme below: the tokens. Tailwind's default palette is switched off
+ *      (--color-*: initial), so only these semantic colours exist as
+ *      utilities: bg-canvas, bg-surface, bg-subtle, border-line, text-ink,
+ *      text-brand, bg-amber-soft, rounded-control, rounded-card, font-mono ...
+ *   3. Aliases with the names from the design brief (--bg-canvas, ...).
+ *   4. The legacy bridge: the older stylesheets (styles.css, app.css,
+ *      glass.css, site.css ...) read their own variable names; here those
+ *      names are pointed at the tokens, so the whole app takes one palette
+ *      while screens move to Tailwind one at a time.
+ *
+ * This file is imported after src/styles in app/layout.tsx. Keep it last:
+ * the bridge overrides variables those sheets define.
+ *
+ * Contrast (WCAG 2.2 AA), measured:
+ *   ink-faint #5b6478 on subtle 5.3:1, on white 5.9:1
+ *   brand #2b59c3 on white 6.3:1, on canvas 6.0:1
+ *   amber #8a5200 on amber-soft 6.0:1; red #b0241c on red-soft 5.9:1
+ *   blue #1e4fae on blue-soft 6.7:1; green #0d6e3a on green-soft 5.7:1
+ *   line-control #8792a8 on white 3.1:1 (edges of inputs and controls)
+ *   Dark theme pairs are all 7:1 or better.
+ */
+
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme {
+  /* Only the semantic colours below exist. */
+  --color-*: initial;
+
+  /* Type: one sans and one mono, loaded by next/font in app/layout.tsx. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Surface ladder. */
+  --color-canvas: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f3f7;
+
+  /* Borders. `line` is the 1px hairline on cards and rows; `line-strong`
+     marks an active or selected container; `line-control` is the edge of
+     anything you type into or operate (3:1 on white). */
+  --color-line: #e2e6ee;
+  --color-line-strong: #cbd3e1;
+  --color-line-control: #8792a8;
+
+  /* Text. */
+  --color-ink: #0f172a;
+  --color-ink-muted: #475467;
+  --color-ink-faint: #5b6478;
+  --color-white: #ffffff;
+
+  /* Brand: links, active navigation, focus. Matches the wordmark. */
+  --color-brand: #2b59c3;
+  --color-brand-strong: #224aa6;
+  --color-brand-soft: #edf2fc;
+  --color-brand-line: #c3d3f2;
+
+  /* The primary action: near-black, so the one decision on a screen is
+     unmistakable and never confused with a status colour. */
+  --color-action: #111827;
+  --color-action-hover: #273244;
+  --color-on-action: #ffffff;
+
+  /* Status: text, soft fill, border, and a solid mark for dots and bars. */
+  --color-amber: #8a5200;
+  --color-amber-soft: #fff6e6;
+  --color-amber-line: #efd09a;
+  --color-amber-mark: #c27803;
+
+  --color-red: #b0241c;
+  --color-red-soft: #fdeceb;
+  --color-red-line: #f1b7b2;
+  --color-red-mark: #d92d20;
+
+  --color-blue: #1e4fae;
+  --color-blue-soft: #edf2fc;
+  --color-blue-line: #bcd0f5;
+  --color-blue-mark: #2b59c3;
+
+  --color-green: #0d6e3a;
+  --color-green-soft: #eaf6ef;
+  --color-green-line: #a8d8bc;
+  --color-green-mark: #12915a;
+
+  /* Shape and depth: hairlines first, almost no shadow. */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-raised: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -12px rgb(15 23 42 / 0.18);
+
+  /* Focus ring: brand blue, offset from the control. */
+  --color-focus: #2b59c3;
+}
+
+/* Dark theme of the workbench (the app's theme switch sets data-theme). */
+.app[data-theme='dark'] {
+  --color-canvas: #0b0f17;
+  --color-surface: #121826;
+  --color-subtle: #182033;
+  --color-line: #232c3d;
+  --color-line-strong: #34405a;
+  --color-line-control: #5d6a84;
+  --color-ink: #e7ebf3;
+  --color-ink-muted: #b4bdcc;
+  --color-ink-faint: #9aa4b6;
+  --color-brand: #8fb0ff;
+  --color-brand-strong: #b0c8ff;
+  --color-brand-soft: #152038;
+  --color-brand-line: #2c4272;
+  --color-action: #e7ebf3;
+  --color-action-hover: #ffffff;
+  --color-on-action: #0b0f17;
+  --color-amber: #f2c46b;
+  --color-amber-soft: #2a2213;
+  --color-amber-line: #5a4419;
+  --color-amber-mark: #f2c46b;
+  --color-red: #ff9b8f;
+  --color-red-soft: #2d1618;
+  --color-red-line: #6a2a2a;
+  --color-red-mark: #ff7a6b;
+  --color-blue: #93b4ff;
+  --color-blue-soft: #152038;
+  --color-blue-line: #2c4272;
+  --color-blue-mark: #8fb0ff;
+  --color-green: #6fd3a0;
+  --color-green-soft: #11261d;
+  --color-green-line: #1f4d36;
+  --color-green-mark: #4cc38a;
+  --color-focus: #8fb0ff;
+  --shadow-card: none;
+  --shadow-raised: 0 12px 32px -16px rgb(0 0 0 / 0.6);
+}
+
+/* ------------------------------------------------- brief names (aliases) */
+
+:root,
+.app[data-theme] {
+  --bg-canvas: var(--color-canvas);
+  --bg-surface: var(--color-surface);
+  --bg-subtle: var(--color-subtle);
+  --border-hairline: var(--color-line);
+  /* --border-strong keeps its legacy meaning below (it is a colour). */
+  --radius-control: 6px;
+  --radius-card: 8px;
+}
+
+/* Numbers that change or line up: counters, timers, durations, tables. */
+.tabular,
+table,
+time,
+[data-tabular] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Without Tailwind's preflight, form controls would keep the browser's own
+   font. Inherit the page's (Inter) instead; legacy rules that set their own
+   font are unlayered and still win. */
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+}
+
+/* One visible focus ring everywhere a keyboard can land. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------- legacy bridge */
+
+/*
+ * The older stylesheets keep working, but read their colours, type, radii and
+ * depth from the tokens above. Remove a line here once nothing uses that
+ * variable any more.
+ */
+:root,
+.app[data-theme='dark'] {
+  --canvas: var(--color-canvas);
+  --surface: var(--color-surface);
+  --sunken: var(--color-subtle);
+  --skeleton: var(--color-subtle);
+  --border: var(--color-line);
+  --border-strong: var(--color-line-strong);
+  --border-control: var(--color-line-control);
+  --border-card: var(--color-line);
+  --border-card-hover: var(--color-line-strong);
+  --shadow-hover: var(--shadow-raised);
+  --footer-surface: var(--color-subtle);
+  --nav-frost: var(--color-surface);
+
+  --text: var(--color-ink);
+  --text-muted: var(--color-ink-muted);
+  --text-faint: var(--color-ink-faint);
+  --text-meta: var(--color-ink-faint);
+
+  --blue: var(--color-brand);
+  --blue-strong: var(--color-brand-strong);
+  --blue-soft: var(--color-brand-soft);
+  --blue-border: var(--color-brand-line);
+  --blue-ring: rgb(43 89 195 / 0.2);
+
+  --amber: var(--color-amber);
+  --amber-soft: var(--color-amber-soft);
+  --amber-border: var(--color-amber-line);
+  --amber-mark: var(--color-amber-mark);
+  --green: var(--color-green);
+  --green-soft: var(--color-green-soft);
+  --green-border: var(--color-green-line);
+  --red: var(--color-red);
+  --red-soft: var(--color-red-soft);
+  --red-border: var(--color-red-line);
+
+  --radius: var(--radius-control);
+  --radius-sm: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --shadow: var(--shadow-card);
+  --shadow-lifted: var(--shadow-raised);
+  --shadow-float: var(--shadow-card);
+
+  --display: var(--font-sans);
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+  --dash-font: var(--font-sans);
+}
+
+/* The legacy dark block in styles.css sets its own amber, green, red, blue,
+   border and text variables with the same specificity as the line above. This
+   sheet loads later, so its dark values win and the older Badge and the new
+   StatusPill show identical colours. The ring is the one literal colour. */
+.app[data-theme='dark'] {
+  --blue-ring: rgb(143 176 255 / 0.4);
+}
+
+:root,
+.app[data-theme='light'],
+.app[data-theme='dark'] {
+  --dash-canvas: var(--color-canvas);
+  --dash-surface: var(--color-surface);
+  --dash-raised: var(--color-subtle);
+  --dash-hairline: var(--color-line);
+  --dash-hairline-strong: var(--color-line-strong);
+  --dash-shadow: var(--shadow-card);
+  --dash-shadow-hover: var(--shadow-raised);
+  --dash-radius: var(--radius-card);
+  --dash-text: var(--color-ink);
+  --dash-muted: var(--color-ink-faint);
+  --dash-muted-strong: var(--color-ink-muted);
+  --dash-indigo: var(--color-brand);
+  --dash-indigo-strong: var(--color-brand-strong);
+
+  --console-primary: var(--color-action);
+  --console-primary-hover: var(--color-action-hover);
+  --on-console-primary: var(--color-on-action);
+  --nav-active: var(--color-subtle);
+
+  --sem-amber: var(--color-amber-mark);
+  --sem-blue: var(--color-blue-mark);
+  --sem-green: var(--color-green-mark);
+  --sem-red: var(--color-red-mark);
+  --tint-amber: var(--color-amber-soft);
+  --tint-amber-border: var(--color-amber-line);
+  --tint-blue: var(--color-blue-soft);
+  --tint-green: var(--color-green-soft);
+  --tint-red: var(--color-red-soft);
+  --tint-indigo: var(--color-brand-soft);
+  --on-tint-amber: var(--color-amber);
+  --on-tint-blue: var(--color-blue);
+  --on-tint-green: var(--color-green);
+  --on-tint-red: var(--color-red);
+  --on-tint-indigo: var(--color-brand);
+  --border-blue: var(--color-blue-line);
+  --border-green: var(--color-green-line);
+  --border-red: var(--color-red-line);
+
+  /* Liquid Glass is retired: panes become opaque white (or slate) cards
+     with a hairline, and the aurora behind the page is switched off. */
+  --glass-canvas: var(--color-canvas);
+  --glass-fill: var(--color-surface);
+  --glass-fill-strong: var(--color-surface);
+  --glass-fill-solid: var(--color-surface);
+  --glass-border: var(--color-line);
+  --glass-border-solid: var(--color-line-strong);
+  --glass-specular: 0 0 0 transparent;
+  --glass-shadow: var(--shadow-card);
+  --glass-rim: none;
+  --glass-bar: var(--color-surface);
+  --glass-chip: var(--color-subtle);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
+  --canvas: var(--color-canvas);
+}
+
+html:has(.app[data-theme='light']) {
+  background: #f8f9fb;
+}
+
+html:has(.app[data-theme='dark']) {
+  background: #0b0f17;
+}
