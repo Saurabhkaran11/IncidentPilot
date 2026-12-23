@@ -203,6 +203,15 @@ time,
   }
 }
 
+/* Inside the console, headings and bold text sit at the title weight. In the
+   base layer, so any class that sets its own weight still wins. Without it the
+   browser's own `bolder` makes <b> and <strong> 700. */
+@layer base {
+  .app :is(h1, h2, h3, h4, h5, h6, b, strong, th) {
+    font-weight: var(--weight-title);
+  }
+}
+
 /* One visible focus ring everywhere a keyboard can land. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-focus);

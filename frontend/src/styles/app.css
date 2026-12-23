@@ -152,7 +152,7 @@ html:has(.app[data-theme='dark']) {
   border-radius: 8px;
   background: none;
   color: var(--dash-muted);
-  font: 600 var(--fs-sm) / 1 var(--dash-font);
+  font: 520 var(--fs-sm) / 1 var(--dash-font);
   cursor: pointer;
 }
 
@@ -166,7 +166,7 @@ html:has(.app[data-theme='dark']) {
   padding: 1px 6px;
   border: 1px solid var(--dash-hairline-strong);
   border-radius: 4px;
-  font: 600 var(--fs-micro) / 1.4 var(--mono);
+  font: 520 var(--fs-micro) / 1.4 var(--mono);
 }
 
 /* Collapsed: icons only. Labels stay in the accessibility tree. */
@@ -1686,7 +1686,7 @@ html:has(.app[data-theme='dark']) {
   border-radius: 8px;
   background: var(--dash-surface);
   color: var(--dash-text);
-  font: 600 var(--fs-sm) / 1 var(--dash-font);
+  font: 520 var(--fs-sm) / 1 var(--dash-font);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -2094,7 +2094,7 @@ html:has(.app[data-theme='dark']) {
   border: 0;
   background: none;
   color: var(--dash-text);
-  font: 600 var(--fs-sm) / 1.2 var(--dash-font);
+  font: 520 var(--fs-sm) / 1.2 var(--dash-font);
   text-decoration: none;
   cursor: pointer;
 }
@@ -2190,7 +2190,7 @@ html:has(.app[data-theme='dark']) {
   border-radius: 999px;
   background: var(--dash-canvas);
   color: var(--dash-text);
-  font: 600 var(--fs-xs) / 1 var(--dash-font);
+  font: 520 var(--fs-xs) / 1 var(--dash-font);
   cursor: pointer;
 }
 

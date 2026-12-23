@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { createAccount, hasHorizontalOverflow, stubApi } from './api-stub';
+import { AWAITING_ID, RECOVERED_ID, createAccount, hasHorizontalOverflow, stubApi } from './api-stub';
 
 const CONSOLE_PATHS = [
   '/app',
@@ -203,4 +203,44 @@ test('pending, stale, unavailable and zero each look different', async ({ page }
     route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'down', retryable: true, request_id: null } } }),
   );
   await expect(synced.locator('.data-stale')).toHaveText(/^Updated .+, refreshing$/, { timeout: 15_000 });
+});
+
+test('nothing in the console is heavier than the 520 title weight', async ({ page }) => {
+  test.setTimeout(150_000); // thirteen full page loads
+  await createAccount(page);
+  for (const path of [...CONSOLE_PATHS, `/app/incidents/${AWAITING_ID}`, `/app/incidents/${RECOVERED_ID}`, `/app/pipelines/${AWAITING_ID}`]) {
+    await page.goto(path);
+    await page.locator('.app h1').first().waitFor();
+    // Let lists, the event log and the plan arrive so their text is drawn.
+    await page.waitForLoadState('networkidle');
+    const heavy = await page.evaluate(() =>
+      [...document.querySelectorAll('.app .app-main *')]
+        .filter((el) => (el.textContent ?? '').trim() !== '' && Number(getComputedStyle(el).fontWeight) > 540)
+        .slice(0, 5)
+        .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '').split(' ').join('.')} ${getComputedStyle(el).fontWeight}`),
+    );
+    expect(heavy, path).toEqual([]);
+  }
+});
+
+test('the investigator is never called a model while capabilities load', async ({ page }) => {
+  test.setTimeout(60_000);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  // Hold capabilities from the start, then move inside the app so the shell
+  // keeps waiting on that one request.
+  await page.route('**/v1/capabilities', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await createAccount(page);
+  await page.goto('/app/integrations');
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Investigator', exact: true }) });
+  await expect(row).toBeVisible();
+  await expect(page.locator('.app .app-main')).not.toContainText(/model/i);
+  await expect(row.locator('.data-pending').first()).toHaveText('Loading');
+  release();
+  await expect(row).toContainText('Rules-based. No language model is called.');
 });

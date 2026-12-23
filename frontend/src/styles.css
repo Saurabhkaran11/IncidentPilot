@@ -398,7 +398,7 @@ a,
   background: var(--surface);
   border: 1px solid var(--blue);
   border-radius: var(--radius-sm);
-  font-weight: 600;
+  font-weight: 520;
   transition: top 0.12s ease-in;
 }
 
@@ -459,7 +459,7 @@ a,
 .pane-header h2 {
   font-size: var(--fs-sm);
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 520;
 }
 
 /* ---------------------------------------------------------------- mode --- */
@@ -482,7 +482,7 @@ a,
 }
 
 .mode-banner b {
-  font-weight: 650;
+  font-weight: 520;
 }
 
 .mode-banner .detail {
@@ -547,7 +547,7 @@ a,
   background: var(--sunken);
   color: var(--text-muted);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 520;
   white-space: nowrap;
 }
 
@@ -714,7 +714,7 @@ a,
   background: none;
   color: var(--blue);
   padding: 0;
-  font-weight: 600;
+  font-weight: 520;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -770,7 +770,7 @@ a,
 }
 
 .incident-item .headline {
-  font-weight: 600;
+  font-weight: 520;
   margin: 6px 0 3px;
   font-size: var(--fs-md);
 }
@@ -810,7 +810,7 @@ a,
 
 .impact-headline {
   font-size: var(--fs-xl);
-  font-weight: 650;
+  font-weight: 520;
   letter-spacing: -0.02em;
   margin: 0 0 4px;
 }
@@ -911,7 +911,7 @@ a,
   align-items: center;
   gap: 6px;
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 520;
   color: var(--blue-strong);
   margin-bottom: 6px;
 }
@@ -946,7 +946,7 @@ a,
 .field-label {
   font-size: var(--fs-xs);
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 520;
   margin: 16px 0 6px;
 }
 
@@ -972,7 +972,7 @@ ul.plain li {
 
 .expiry.urgent {
   color: var(--red);
-  font-weight: 600;
+  font-weight: 520;
 }
 
 .confirmation {
@@ -983,7 +983,7 @@ ul.plain li {
   border-radius: var(--radius-sm);
   color: var(--amber);
   font-size: var(--fs-md);
-  font-weight: 600;
+  font-weight: 520;
 }
 
 .decision-actions {
@@ -1003,7 +1003,7 @@ details.raw {
 details.raw > summary {
   cursor: pointer;
   padding: 9px 13px;
-  font-weight: 600;
+  font-weight: 520;
   font-size: var(--fs-sm);
   color: var(--text-muted);
   list-style-position: inside;
@@ -1044,7 +1044,7 @@ details.raw pre {
 }
 
 .check .name {
-  font-weight: 600;
+  font-weight: 520;
   font-size: var(--fs-sm);
 }
 
@@ -1122,7 +1122,7 @@ details.raw pre {
 }
 
 .timeline .what {
-  font-weight: 600;
+  font-weight: 520;
   font-size: var(--fs-sm);
 }
 
@@ -1267,7 +1267,7 @@ details.raw pre {
   border: 1px solid var(--border-strong);
   color: var(--text-muted);
   font-size: var(--fs-micro);
-  font-weight: 700;
+  font-weight: 520;
   display: grid;
   place-items: center;
   margin-top: 2px;

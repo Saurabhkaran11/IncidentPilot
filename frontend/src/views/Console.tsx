@@ -163,7 +163,7 @@ export function Integrations({ capabilities }: { capabilities: Capabilities | nu
   const live = capabilities?.mode === 'aws_live';
   const where = live ? 'Live AWS' : 'Simulated';
   const onCount = capabilities ? CAPABILITIES.filter((cap) => capabilities.features[cap.key]).length : 0;
-  const rows: { name: string; purpose: string; access: string; status: ReactNode }[] = [
+  const rows: { name: string; purpose: ReactNode; access: string; status: ReactNode }[] = [
     {
       name: 'AWS Lambda',
       purpose: 'Reads the function configuration and versions; moves the alias when a plan is approved.',
@@ -202,12 +202,17 @@ export function Integrations({ capabilities }: { capabilities: Capabilities | nu
     },
     {
       name: 'Investigator',
-      purpose:
-        capabilities?.agent_mode === 'stub'
-          ? 'Rules-based. No language model is called.'
-          : `Language model (${capabilities?.agent_mode ?? '…'}).`,
+      // Until capabilities arrive the kind of investigator is unknown, so it is
+      // never called a model: the rules-based investigator must not be.
+      purpose: !capabilities ? (
+        <Pending />
+      ) : capabilities.agent_mode === 'stub' ? (
+        'Rules-based. No language model is called.'
+      ) : (
+        `Language model (${capabilities.agent_mode}).`
+      ),
       access: 'Evidence tools only',
-      status: <Status on onLabel={capabilities?.agent_mode === 'stub' ? 'Rules' : 'Model'} />,
+      status: !capabilities ? <Pending /> : <Status on onLabel={capabilities.agent_mode === 'stub' ? 'Rules' : 'Model'} />,
     },
     {
       name: 'AgentCore runtime',
