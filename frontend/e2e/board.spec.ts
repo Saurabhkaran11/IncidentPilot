@@ -117,6 +117,9 @@ test('Awaiting approval is widened and shows cause, next step and expiry', async
   const card = decision.getByRole('article');
   await expect(card).toContainText('3 failed requests in document-demo');
   await expect(card).toContainText('document-request-processor');
+  // The cause is the investigator's diagnosis summary, on its own row.
+  await expect(card.getByRole('definition').filter({ hasText: 'Version 7 points at a table the processor cannot read; version 6 did not.' })).toBeVisible();
+  await expect(card.getByRole('term').filter({ hasText: /^Cause$/ })).toBeVisible();
   await expect(card).toContainText('Expires in 8m 00s');
   await expect(card.getByRole('button', { name: 'Review plan' })).toBeVisible();
   await expect(card.getByRole('button', { name: `Copy ${AWAITING_ID}` })).toBeVisible();

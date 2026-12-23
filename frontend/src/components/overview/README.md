@@ -24,7 +24,7 @@ overview/
 
 ## Files
 
-- **`HandoverBoard.tsx`**: incidents by stage. Awaiting approval is the widest column and shows the cause, the next step and the plan's expiry; on a phone one stage shows at a time with a switch and the neighbouring counts. Empty stages say so and show 0.
+- **`HandoverBoard.tsx`**: incidents by stage. Awaiting approval is the widest column and shows the cause (the investigator's diagnosis summary), the next step and the plan's expiry; on a phone one stage shows at a time with a switch and the neighbouring counts. Empty stages say so and show 0.
 - **`stageColumns.ts`**: the stage columns (title, status tone, empty text) and which column each incident state belongs to. Every state belongs to exactly one column, so the counts add up.
 - **`ConnectPanel.tsx`**: a prompt to open Connect a product. It shows until the wizard has reached Review or the panel is dismissed; both are remembered per account in localStorage.
 - **`KpiCards.tsx`**: key figure cards; clicking one filters the runs table.

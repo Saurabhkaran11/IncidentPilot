@@ -261,6 +261,8 @@ function PendingApproval({
         title={`${item.failed_requests} failed ${item.failed_requests === 1 ? 'request' : 'requests'} in ${item.app_id}`}
         headingLevel={headingLevel}
         evidence={[
+          // The cause: the investigator's diagnosis summary, pending until the incident has loaded.
+          { label: 'Cause', value: incident ? (incident.diagnosis?.summary ?? 'No diagnosis recorded') : '…' },
           { label: 'Affected service', value: service ?? '…' },
           { label: 'Change', value: plan ? `One alias move, replay ${plan.plan.replay_requests.length} requests` : '…' },
           { label: 'Approver', value: 'Operator role (shared)' },
