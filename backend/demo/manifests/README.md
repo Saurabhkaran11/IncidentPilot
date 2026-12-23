@@ -1,28 +1,64 @@
-# Demo manifests
+<a id="top"></a>
 
-`document-demo.app.json` -- the one registered application (build brief
-section 5). `region`/`account_id` are fixture placeholders (moto/sandbox
-convention: `us-east-1` / `000000000000`) until a real deployment runs.
-`scripts/deploy_demo_workload.py` overwrites them with real values after
-`aws lambda publish-version`; see `docs/BUILD_STATUS.md` for current status.
+[🏠 Home](../../../README.md) › [backend](../../README.md) › [demo](../README.md) › **manifests**
 
-`document-demo.deployments.json` -- the two published versions (G = known
-good, B = intentionally faulty) exactly as `scripts/seed_fixture.py` (fixture
-mode) or `scripts/deploy_demo_workload.py` (live mode) record them: which
-`RESULTS_TABLE` each points to, and a `config_fingerprint` that is
-`sha256({"RESULTS_TABLE": ..., "SCHEMA_VERSION": ...})` -- the same
-allowlisted-fields hash `get_release_diff` returns, never a hash of the full
-Lambda environment.
+# backend/demo/manifests/
 
-Fixture mode assigns versions `"6"` (good) and `"7"` (bad) by convention --
-matching the illustrative example in `docs/specs/IncidentPilot-API-Contract.md`
-so screenshots/tests read consistently. These are **not** real Lambda
-version numbers; the build brief explicitly warns "do not assume versions 1
-and 2" for the live demonstration. `scripts/deploy_demo_workload.py`
-replaces this file with the actual numeric versions AWS returns from
-`publish-version` after a real deployment.
+**Contents:** [Purpose](#purpose) · [Structure](#structure) · [How it works](#how-it-works) · [Files](#files) · [Related docs](#related-docs)
 
-`document-alias-rollback-v1.runbook.json` -- the fixed runbook `get_runbook`
-serves. Editing its `eligibility_checks`/`contraindications` changes what the
-deterministic plan-construction policy in `services/api/plan_policy.py`
-requires before it will build a rollback plan.
+## Purpose
+
+- Trusted configuration for the demo app. Never taken from a request or from the model.
+
+## Structure
+
+```text
+manifests/
+├── document-alias-rollback-v1.runbook.json  # the fixed runbook served by get_runbook
+├── document-demo.app.json                   # the one registered application
+└── document-demo.deployments.json           # the two published versions, G
+```
+
+## How it works
+
+### Who writes these files
+
+- Fixture mode: `scripts/seed_fixture.py` reads them.
+- Live mode: `scripts/deploy_demo_workload.py` rewrites them after publishing real versions.
+- Current status: see `docs/BUILD_STATUS.md`.
+
+## Files
+
+- **`document-demo.app.json`**: the one registered application.
+  <details><summary>Details</summary>
+
+  - `region` and `account_id` are placeholders (`us-east-1` / `000000000000`) until a real deploy.
+  - `scripts/deploy_demo_workload.py` overwrites them with real values.
+
+  </details>
+
+- **`document-demo.deployments.json`**: the two published versions, G (good) and B (bad).
+  <details><summary>Details</summary>
+
+  - Records which `RESULTS_TABLE` each uses and a `config_fingerprint`.
+  - Fingerprint = `sha256({"RESULTS_TABLE": ..., "SCHEMA_VERSION": ...})`, the same hash `get_release_diff` returns.
+  - Fixture mode uses versions `"6"` (good) and `"7"` (bad) to match the API contract examples.
+  - These are **not** real Lambda version numbers; a real deploy replaces them.
+
+  </details>
+
+- **`document-alias-rollback-v1.runbook.json`**: the fixed runbook served by `get_runbook`.
+  <details><summary>Details</summary>
+
+  - Editing `eligibility_checks` or `contraindications` changes what `packages/domain/plan_policy.py` requires before building a plan.
+
+  </details>
+
+## Related docs
+
+- [demo/README.md](../README.md)
+- [Build status](../../../docs/BUILD_STATUS.md)
+
+---
+
+[↑ Back to top](#top)

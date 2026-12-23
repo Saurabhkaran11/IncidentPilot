@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 # IncidentPilot
 
 **A green dashboard doesn't tell you which customer requests were recovered.**
@@ -12,6 +14,8 @@ Built for the Agents for Humans hackathon (Professional Agents), using the
 Strands Agents SDK on AWS.
 
 ---
+
+**Contents:** [The 90-second version](#the-90-second-version) · [Run it — no AWS account needed](#run-it--no-aws-account-needed) · [Status — read this before believing anything](#status--read-this-before-believing-anything) · [Directory guide](#directory-guide) · [Architecture](#architecture) · [Why an LLM at all?](#why-an-llm-at-all) · [License](#license)
 
 ## The 90-second version
 
@@ -51,23 +55,25 @@ reach. Customer requests start failing with `AccessDenied`.
 
 ```bash
 python -m venv .venv
-.venv/Scripts/pip install -e ".[dev]"        # Linux/macOS: .venv/bin/pip
+cd backend
+../.venv/Scripts/pip install -e ".[dev]"     # Linux/macOS: ../.venv/bin/pip
 
 # The whole slice, narrated step by step
-.venv/Scripts/python scripts/run_fixture_demo.py --reset
+../.venv/Scripts/python scripts/run_fixture_demo.py --reset
 
 # The same thing driven through the real HTTP API, with the refusals asserted
-.venv/Scripts/python scripts/smoke_api.py
+../.venv/Scripts/python scripts/smoke_api.py
 
 # Tests
-.venv/Scripts/python -m pytest -q
+../.venv/Scripts/python -m pytest -q
 ```
 
-To use the API and UI:
+To use the API and UI (from `backend/`):
 
 ```bash
-.venv/Scripts/python scripts/run_api.py        # 127.0.0.1:8080
-.venv/Scripts/python scripts/run_worker.py     # separate terminal
+../.venv/Scripts/python scripts/run_api.py        # 127.0.0.1:8080
+../.venv/Scripts/python scripts/run_worker.py     # separate terminal
+cd ../frontend && npm install && npm run dev     # the web console
 ```
 
 Fixture mode simulates the Lambda alias, both DynamoDB results tables, and
@@ -89,7 +95,7 @@ The short version, as of 2026-09-13:
   expired approval, digest mismatch, failed canary, duplicate replay,
   partial recovery).
 - ✅ All **15** endpoints in the supplied API contract are implemented;
-  `scripts/export_openapi.py` generates the OpenAPI document from the
+  `backend/scripts/export_openapi.py` generates the OpenAPI document from the
   running app and diffs it against the contract.
 - ⚠️ **The LLM has never run.** No AWS credentials were available in the
   build environment, so diagnoses currently come from a deterministic
@@ -102,23 +108,116 @@ The short version, as of 2026-09-13:
 
 ---
 
+## Directory guide
+
+Every folder has its own `README.md` with the same layout: **Purpose · Structure · How it works · Files · How to run / test · Related docs**. Click a folder below to open its README.
+
+```text
+IncidentPilot/
+├── .github/                      # CI workflow + PR template
+│   ├── workflows/                # ci.yml
+│   └── pull_request_template.md
+├── backend/                      # all Python code (run backend commands here)
+│   ├── agent/                    # AI investigator (prompt, schema, LLM + stub)
+│   ├── contracts/                # OpenAPI + MCP JSON schemas
+│   ├── demo/                     # demo Lambda + manifests
+│   ├── evals/                    # investigator evaluation
+│   ├── mcp_server/               # 5 read-only evidence tools
+│   ├── packages/                 # domain model, storage, AWS gateway
+│   ├── scripts/                  # run / seed / break / deploy CLIs
+│   ├── services/                 # API, workers, executor
+│   ├── tests/                    # pytest suite
+│   └── pyproject.toml            # Python deps + tool config
+├── docs/                         # specs, decisions, architecture, status
+│   ├── decisions/                # architecture decision records
+│   ├── specs/                    # original spec, API contract, build prompt
+│   ├── architecture.md           # system diagram
+│   ├── BUILD_STATUS.md           # what's built and tested
+│   ├── permissions.md            # IAM identities
+│   └── web-console-redesign.md   # frontend redesign plan
+├── frontend/                     # web console (Next.js + React)
+│   ├── app/                      # URL routes
+│   ├── docs/                     # frontend notes
+│   ├── e2e/                      # Playwright tests
+│   ├── public/                   # static files
+│   ├── src/                      # UI code
+│   ├── AGENTS.md                 # rules for AI coding agents
+│   ├── next.config.ts
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── playwright.config.ts
+│   ├── postcss.config.mjs
+│   └── tsconfig.json
+├── infra/                        # AWS CDK stack + IAM roles
+│   ├── bin/                      # CDK entry point
+│   ├── lib/                      # the stack
+│   ├── cdk.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── tsconfig.json
+└── LICENSE                       # MIT
+```
+
+```mermaid
+flowchart LR
+    U["Operator"] --> FE["frontend<br/>web console"]
+    FE -->|/v1 HTTP| API["backend/services/api"]
+    API --> W["backend/services/worker"]
+    W --> AG["backend/agent"]
+    AG -->|read-only| MCP["backend/mcp_server"]
+    W --> EX["backend/services/executor"]
+    EX -->|rollback| AWS["AWS Lambda alias<br/>defined in infra"]
+    MCP -->|read| AWS
+```
+
+<details open>
+<summary><b>Folder READMEs</b></summary>
+
+- **[frontend/](frontend/)**: [app/](frontend/app/) routes · [src/](frontend/src/) UI code · [views/](frontend/src/views/) · [components/](frontend/src/components/) · [workbench/](frontend/src/workbench/) · [styles/](frontend/src/styles/) · [e2e/](frontend/e2e/)
+- **[backend/](backend/)**: [agent/](backend/agent/) · [mcp_server/](backend/mcp_server/) · [services/](backend/services/) ([api](backend/services/api/), [worker](backend/services/worker/), [executor](backend/services/executor/)) · [packages/](backend/packages/) ([domain](backend/packages/domain/), [storage](backend/packages/storage/), [aws](backend/packages/aws/)) · [contracts/](backend/contracts/) · [demo/](backend/demo/) · [scripts/](backend/scripts/) · [evals/](backend/evals/) · [tests/](backend/tests/)
+- **[infra/](infra/)**: AWS CDK stack and IAM roles
+- **[docs/](docs/)**: [specs/](docs/specs/) · [decisions/](docs/decisions/)
+- **[.github/](.github/)**: CI and PR template
+
+</details>
+
+<details>
+<summary><b>AI agent and prompt files</b></summary>
+
+- **System prompt**: [backend/agent/prompt.py](backend/agent/prompt.py) (bump `PROMPT_VERSION` on any change)
+- **Agent output schema**: [backend/agent/schema.py](backend/agent/schema.py)
+- **Agent tool schemas**: [backend/contracts/mcp/evidence-tools.json](backend/contracts/mcp/evidence-tools.json)
+- **Agent design rules**: [Build Brief section 8](docs/specs/IncidentPilot-Claude-Build-Brief.md), decisions [0001](docs/decisions/0001-single-agent-read-only-mcp.md), [0002](docs/decisions/0002-read-only-mcp.md), [0008](docs/decisions/0008-model-selection.md)
+- **Prompts for AI coding agents** (Claude Code etc.):
+  - [docs/specs/START-HERE-Claude.md](docs/specs/START-HERE-Claude.md): the build prompt this project started from
+  - [docs/specs/IncidentPilot-Claude-Build-Brief.md](docs/specs/IncidentPilot-Claude-Build-Brief.md): the full spec
+  - [frontend/AGENTS.md](frontend/AGENTS.md): rules for agents editing the frontend
+
+</details>
+
 ## Architecture
 
 See [`docs/architecture.md`](docs/architecture.md) for the diagram and the
 data flow.
 
 ```
-apps/web/          React workbench (incident list · incident · timeline)
-services/api/      FastAPI control API — persists decisions, enqueues work
-services/worker/   Drains processing + investigation operations
-services/executor/ The ONLY code path that mutates the alias
-agent/             Strands investigator + deterministic stub
-mcp_server/        Read-only evidence tools (MCP stdio)
-packages/domain/   Entities, state machine, plan digest, plan policy
-packages/storage/  SQLite (fixture/local) behind one interface
-packages/aws/      AwsGateway protocol: fixture and live implementations
-demo/              The processor Lambda + trusted manifests
-contracts/         Generated OpenAPI + MCP tool schemas
+frontend/                  Web console (React) — incident list · incident · timeline
+backend/                   Python project (pyproject.toml lives here)
+  services/api/            FastAPI control API — persists decisions, enqueues work
+  services/worker/         Drains processing + investigation operations
+  services/executor/       The ONLY code path that mutates the alias
+  agent/                   Strands investigator + deterministic stub
+  mcp_server/              Read-only evidence tools (MCP stdio)
+  packages/domain/         Entities, state machine, plan digest, plan policy
+  packages/storage/        SQLite (fixture/local) behind one interface
+  packages/aws/            AwsGateway protocol: fixture and live implementations
+  demo/                    The processor Lambda + trusted manifests
+  contracts/               Generated OpenAPI + MCP tool schemas
+  scripts/                 Run, seed, demo, deploy and fault-injection CLIs
+  evals/                   Evaluation harness
+  tests/                   pytest suite
+infra/                     AWS CDK stack + IAM roles
+docs/                      Architecture, specs, decisions, build status
 ```
 
 **The boundaries that matter**
@@ -158,3 +257,7 @@ evidence it would need.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+[↑ Back to top](#top)
