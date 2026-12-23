@@ -9,5 +9,6 @@
 import './ui.css';
 import './overview.css';
 import './incidents.css';
+import './connect.css';
 import '../styles.css';
 import './app.css';

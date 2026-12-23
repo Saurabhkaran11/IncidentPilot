@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { CircleAlert, KeyRound } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
 import { AuthError, PASSWORD_MIN_LENGTH, useAuth } from '../auth';
@@ -11,7 +11,7 @@ import { NAV_LINK, SiteNav } from '../components/site/SiteChrome';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { revealVariants } from '../motion';
-import { paths } from '../router';
+import { paths, safeNext } from '../router';
 
 type Mode = 'signin' | 'signup';
 type FieldName = 'name' | 'email' | 'workspace' | 'password';
@@ -54,6 +54,14 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const copy = COPY[mode];
+  // Keep a safe ?next= on the link to the other form, so someone who meant to
+  // sign in rather than sign up still lands where they were heading. Read
+  // after mount: the address is not known while rendering on the server.
+  const [nextQuery, setNextQuery] = useState('');
+  useEffect(() => {
+    const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+    setNextQuery(next ? `?next=${encodeURIComponent(next)}` : '');
+  }, []);
 
   const bind = (name: FieldName) => ({
     name,
@@ -162,14 +170,14 @@ export function AuthPage({ mode }: { mode: Mode }) {
               {mode === 'signup' ? (
                 <>
                   Already have an account?{' '}
-                  <a className="font-medium" href={paths.signin}>
+                  <a className="font-medium" href={paths.signin + nextQuery}>
                     Sign in
                   </a>
                 </>
               ) : (
                 <>
                   New to IncidentPilot?{' '}
-                  <a className="font-medium" href={paths.signup}>
+                  <a className="font-medium" href={paths.signup + nextQuery}>
                     Create an account
                   </a>
                 </>

@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plug,
+  PlugZap,
   Settings as SettingsIcon,
   ShieldCheck,
   Siren,
@@ -207,6 +208,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { label: 'AI agents', href: paths.agents, route: 'agents', icon: Bot },
       { label: 'Playbooks', href: paths.playbooks, route: 'playbooks', icon: BookOpenCheck },
       { label: 'Integrations', href: paths.integrations, route: 'integrations', icon: Plug },
+      { label: 'Connect a product', href: paths.connect, route: 'connect', icon: PlugZap },
     ],
   },
   {

@@ -35,6 +35,8 @@ const LOG_GROUP = /^[.\-_/#A-Za-z0-9]{1,512}$/;
 const TABLE_NAME = /^[A-Za-z0-9_.-]{3,255}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// The workspace and display name become workspace_id and app_id slugs, which must not be empty.
+const NEEDS_SLUG = 'Use at least one letter or number.';
 const TABLE_MESSAGE = 'Use 3 to 255 letters, numbers and . - _.';
 
 function roleArnValid(d: ConnectDraft): boolean {
@@ -49,6 +51,7 @@ export function validateStep(step: StepId, d: ConnectDraft): FieldErrors {
     case 'workspace':
       if (!d.company.trim()) e.company = 'Enter a company name.';
       if (!d.workspace.trim()) e.workspace = 'Enter a workspace name.';
+      else if (!slugify(d.workspace)) e.workspace = NEEDS_SLUG;
       break;
     case 'account':
       if (!ACCOUNT_ID.test(d.accountId)) e.accountId = 'Enter the 12-digit AWS account ID.';
@@ -56,6 +59,7 @@ export function validateStep(step: StepId, d: ConnectDraft): FieldErrors {
       break;
     case 'application':
       if (!d.label.trim()) e.label = 'Enter a display name.';
+      else if (!slugify(d.label)) e.label = NEEDS_SLUG;
       if (!FUNCTION_NAME.test(d.functionName)) e.functionName = 'Use up to 64 letters, numbers, hyphens or underscores.';
       if (!ALIAS_NAME.test(d.aliasName)) e.aliasName = 'Use letters, numbers, hyphens or underscores, not only numbers.';
       if (!roleArnValid(d)) e.roleArn = `Enter the function's execution role ARN in account ${d.accountId}.`;

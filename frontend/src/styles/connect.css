@@ -1,0 +1,340 @@
+/* The Connect a product wizard (src/views/Connect.tsx). Flat surfaces, plain
+   step titles; state is said in words and by icon shape, colour only repeats it. */
+
+.connect-page .page-header {
+  margin-bottom: 8px;
+}
+
+.connect-notice {
+  min-height: 1.25rem;
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-muted);
+}
+
+.connect-scope {
+  max-width: 72ch;
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.connect-scope h2 {
+  margin: 0 0 6px;
+  font-size: var(--fs-md);
+  font-weight: 520;
+  color: var(--color-ink);
+}
+
+.connect-scope p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+}
+
+.connect-scope p + p {
+  margin-top: 6px;
+}
+
+.connect-scope code,
+.connect-mono {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
+
+.connect-layout {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.connect-steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.connect-step {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink-muted);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.connect-step:hover {
+  background: var(--color-subtle);
+}
+
+.connect-step[aria-current='step'] {
+  border-color: var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.connect-step-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.connect-step[data-state='done'] .connect-step-icon {
+  color: var(--color-green-mark);
+}
+
+.connect-step[data-state$='errors'] .connect-step-icon,
+.connect-step[data-state$='errors'] .connect-step-state {
+  color: var(--color-red);
+}
+
+.connect-step[aria-current='step'] .connect-step-icon {
+  color: var(--color-brand);
+}
+
+.connect-step-text {
+  display: grid;
+  min-width: 0;
+}
+
+.connect-step-title {
+  font-size: var(--fs-md);
+  font-weight: 470;
+  line-height: 1.35;
+}
+
+.connect-step[aria-current='step'] .connect-step-title {
+  font-weight: 560;
+}
+
+.connect-step-state {
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--color-ink-faint);
+}
+
+.connect-panel {
+  min-width: 0;
+}
+
+.connect-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.connect-panel-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 520;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.connect-intro {
+  margin: 4px 0 20px;
+  font-size: var(--fs-md);
+  color: var(--color-ink-muted);
+}
+
+.connect-panel form {
+  max-width: 34rem;
+}
+
+.connect-radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 8px;
+}
+
+.connect-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.connect-radio:has(input:checked) {
+  border-color: var(--color-brand);
+}
+
+.connect-radio input {
+  margin: 3px 0 0;
+  accent-color: var(--color-brand);
+}
+
+.connect-approver {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.connect-icon-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.connect-icon-button:hover {
+  background: var(--color-subtle);
+  color: var(--color-ink);
+}
+
+.connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* Review */
+
+.connect-summary h3,
+.connect-files-heading {
+  margin: 0 0 10px;
+  font-size: var(--fs-lg);
+  font-weight: 520;
+  color: var(--color-ink);
+}
+
+.connect-summary dl {
+  display: grid;
+  margin: 0 0 28px;
+  border-top: 1px solid var(--color-line);
+}
+
+.connect-summary dl > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--fs-sm);
+}
+
+.connect-summary dt {
+  color: var(--color-ink-muted);
+}
+
+.connect-summary dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.connect-file {
+  margin: 0 0 20px;
+}
+
+.connect-file-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.connect-file-head h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 520;
+  color: var(--color-ink);
+}
+
+.connect-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.connect-file-note {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-muted);
+}
+
+.connect-file-status {
+  min-height: 1.25rem;
+  margin: 4px 0;
+  font-size: var(--fs-xs);
+  color: var(--color-ink-muted);
+}
+
+.connect-file pre {
+  max-height: 22rem;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-subtle);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.connect-closing {
+  margin: 24px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-amber-line);
+  border-radius: var(--radius-control);
+  background: var(--color-amber-soft);
+  color: var(--color-ink);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .connect-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* Two columns of steps on a phone: short, and never wider than the screen. */
+  .connect-steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .connect-step {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+  }
+
+  .connect-step[aria-current='step'] {
+    border-color: var(--color-brand);
+  }
+
+  .connect-summary dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

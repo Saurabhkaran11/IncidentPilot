@@ -28,6 +28,7 @@ export type Route =
   | { name: 'integrations' }
   | { name: 'settings' }
   | { name: 'inspector' }
+  | { name: 'connect' }
   | { name: 'notes' }
   | { name: 'note'; slug: string }
   | { name: 'notfound' };
@@ -49,6 +50,7 @@ export function parseRoute(address: string): Route {
   if (path === '/app/integrations') return { name: 'integrations' };
   if (path === '/app/settings') return { name: 'settings' };
   if (path === '/app/inspector') return { name: 'inspector' };
+  if (path === '/app/connect') return { name: 'connect' };
 
   // `/incidents/<id>` is the address the workbench used before it moved
   // under `/app`; keep old links and bookmarks working.
@@ -89,7 +91,7 @@ export const paths = {
   integrations: '/app/integrations',
   settings: '/app/settings',
   inspector: '/app/inspector',
-  /** The Connect your product setup (a preview). Its route is added with the wizard. */
+  /** The Connect a product setup wizard (a preview). */
   connect: '/app/connect',
   notes: '/notes',
   note: (slug: string) => `/notes/${slug}`,
@@ -180,8 +182,21 @@ export function isAppRoute(route: Route): boolean {
     route.name === 'playbooks' ||
     route.name === 'integrations' ||
     route.name === 'settings' ||
-    route.name === 'inspector'
+    route.name === 'inspector' ||
+    route.name === 'connect'
   );
+}
+
+/**
+ * Where to go after signing in, from a `?next=` value. Only an in-app path is
+ * accepted: it starts with `/app/`, has no `//` and no backslash (either can
+ * point a browser at another site), and names a real app screen. Anything
+ * else is null, and the caller falls back to Overview.
+ */
+export function safeNext(next: string | null): string | null {
+  if (!next || !next.startsWith('/app/') || next.includes('//') || next.includes('\\')) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(next)) return null;
+  return isAppRoute(parseRoute(next)) ? next : null;
 }
 
 export function useRoute(): Route {

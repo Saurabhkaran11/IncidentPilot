@@ -112,3 +112,12 @@ test('a corrupt, old or foreign draft loads as nothing', () => {
     delete (globalThis as Record<string, unknown>).localStorage;
   }
 });
+
+test('a display name or workspace with no letters or numbers is refused (it would slug to nothing)', () => {
+  expect(slugify('!!!')).toBe('');
+  expect(validateStep('workspace', { ...valid, workspace: '!!!' }).workspace).toBe('Use at least one letter or number.');
+  expect(validateStep('application', { ...valid, label: '— —' }).label).toBe('Use at least one letter or number.');
+  expect(validateStep('workspace', { ...valid, workspace: '' }).workspace).toBe('Enter a workspace name.');
+  expect(validateStep('application', { ...valid, label: '' }).label).toBe('Enter a display name.');
+  expect(firstInvalidStep({ ...valid, label: '!!!' })).toBe('application');
+});

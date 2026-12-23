@@ -33,6 +33,7 @@ const OTHER_SCREENS = [
   paths.integrations,
   paths.settings,
   paths.inspector,
+  paths.connect,
 ];
 
 /** Everything behind sign-in. Mounted only with an account, so it owns the polling. */
