@@ -47,10 +47,10 @@ the console is computed from the existing API.
   operator identity is shared by every account. There is no WebSocket or
   SSE: the web app polls.
 
-**Frontend** (`apps/web`): React 19, Next.js 16 (App Router with route groups for
+**Frontend** (`frontend`): React 19, Next.js 16 (App Router with route groups for
 marketing, auth and the workbench, rendered in the browser for now), TypeScript (strict), plain CSS custom properties,
 Motion, Recharts and Lucide. Real URLs (`/app/incidents/<id>`); old `#/`
-links redirect. See `apps/web/docs/nextjs-migration-plan.md`. Accounts live
+links redirect. See `frontend/docs/nextjs-migration-plan.md`. Accounts live
 in browser storage only. Playwright end-to-end tests run against a stubbed
 API (`e2e/api-stub.ts`).
 

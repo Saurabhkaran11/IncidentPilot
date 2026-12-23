@@ -15,6 +15,9 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +29,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+          cache-dependency-path: backend/pyproject.toml
 
       - name: Install
         run: pip install -e ".[dev,nvidia]"

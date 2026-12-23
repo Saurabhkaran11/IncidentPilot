@@ -1,4 +1,10 @@
+<a id="top"></a>
+
+[🏠 Home](../README.md) › **infra**
+
 # Infrastructure
+
+**Contents:** [Structure](#structure) · [Files](#files) · [What it creates](#what-it-creates) · [Deploy](#deploy) · [Cost](#cost) · [Teardown](#teardown) · [Drift warning](#drift-warning)
 
 CDK (TypeScript) for the bounded demo environment: one processor Lambda with
 an alias, two DynamoDB results tables, a short-retention log group, and three
@@ -7,11 +13,35 @@ separately-scoped runtime roles.
 **Status: synthesizes cleanly; never deployed.** No AWS account was available
 while this was built — see [`../docs/BUILD_STATUS.md`](../docs/BUILD_STATUS.md).
 
+## Structure
+
+```text
+infra/
+├── bin/                        # CDK app entry point
+│   └── incidentpilot.ts        # creates the stack
+├── lib/                        # stack definition
+│   └── incidentpilot-stack.ts  # Lambda, alias, tables, log group, IAM roles
+├── cdk.json                    # how CDK runs the app
+├── package-lock.json           # locked versions
+├── package.json                # CDK dependencies
+└── tsconfig.json               # TypeScript settings
+```
+
+## Files
+
+- **`bin/incidentpilot.ts`**: CDK app entry point; creates the stack.
+- **`lib/incidentpilot-stack.ts`**: the whole stack: Lambda + `live` alias, two DynamoDB tables, log group, IAM roles.
+  - Lambda code is taken from `../backend/demo/workload/`.
+- **`cdk.json`**: CDK settings (how to run the app).
+- **`package.json`** / **`package-lock.json`**: CDK dependencies.
+- **`tsconfig.json`**: TypeScript settings.
+- **`cdk.out/`**, **`node_modules/`**: generated, git-ignored.
+
 ## What it creates
 
 | Resource | Name | Note |
 |---|---|---|
-| Lambda | `incidentpilot-demo-processor` | Runs `demo/workload/processor.py` — the same module fixture mode runs in-process |
+| Lambda | `incidentpilot-demo-processor` | Runs `backend/demo/workload/processor.py` — the same module fixture mode runs in-process |
 | Alias | `live` | The only thing the executor may move |
 | DynamoDB | `incidentpilot-demo-results` | The expected results table |
 | DynamoDB | `incidentpilot-demo-results-quarantine` | Exists; the processor role cannot reach it. This is the fault. |
@@ -29,17 +59,17 @@ npx cdk bootstrap          # first time in this account/region
 npx cdk synth              # inspect before creating anything billable
 npx cdk deploy
 
-cd .. && python scripts/deploy_demo_workload.py --region <your-region>
+cd ../backend && python scripts/deploy_demo_workload.py --region <your-region>
 ```
 
 `deploy_demo_workload.py` publishes version **G** (expected table), proves it
 healthy with a canary *before* recording it as the known-good rollback
 target, publishes version **B** (quarantine table), and writes the real
-published version numbers into `demo/manifests/`. It leaves the alias on G —
+published version numbers into `backend/demo/manifests/`. It leaves the alias on G —
 breaking the demo is a separate explicit step:
 
 ```bash
-INCIDENTPILOT_MODE=aws_live python scripts/inject_fault.py
+INCIDENTPILOT_MODE=aws_live python scripts/inject_fault.py   # from backend/
 ```
 
 ## Cost
@@ -73,3 +103,7 @@ deliberate and documented in
 [`../docs/decisions/0012-iac-drift.md`](../docs/decisions/0012-iac-drift.md):
 during an incident the deployment manifest is the recovery authority, and a
 redeploy afterwards must reconcile alias state.
+
+---
+
+[↑ Back to top](#top)

@@ -106,7 +106,7 @@ export class IncidentPilotStack extends cdk.Stack {
       // The deployed code is demo/workload/processor.py verbatim -- the same
       // module fixture mode runs in-process. There is no separate "real"
       // implementation to drift from the tested one.
-      code: lambda.Code.fromAsset(path.join(__dirname, '..', '..', 'demo', 'workload')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '..', '..', 'backend', 'demo', 'workload')),
       handler: 'processor.lambda_handler',
       role: processorRole,
       logGroup: logGroup,
