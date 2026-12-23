@@ -49,7 +49,7 @@ export interface ApprovalCardProps {
   extra?: ReactNode;
   /** Replaces the list of affected request ids, e.g. with a table that also shows each request's status. */
   requests?: ReactNode;
-  headingLevel?: 'h2' | 'h3';
+  headingLevel?: 'h2' | 'h3' | 'h4';
   approveRef?: Ref<HTMLButtonElement>;
   className?: string;
 }

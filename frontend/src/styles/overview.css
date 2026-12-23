@@ -1116,3 +1116,273 @@ a.kpi-note-row:focus-visible {
   font-size: var(--fs-md);
   font-weight: 600;
 }
+
+/* ------------------------------------------------- first-product panel */
+
+.app .ov .connect-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.app .ov .connect-panel-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-brand);
+}
+
+.app .ov .connect-panel-body {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.app .ov .connect-panel-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 520;
+  color: var(--color-ink);
+}
+
+.app .ov .connect-panel-text {
+  margin: 4px 0 0;
+  max-width: 68ch;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.app .ov .connect-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------ handover board */
+
+/*
+ * Every incident by stage. Wide: six columns in one row, Awaiting approval
+ * at twice the width. Medium: four tracks, Awaiting approval across two of
+ * them. Narrow (phones): one stage at a time, picked with the switch, whose
+ * buttons carry every stage's count.
+ */
+.app .ov .board {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app .ov .board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.app .ov .board-total {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 470;
+  color: var(--color-ink-muted);
+}
+
+.app .ov .board-switch {
+  display: none;
+}
+
+.app .ov .board-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ov-gap-tight);
+  align-items: stretch;
+}
+
+.app .ov .board-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.app .ov .board-column[data-column='awaiting'] {
+  border-color: var(--color-amber-line);
+}
+
+.app .ov .board-column-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .ov .board-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-line-strong);
+}
+
+.app .ov [data-tone='progress'] > .board-column-head .board-dot { background: var(--color-blue-mark); }
+.app .ov [data-tone='awaiting'] > .board-column-head .board-dot { background: var(--color-amber-mark); }
+.app .ov [data-tone='recovered'] > .board-column-head .board-dot { background: var(--color-green-mark); }
+.app .ov [data-tone='attention'] > .board-column-head .board-dot { background: var(--color-red-mark); }
+
+.app .ov .board-column-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 520;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.app .ov .board-count {
+  flex: none;
+  font-size: 18px;
+  font-weight: 520;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.app .ov .board-count[data-count-state='unavailable'] {
+  color: var(--color-ink-faint);
+}
+
+.app .ov .board-count-pending {
+  display: inline-block;
+  width: 18px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-subtle);
+}
+
+.app .ov .board-empty {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-faint);
+}
+
+.app .ov .board-items {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .ov .board-item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-xs);
+  color: var(--color-ink-muted);
+}
+
+.app .ov .board-item-id {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .ov .board-item-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.app .ov .board-more {
+  font-size: var(--fs-xs);
+  color: var(--color-brand);
+}
+
+@container ovgrid (min-width: 640px) {
+  .app .ov .board-work {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app .ov .board-column[data-column='awaiting'] {
+    grid-column: span 2;
+  }
+}
+
+@container ovgrid (min-width: 1340px) {
+  .app .ov .board-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .app .ov .board-column[data-column='awaiting'] {
+    grid-column: auto;
+  }
+}
+
+@container ovgrid (max-width: 639.98px) {
+  .app .ov .board-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .app .ov .board-column:not([data-selected]) {
+    display: none;
+  }
+}
+
+.app .ov .board-switch-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 470;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app .ov .board-switch-button[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.app .ov .board-switch-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.app .ov .board-switch-count {
+  flex: none;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}

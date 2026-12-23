@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, ExternalLink, FileSearch, RefreshCw, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, FileSearch, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { ApiError, api, newIdempotencyKey } from '../../api';
@@ -18,16 +18,31 @@ import { RefusalRow } from '../ui/RefusalRow';
 import type { Stage, StepStatus } from './stages';
 import { STATUS_WORD, stepsFor } from './stages';
 
+/**
+ * Where a card's plan stands. Each looks different on screen:
+ * loading  nothing fetched yet for this incident (the list fields still show)
+ * ready    the plan for the incident as it is now
+ * stale    a plan is shown, but it is from an earlier version of the incident
+ *          (a refetch is in flight) or the last refetch failed
+ * error    nothing could be fetched
+ * none     the incident has no active plan
+ */
+export type PlanStatus = 'loading' | 'ready' | 'stale' | 'error' | 'none';
+
 /** The incident and its active plan, fetched again whenever the incident changes. */
 export function usePlan(incidentId: string, refreshKey: string) {
   const [plan, setPlan] = useState<PlanResponse | null>(null);
   const [incident, setIncident] = useState<Incident | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [none, setNone] = useState(false);
+  // Which request the state above answers; anything else is still in flight.
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const requestKey = `${incidentId}\u0000${refreshKey}`;
 
   useEffect(() => {
     if (!incidentId) return undefined;
     let cancelled = false;
+    const key = `${incidentId}\u0000${refreshKey}`;
     void (async () => {
       try {
         const next = await api.getIncident(incidentId);
@@ -36,6 +51,8 @@ export function usePlan(incidentId: string, refreshKey: string) {
         if (!next.active_plan_id) {
           setNone(true);
           setPlan(null);
+          setError(null);
+          setSettledKey(key);
           return;
         }
         const response = await api.getPlan(incidentId, next.active_plan_id);
@@ -43,9 +60,13 @@ export function usePlan(incidentId: string, refreshKey: string) {
           setPlan(response);
           setNone(false);
           setError(null);
+          setSettledKey(key);
         }
       } catch (caught) {
-        if (!cancelled) setError(caught as ApiError);
+        if (!cancelled) {
+          setError(caught as ApiError);
+          setSettledKey(key);
+        }
       }
     })();
     return () => {
@@ -53,7 +74,57 @@ export function usePlan(incidentId: string, refreshKey: string) {
     };
   }, [incidentId, refreshKey]);
 
-  return { plan, incident, error, none, service: incident?.impact.service ?? null };
+  const settled = settledKey === requestKey;
+  const status: PlanStatus = plan
+    ? settled && !error
+      ? 'ready'
+      : 'stale'
+    : error
+      ? 'error'
+      : none && settled
+        ? 'none'
+        : 'loading';
+
+  return { plan, incident, error, none, status, service: incident?.impact.service ?? null };
+}
+
+/** One line under a card saying where its plan stands; loading, stale and failed never read alike. */
+function PlanState({ status, error, plan, now }: { status: PlanStatus; error: ApiError | null; plan: PlanResponse | null; now: number }) {
+  let body;
+  if (status === 'loading') {
+    body = (
+      <span className="inline-flex items-center gap-1.5 text-ink-faint">
+        <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-line-strong motion-reduce:animate-none" />
+        Loading plan…
+      </span>
+    );
+  } else if (status === 'error') {
+    body = (
+      <span className="inline-flex items-center gap-1.5 text-red">
+        <TriangleAlert size={13} aria-hidden="true" />
+        Plan unavailable{error ? `: ${error.message}` : ''}
+      </span>
+    );
+  } else if (status === 'none') {
+    body = <span className="text-ink-muted">No active plan</span>;
+  } else {
+    body = (
+      <>
+        <Expiry plan={plan} now={now} />
+        {status === 'stale' && (
+          <span className="inline-flex items-center gap-1.5 text-ink-muted" title={error?.message}>
+            <RefreshCw size={13} aria-hidden="true" />
+            {error ? 'Could not refresh; this plan may be out of date' : 'Refreshing plan…'}
+          </span>
+        )}
+      </>
+    );
+  }
+  return (
+    <span data-plan-state={status} className="contents">
+      {body}
+    </span>
+  );
 }
 
 function waited(fromIso: string, now: number): string {
@@ -120,14 +191,16 @@ function PendingApproval({
   now,
   onReview,
   onChanged,
+  headingLevel,
 }: {
   item: IncidentListItem;
   stages: Stage[];
   now: number;
   onReview: (id: string) => void;
   onChanged: () => void;
+  headingLevel: 'h3' | 'h4';
 }) {
-  const { plan, incident, error, service } = usePlan(item.incident_id, item.updated_at);
+  const { plan, incident, error, status, service } = usePlan(item.incident_id, item.updated_at);
   const [busy, setBusy] = useState<'reject' | 'investigate' | null>(null);
   const [confirmReject, setConfirmReject] = useState(false);
   const [refusal, setRefusal] = useState<ApiError | null>(null);
@@ -186,7 +259,7 @@ function PendingApproval({
         idNode={<CopyId value={item.incident_id} className="approval-id" />}
         status={{ tone: expired ? 'neutral' : 'awaiting', label: expired ? 'Plan expired' : STATE_META[item.state].label }}
         title={`${item.failed_requests} failed ${item.failed_requests === 1 ? 'request' : 'requests'} in ${item.app_id}`}
-        headingLevel="h3"
+        headingLevel={headingLevel}
         evidence={[
           { label: 'Affected service', value: service ?? '…' },
           { label: 'Change', value: plan ? `One alias move, replay ${plan.plan.replay_requests.length} requests` : '…' },
@@ -199,7 +272,7 @@ function PendingApproval({
             <span className="font-mono tabular-nums" title={plan ? `Plan ready ${formatDateTime(plan.plan.created_at)}` : undefined}>
               {plan ? `Waiting ${waited(plan.plan.created_at, now)}` : 'Waiting…'}
             </span>
-            {error ? <span className="text-ink-faint">Plan unavailable: {error.message}</span> : <Expiry plan={plan} now={now} />}
+            <PlanState status={status} error={error} plan={plan} now={now} />
           </>
         }
         actions={
@@ -255,43 +328,69 @@ export function PendingApprovals({
   loading,
   onReview,
   onChanged,
+  embedded = false,
 }: {
   items: IncidentListItem[];
   stages: Stage[];
   loading: boolean;
   onReview: (id: string) => void;
   onChanged: () => void;
+  /**
+   * Inside the handover board's Awaiting approval column: the column draws the
+   * frame, the title, the count and the empty line, so this keeps only the
+   * cards and names its region for screen readers.
+   */
+  embedded?: boolean;
 }) {
   // One clock for every card, ticking only while there is something to count down.
   const now = useNow(items.length ? 1000 : 60_000);
+  const Heading = embedded ? 'h3' : 'h2';
   return (
     <section
-      className={cx('approvals rounded-card border bg-surface', items.length ? 'border-amber-line' : 'border-line')}
+      className={cx(
+        'approvals',
+        !embedded && 'rounded-card border bg-surface',
+        !embedded && (items.length ? 'border-amber-line' : 'border-line'),
+      )}
       aria-labelledby="approvals-heading"
     >
-      <header className="flex items-center gap-2 px-4 py-2.5">
-        <h2 id="approvals-heading" className="text-sm font-semibold text-ink">
+      <header className={embedded ? 'sr-only' : 'flex items-center gap-2 px-4 py-2.5'}>
+        <Heading id="approvals-heading" className="text-sm font-semibold text-ink">
           Waiting for your decision
-        </h2>
-        {items.length > 0 && (
+        </Heading>
+        {!embedded && items.length > 0 && (
           <span className="rounded-control bg-amber-soft px-1.5 font-mono text-xs font-semibold tabular-nums text-amber">{items.length}</span>
         )}
-        {items.length === 0 && !loading && (
+        {!embedded && items.length === 0 && !loading && (
           <p className="m-0 ml-2 inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
             <CheckCircle2 size={14} aria-hidden="true" className="text-green-mark" />
             <b className="font-medium text-ink">Nothing is waiting on you.</b> Plans appear here the moment an investigation finishes.
           </p>
         )}
       </header>
+      {embedded && items.length === 0 && !loading && (
+        // The board's empty-column line, inside the region so it is announced with it.
+        <p data-column-empty="" className="board-empty">
+          Nothing is waiting on you.
+        </p>
+      )}
       {loading ? (
-        <div aria-busy="true" aria-label="Loading approvals" className="px-4 pb-4">
+        <div aria-busy="true" aria-label="Loading approvals" className={embedded ? '' : 'px-4 pb-4'}>
           <div className="skeleton" style={{ height: 120 }} />
         </div>
       ) : (
         items.length > 0 && (
-          <ul className={cx('m-0 grid list-none gap-3 border-t border-line p-3', items.length > 1 && '@4xl:grid-cols-2')}>
+          <ul className={cx('m-0 grid list-none gap-3', embedded ? 'p-0' : 'border-t border-line p-3', items.length > 1 && '@4xl:grid-cols-2')}>
             {items.map((item) => (
-              <PendingApproval key={item.incident_id} item={item} stages={stages} now={now} onReview={onReview} onChanged={onChanged} />
+              <PendingApproval
+                key={item.incident_id}
+                item={item}
+                stages={stages}
+                now={now}
+                onReview={onReview}
+                onChanged={onChanged}
+                headingLevel={embedded ? 'h4' : 'h3'}
+              />
             ))}
           </ul>
         )

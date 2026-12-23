@@ -553,7 +553,8 @@ test.describe('dashboard', () => {
           widestBand: Math.max(0, ...bands),
           tableHidden: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
           quiet: action?.hasAttribute('data-quiet') ?? false,
-          approvalsHeight: document.querySelector('.ov .approvals')?.getBoundingClientRect().height ?? 0,
+          // The decision panel itself, inside the board's Awaiting approval column.
+          approvalsHeight: document.querySelector('.ov [aria-labelledby="approvals-heading"]')?.getBoundingClientRect().height ?? 0,
         };
       });
       expect(layout.overlaps).toEqual([]);

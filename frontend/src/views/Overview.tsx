@@ -19,7 +19,9 @@ import {
 } from '../components/pipeline/derive';
 import type { KpiFilter } from '../components/overview/KpiCards';
 import { KpiCards } from '../components/overview/KpiCards';
-import { ApprovalDrawer, PendingApprovals } from '../components/pipeline/Approvals';
+import { ApprovalDrawer } from '../components/pipeline/Approvals';
+import { ConnectPanel } from '../components/overview/ConnectPanel';
+import { HandoverBoard } from '../components/overview/HandoverBoard';
 import { PipelineRunner } from '../components/pipeline/PipelineRunner';
 import { PipelineStepper } from '../components/pipeline/PipelineStepper';
 import { RunsTable } from '../components/pipeline/RunsTable';
@@ -292,9 +294,21 @@ export function Overview({ capabilities, list, demo }: Props) {
             </p>
           )}
 
-          {/* What needs a person comes first; with nothing waiting it is one line. */}
+          {account && <ConnectPanel accountId={account.id} />}
+
+          {/* Where every incident is now, by stage; the decisions sit in the
+              widened Awaiting approval column. The whole list, never the
+              period-scoped one, so the counts add up to it. */}
           <motion.div className="ov-row ov-row-full" data-row="approvals" data-quiet={nothingWaiting || undefined} {...ROW_LAYOUT}>
-            <PendingApprovals items={waiting} stages={stages} loading={firstLoad} onReview={setReviewId} onChanged={list.reload} />
+            <HandoverBoard
+              items={items}
+              stages={stages}
+              loading={firstLoad}
+              failed={Boolean(error) && items.length === 0}
+              stale={Boolean(error) && items.length > 0}
+              onReview={setReviewId}
+              onChanged={list.reload}
+            />
           </motion.div>
 
           <motion.div className="ov-row ov-row-full" {...ROW_LAYOUT}>
