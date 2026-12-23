@@ -64,7 +64,7 @@ const PARTIAL_RECEIPT = {
     { request_id: 'invoice-c', outcome: 'still_failed', result_id: null },
   ],
   unresolved_request_ids: ['invoice-c'],
-  timing_ms: { rollback: 398, canary: 191, replay: 1022 },
+  timing_ms: { rollback: 398, canary: 184, replay: 1022 },
 };
 
 type Variant = 'recovered' | 'partial';

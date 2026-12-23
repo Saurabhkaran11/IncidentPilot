@@ -29,7 +29,7 @@ test.describe('landing page', () => {
 
   test('the page makes no claim the product cannot back', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('body')).not.toContainText(/SOC ?2|ISO 27001|uptime|SLA|trusted by|\$\d/i);
+    await expect(page.locator('body')).not.toContainText(/SOC ?2|ISO 27001|uptime|\bSLA\b|trusted by|\$\d/i);
     await expect(page.locator('#connect')).toContainText('AWS Lambda');
     await expect(page.locator('#setup')).toContainText(/can.t connect.*yet|not connected yet/i);
     // The investigator is rules-based in the example and is never described as thinking.
@@ -407,6 +407,9 @@ test.describe('landing page', () => {
     await footer.getByRole('button', { name: 'Subscribe' }).click();
     await expect(footer.getByText('Sign-up is not connected yet, so nothing was sent or saved.')).toBeVisible();
     await expect(footer).toContainText('Open source under the MIT licence.');
+    // Pages that do not exist yet are not linked at all, and Security leads to the section.
+    await expect(footer.locator('a[href="#"]')).toHaveCount(0);
+    await expect(footer.getByRole('link', { name: 'Security', exact: true })).toHaveAttribute('href', '/#security');
     for (const column of ['Product', 'Field notes', 'Open source', 'Account and support']) {
       await expect(footer.getByRole('heading', { name: column, exact: true })).toBeVisible();
     }

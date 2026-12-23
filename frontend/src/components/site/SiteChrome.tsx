@@ -160,11 +160,14 @@ export const REPO_URL = 'https://github.com/Saurabhkaran11/IncidentPilot';
 
 /**
  * PLACEHOLDER links: these pages and accounts do not exist yet. They are kept
- * in one place so they can be filled in once the design is settled.
+ * in one place so they can be filled in once the design is settled; until
+ * then a link to one is not drawn at all, rather than linking nowhere.
  */
-const TODO_LINK = '#';
+const TODO_LINK: string = '#';
+const isPlaceholder = (href: string) => href === TODO_LINK;
 
 function FooterLink({ href, children }: { href: string; children: ReactNode }) {
+  if (isPlaceholder(href)) return null;
   const external = href.startsWith('http');
   return (
     <li>
@@ -246,7 +249,7 @@ function StayInTheLoop() {
         </form>
         <p className="mt-2 mb-0 text-xs text-ink-muted" aria-live="polite">
           {notice || 'Sign-up is not connected yet. Once it is, you can unsubscribe at any time.'}{' '}
-          {!notice && (
+          {!notice && !isPlaceholder(TODO_LINK) && (
             <a className="text-ink-muted underline underline-offset-2 hover:text-ink" href={TODO_LINK}>
               Privacy policy
             </a>
@@ -285,7 +288,7 @@ export function SiteFooter() {
             <FooterLink href={REPO_URL}>Source code</FooterLink>
             <FooterLink href={`${REPO_URL}/blob/main/LICENSE`}>MIT licence</FooterLink>
             <FooterLink href={`${REPO_URL}/issues`}>Report an issue</FooterLink>
-            <FooterLink href={TODO_LINK}>Security</FooterLink>
+            <FooterLink href={`${paths.landing}#security`}>Security</FooterLink>
             <FooterLink href={TODO_LINK}>Privacy policy</FooterLink>
           </FooterColumn>
           <FooterColumn title="Account and support">
@@ -314,7 +317,7 @@ export function SiteFooter() {
             </span>
           </div>
           <ul className="m-0 flex list-none items-center gap-1 p-0">
-            {SOCIAL.map((item) => (
+            {SOCIAL.filter((item) => !isPlaceholder(item.href)).map((item) => (
               <li key={item.name}>
                 <a
                   href={item.href}

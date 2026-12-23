@@ -16,15 +16,25 @@ export function Security() {
             <h3 className={H3}>{identity.title}</h3>
             <div className="min-w-0">
               <p className="m-0 text-sm leading-6 text-ink">{identity.body}</p>
-              <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${identity.title.split(':')[0]} scope`}>
-                {identity.actions.map((action) => (
-                  <li key={action}>
-                    <code className="inline-block rounded-control border border-line bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink">
-                      {action}
-                    </code>{' '}
-                  </li>
-                ))}
-              </ul>
+              {identity.actions && (
+                <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${identity.title.split(':')[0]} scope`}>
+                  {identity.actions.map((action) => (
+                    <li key={action}>
+                      <code className="inline-block rounded-control border border-line bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink">
+                        {action}
+                      </code>{' '}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {identity.facts && (
+                // Checks, not IAM actions, so plain text rather than code.
+                <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-ink" aria-label={`${identity.title.split(':')[0]} checks`}>
+                  {identity.facts.map((fact) => (
+                    <li key={fact}>{fact}</li>
+                  ))}
+                </ul>
+              )}
               <p className="mt-3 mb-0 text-sm leading-6 text-ink-muted">{identity.absent}</p>
             </div>
           </li>

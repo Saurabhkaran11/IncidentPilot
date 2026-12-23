@@ -115,11 +115,19 @@ export const DETAILS: string[] = [
 ];
 
 /** The separate identities in docs/permissions.md. */
-export const IDENTITIES: { title: string; body: string; actions: string[]; absent: string }[] = [
+export const IDENTITIES: { title: string; body: string; actions?: string[]; facts?: string[]; absent: string }[] = [
   {
     title: 'Investigator: read only',
     body: 'Reads the registered log group, the function’s alias and versions, and the results table.',
-    actions: ['logs:FilterLogEvents', 'lambda:GetAlias', 'lambda:ListVersionsByFunction', 'dynamodb:GetItem'],
+    actions: [
+      'logs:FilterLogEvents',
+      'logs:GetLogEvents',
+      'logs:DescribeLogStreams',
+      'lambda:GetAlias',
+      'lambda:GetFunctionConfiguration',
+      'lambda:ListVersionsByFunction',
+      'dynamodb:GetItem',
+    ],
     absent: 'No write action of any kind, no IAM, and it cannot act as the executor.',
   },
   {
@@ -131,7 +139,8 @@ export const IDENTITIES: { title: string; body: string; actions: string[]; absen
   {
     title: 'Approval: bound to a plan digest',
     body: 'A person approves one plan by its digest. The executor checks the digest, the 10-minute lifetime and the alias revision before it acts.',
-    actions: ['sha256 plan digest', '10-minute lifetime', 'alias revision check'],
+    // Checks, not IAM actions: shown as plain text, not code.
+    facts: ['sha256 plan digest', '10-minute lifetime', 'alias revision check'],
     absent: 'An altered, late or stale approval is refused before anything changes.',
   },
 ];
@@ -143,7 +152,7 @@ export const SETUP_STEPS: { title: string; body: string }[] = [
   { title: 'Application', body: 'The Lambda function, its alias and its execution role.' },
   { title: 'Evidence and data', body: 'The log group, the results table and the table it must never write to.' },
   { title: 'Approvers', body: 'Who may approve a plan.' },
-  { title: 'Review and generate', body: 'The app config and the two IAM policies, to copy or download.' },
+  { title: 'Review and generate', body: 'Four files to copy or download: the app config, the two IAM policies and a setup summary.' },
 ];
 
 export const STATUS = {
@@ -157,14 +166,14 @@ export const STATUS = {
     'The live AWS path is written and has not been run against a real account.',
     'In simulation mode the diagnosis comes from a rules-based stand-in. The language-model investigator is built but has not been measured against a live model.',
     'Accounts are kept in your browser. Shared team accounts, roles and single sign-on are not built.',
-    'Approvers are recorded but not enforced. There is one shared operator today.',
+    'The setup lists approvers in its summary; they are not enforced. There is one shared operator today.',
   ],
 };
 
 export const QUESTIONS: { q: string; a: string; note?: string }[] = [
   {
     q: 'Where does our data stay?',
-    a: 'In simulation mode, on your machine: nothing is sent anywhere, and accounts are kept in your browser. A live connection is not available yet. When it is, the investigator reads logs and results inside your AWS account through its read-only role, and where it runs is agreed when the connection is set up.',
+    a: 'In simulation mode, on your machine: nothing is sent anywhere, and accounts are kept in your browser. The live path, which is written but has not run against a real account, reads logs and results inside your AWS account through a read-only role; where it runs is agreed when a connection is set up.',
   },
   {
     q: 'What can IncidentPilot change in our account?',
