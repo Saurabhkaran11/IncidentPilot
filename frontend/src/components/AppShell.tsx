@@ -290,7 +290,7 @@ const SIDEBAR_KEY = 'incidentpilot.sidebar';
 
 /**
  * A theme someone picked is kept. Until then the app follows the system:
- * Obsidian (dark) on a dark desktop, Porcelain (light) otherwise.
+ * Dark on a dark desktop, Light otherwise.
  */
 function readTheme(): Theme {
   const stored = localStorage.getItem(THEME_KEY);
@@ -298,17 +298,17 @@ function readTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-/** The adaptive glass toggle: two pressed-state buttons, one per look. */
-function GlassToggle({ theme, onChange }: { theme: Theme; onChange: (theme: Theme) => void }) {
+/** The theme toggle: two pressed-state buttons, Light and Dark. */
+function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (theme: Theme) => void }) {
   return (
-    <div className="glass-toggle" role="group" aria-label="Glass theme">
-      <button type="button" aria-pressed={theme === 'light'} onClick={() => onChange('light')} title="Porcelain glass (light)">
+    <div className="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" aria-pressed={theme === 'light'} onClick={() => onChange('light')}>
         <Sun size={15} aria-hidden="true" />
-        <span className="glass-toggle-text">Porcelain</span>
+        <span className="theme-toggle-text">Light</span>
       </button>
-      <button type="button" aria-pressed={theme === 'dark'} onClick={() => onChange('dark')} title="Obsidian glass (dark)">
+      <button type="button" aria-pressed={theme === 'dark'} onClick={() => onChange('dark')}>
         <Moon size={15} aria-hidden="true" />
-        <span className="glass-toggle-text">Obsidian</span>
+        <span className="theme-toggle-text">Dark</span>
       </button>
     </div>
   );
@@ -479,7 +479,7 @@ export function AppShell({ route, capabilities, awaitingCount, checking, inciden
           >
             <LayoutGrid size={17} aria-hidden="true" />
           </a>
-          <GlassToggle theme={theme} onChange={setTheme} />
+          <ThemeToggle theme={theme} onChange={setTheme} />
           <AccountMenu account={account} onSignOut={signOut} />
         </header>
 

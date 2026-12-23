@@ -321,12 +321,12 @@ test.describe('dashboard', () => {
   test('the theme and sidebar choices stick', async ({ page }) => {
     await createAccount(page);
     const app = page.locator('.app');
-    // Porcelain (light) is the default; Obsidian (dark) is the other glass.
+    // Light is the default; Dark is the other theme.
     await expect(app).toHaveAttribute('data-theme', 'light');
-    const themes = page.getByRole('group', { name: 'Glass theme' });
-    await themes.getByRole('button', { name: /Obsidian/ }).click();
+    const themes = page.getByRole('group', { name: 'Theme' });
+    await themes.getByRole('button', { name: /^Dark$/ }).click();
     await expect(app).toHaveAttribute('data-theme', 'dark');
-    await expect(themes.getByRole('button', { name: /Obsidian/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(themes.getByRole('button', { name: /^Dark$/ })).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.locator('.app')).toHaveAttribute('data-theme', 'dark');
 

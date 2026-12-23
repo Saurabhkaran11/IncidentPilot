@@ -513,7 +513,6 @@
   border: 1px solid var(--border-card);
   border-radius: 10px;
   background: var(--surface);
-  backdrop-filter: blur(12px);
 }
 
 .app .workbench .section-nav-link {

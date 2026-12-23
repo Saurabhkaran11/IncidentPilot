@@ -333,8 +333,6 @@
   border-radius: var(--ov-radius, 18px);
   background-color: var(--glass-fill, var(--dash-surface));
   box-shadow: var(--glass-specular, none), var(--glass-shadow, none);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
   color: var(--dash-text);
   font: inherit;
   text-align: left;
@@ -343,18 +341,6 @@
     transform 220ms var(--ov-ease),
     box-shadow 220ms var(--ov-ease),
     border-color 220ms var(--ov-ease);
-}
-
-/* Lighting: a soft highlight from the top-left that brightens on hover. */
-.app .ov .kpi-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(420px 160px at 0% 0%, color-mix(in srgb, var(--sem-blue) 9%, transparent), transparent 70%);
-  opacity: 0.55;
-  transition: opacity 220ms var(--ov-ease);
-  pointer-events: none;
 }
 
 /* Status accents: a thin top edge in the status colour. */
@@ -534,8 +520,6 @@
   border-radius: 10px;
   background: var(--glass-fill-strong, var(--dash-surface));
   box-shadow: var(--ov-lift);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--dash-text);
@@ -610,7 +594,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .app .ov .kpi-card,
-  .app .ov .kpi-card::after,
   .kpi-tip,
   .kpi-status {
     transition: none;

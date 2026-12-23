@@ -26,3 +26,17 @@ test('no element uses a serif or italic accent', async ({ page }) => {
   );
   expect(offenders).toBe(0);
 });
+
+test('console surfaces have no blur or glow', async ({ page }) => {
+  await createAccount(page);
+  const blurred = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('.app *')].filter((n) => {
+        const s = getComputedStyle(n);
+        return s.backdropFilter !== 'none' && s.backdropFilter !== '';
+      }).length,
+  );
+  expect(blurred).toBe(0);
+  const aurora = await page.locator('.app-main').evaluate((n) => getComputedStyle(n).backgroundImage);
+  expect(aurora).toBe('none');
+});
