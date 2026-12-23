@@ -300,26 +300,23 @@ test.describe('where sign-in leads', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
   }
 
-  test('sign-up with next=/app/connect lands on the wizard, and next=https://evil.example is ignored', async ({ page }) => {
+  // Each case is its own sign-up (a PBKDF2 digest each); the full list of
+  // hostile values is checked against safeNext in connect-module.spec.ts.
+  test('sign-up with next=/app/connect lands on the wizard', async ({ page }) => {
     await page.goto('/signup?next=%2Fapp%2Fconnect');
     // Someone who already has an account keeps where they were heading.
     await expect(page.locator('#main').getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/signin?next=%2Fapp%2Fconnect');
     await signUp(page);
     await expect(page).toHaveURL(/\/app\/connect$/);
     await expect(main(page).getByRole('heading', { level: 1, name: 'Connect a product' })).toBeVisible();
+  });
 
-    for (const next of ['https://evil.example', '//evil.example/app/', '/app/\\evil', 'javascript:alert(1)', '/notes']) {
-      // A fresh browser: no account, no session.
-      await page.evaluate(() => {
-        localStorage.clear();
-        sessionStorage.clear();
-      });
-      await page.goto(`/signup?next=${encodeURIComponent(next)}`);
-      await expect(page.locator('#main').getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/signin');
-      await signUp(page);
-      await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-      await expect(page, next).toHaveURL(/127\.0\.0\.1:\d+\/app$/);
-    }
+  test('sign-up with next=https://evil.example ignores it and opens Overview', async ({ page }) => {
+    await page.goto(`/signup?next=${encodeURIComponent('https://evil.example')}`);
+    await expect(page.locator('#main').getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/signin');
+    await signUp(page);
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/app$/);
   });
 
   test('the landing page main link leads through sign-up to the wizard', async ({ page }) => {

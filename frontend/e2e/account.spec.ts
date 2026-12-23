@@ -553,16 +553,24 @@ test.describe('dashboard', () => {
           widestBand: Math.max(0, ...bands),
           tableHidden: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
           quiet: action?.hasAttribute('data-quiet') ?? false,
-          // The decision panel itself, inside the board's Awaiting approval column.
-          approvalsHeight: document.querySelector('.ov [aria-labelledby="approvals-heading"]')?.getBoundingClientRect().height ?? 0,
+          // How far down the Awaiting approval column its content reaches. The
+          // column itself stretches to its row, so measure to its last child.
+          awaitingContent: (() => {
+            const column = document.querySelector('.ov [data-column="awaiting"]');
+            const last = column?.lastElementChild;
+            if (!column || !last) return null;
+            return Math.round(last.getBoundingClientRect().bottom - column.getBoundingClientRect().top);
+          })(),
         };
       });
       expect(layout.overlaps).toEqual([]);
       expect(layout.widestBand).toBeLessThanOrEqual(2);
       if (testInfo.project.name === 'desktop') expect(layout.tableHidden).toBeLessThanOrEqual(1);
-      // With nothing waiting the approvals panel is a strip, not a tall empty card.
+      // With nothing waiting the Awaiting approval column holds only its title and one line.
       expect(layout.quiet).toBe(name !== 'a plan waiting');
-      if (name !== 'a plan waiting' && testInfo.project.name === 'desktop') expect(layout.approvalsHeight).toBeLessThan(140);
+      expect(layout.awaitingContent).not.toBeNull();
+      if (name !== 'a plan waiting') expect(layout.awaitingContent).toBeLessThan(120);
+      else expect(layout.awaitingContent).toBeGreaterThan(200);
       expect(await hasHorizontalOverflow(page)).toBe(false);
     });
   }
@@ -846,7 +854,8 @@ test.describe('dashboard', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/app/agents');
     await expect(page.getByRole('heading', { name: 'Handoffs' })).toBeVisible();
-    expect(await direction()).toBe('row');
+    // A container query decides this; give it a frame to settle.
+    await expect.poll(direction).toBe('row');
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(direction).toBe('column');
     expect(await hasHorizontalOverflow(page)).toBe(false);

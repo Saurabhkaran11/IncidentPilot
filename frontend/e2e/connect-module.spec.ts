@@ -14,6 +14,7 @@ import {
 import type { PolicyDocument } from '../src/connect/generate';
 import type { ConnectDraft } from '../src/connect/types';
 import { firstInvalidStep, normalise, slugify, validateStep } from '../src/connect/validate';
+import { safeNext } from '../src/routeMatch';
 import { CONNECT_DRAFT_PREFIX } from '../src/storageKeys';
 
 const valid: ConnectDraft = {
@@ -120,4 +121,16 @@ test('a display name or workspace with no letters or numbers is refused (it woul
   expect(validateStep('workspace', { ...valid, workspace: '' }).workspace).toBe('Enter a workspace name.');
   expect(validateStep('application', { ...valid, label: '' }).label).toBe('Enter a display name.');
   expect(firstInvalidStep({ ...valid, label: '!!!' })).toBe('application');
+});
+
+test.describe('safeNext: where sign-in may lead', () => {
+  test('an in-app path is kept', () => {
+    expect(safeNext('/app/connect')).toBe('/app/connect');
+  });
+
+  for (const next of [null, '', 'https://evil.example', '//evil.example/app/', '/app/\\evil', 'javascript:alert(1)', '/notes', '/app//evil.example', '/app/not-a-screen']) {
+    test(`${JSON.stringify(next)} is ignored`, () => {
+      expect(safeNext(next)).toBeNull();
+    });
+  }
 });

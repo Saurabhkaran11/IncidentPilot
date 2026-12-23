@@ -26,6 +26,7 @@ src/
 ├── format.ts       # date, duration and label formatting
 ├── hooks.ts        # polling hooks
 ├── motion.ts       # shared animation timings
+├── routeMatch.ts   # which screen an address names; safe ?next= values
 ├── router.ts       # URL helpers
 ├── storageKeys.ts  # localStorage key names
 ├── styles.css      # base stylesheet
@@ -81,6 +82,7 @@ flowchart LR
 
 - **`auth.tsx`**: accounts and sessions. **Mock: stored in localStorage.** The backend has no user accounts yet.
 - **`router.ts`**: URL helpers (`paths`, `navigate`, `useRoute`) on top of the Next.js router.
+- **`routeMatch.ts`**: which screen an address names (`parseRoute`, `isAppRoute`) and which `?next=` values are safe to follow (`safeNext`). No Next.js imports, so the tests load it directly; `router.ts` re-exports it.
 - **`format.ts`**: date, duration and label formatting; state colours and names (`STATE_META`).
 - **`motion.ts`**: shared animation timings; respects reduced-motion settings.
 - **`storageKeys.ts`**: localStorage key names (including the Connect draft and the Overview panel's dismissed flag).
