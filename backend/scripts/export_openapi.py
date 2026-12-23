@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACT_MD = ROOT / "docs" / "specs" / "IncidentPilot-API-Contract.md"
+CONTRACT_MD = ROOT.parent / "docs" / "specs" / "IncidentPilot-API-Contract.md"
 OUTPUT = ROOT / "contracts" / "openapi" / "incidentpilot.openapi.json"
 
 #: Rows look like: | `GET /healthz` | Public | Process readiness... |

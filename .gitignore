@@ -9,14 +9,14 @@ venv/
 
 node_modules/
 dist/
-apps/web/dist/
-apps/web/node_modules/
+frontend/dist/
+frontend/node_modules/
 
 *.db
 *.sqlite
 *.sqlite3
-data/*.db
-!data/.gitkeep
+backend/data/*.db
+!backend/data/.gitkeep
 
 .env
 .env.*
@@ -39,16 +39,16 @@ data/
 data_*/
 infra/node_modules/
 infra/cdk.out/
-evals/results/*.json
+backend/evals/results/*.json
 incident_id.txt
 
 # Playwright
-apps/web/test-results/
-apps/web/playwright-report/
+frontend/test-results/
+frontend/playwright-report/
 .playwright-mcp/
 
 # TypeScript build cache and Next.js output
 *.tsbuildinfo
-apps/web/.next/
-apps/web/out/
-apps/web/next-env.d.ts
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts

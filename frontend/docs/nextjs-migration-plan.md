@@ -1,6 +1,6 @@
 # Next.js migration plan (frontend only)
 
-Status: phases 0 to 4 done (22 Dec 2026). See "Progress and results" at the end. Scope: `apps/web` only. The backend and its tech stack are out of scope and will be decided separately.
+Status: phases 0 to 4 done (22 Dec 2026). See "Progress and results" at the end. Scope: `frontend` only. The backend and its tech stack are out of scope and will be decided separately.
 
 ## Goal
 

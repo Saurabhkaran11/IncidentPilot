@@ -19,8 +19,8 @@ Two commands reproduce everything below on a clean machine with no AWS
 account:
 
 ```bash
-.venv/Scripts/python scripts/run_fixture_demo.py --reset   # the whole slice, narrated
-.venv/Scripts/python scripts/smoke_api.py                  # the same thing over HTTP
+.venv/Scripts/python backend/scripts/run_fixture_demo.py --reset   # the whole slice, narrated
+.venv/Scripts/python backend/scripts/smoke_api.py                  # the same thing over HTTP
 ```
 
 Both currently pass. `pytest -q` is **107 passed**.
@@ -66,7 +66,7 @@ against the real service. Do not describe them as working.
 ### Not built
 
 - DynamoDB control-plane adapter (hosted-live state).
-- Frontend (`apps/web/`) — in progress at the time of writing.
+- Frontend (`frontend/`) — in progress at the time of writing.
 - AgentCore Runtime deployment, EventBridge intake, hosted UI/Cognito/SQS (all P1).
 - `evals/` — measured agent-evaluation results. The eval *scenarios* exist
   as integration tests; what's missing is repeated runs against a real model

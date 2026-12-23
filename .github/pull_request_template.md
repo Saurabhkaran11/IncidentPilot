@@ -12,9 +12,9 @@
 
 <!-- Commands run and their results. Say what was not tested. -->
 
-- [ ] Frontend type check: `npm run typecheck` (in `apps/web`)
-- [ ] Frontend end-to-end tests: `npm run test:e2e` (in `apps/web`)
-- [ ] Backend lint, types and tests: `ruff check .`, `mypy packages services agent mcp_server`, `pytest`
+- [ ] Frontend type check: `npm run typecheck` (in `frontend`)
+- [ ] Frontend end-to-end tests: `npm run test:e2e` (in `frontend`)
+- [ ] Backend lint, types and tests: `ruff check .`, `mypy packages services agent mcp_server`, `pytest` (in `backend`)
 - [ ] Checked in the browser, light and dark themes
 
 ## Screenshots
