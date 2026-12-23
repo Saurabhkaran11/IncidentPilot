@@ -88,9 +88,9 @@ the real Lambda deploys. It is labelled as simulated everywhere it surfaces:
 **[`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) is the honest ledger** of
 what is implemented, tested, unexercised, and not built.
 
-The short version, as of 2026-09-13:
+The short version, as of 2026-12-23:
 
-- ✅ The full recovery slice works offline and is covered by **107 tests**,
+- ✅ The full recovery slice works offline and is covered by **116 tests**,
   weighted toward the refusals (abstention on weak evidence, stale plan,
   expired approval, digest mismatch, failed canary, duplicate replay,
   partial recovery).
@@ -103,8 +103,9 @@ The short version, as of 2026-09-13:
   Strands/Bedrock path is written but unexercised, and the product reports
   `stub` rather than implying otherwise.
 - ⚠️ `LiveAwsGateway` (boto3) is written and unexercised.
-- ❌ `infra/` (CDK + the three separately-scoped IAM roles) is **not yet
-  written** — the main gap between this and a live AWS demonstration.
+- ⚠️ `infra/` (CDK + the three separately-scoped IAM roles) is written and
+  synthesizes cleanly but has **never been deployed** — the main gap between
+  this and a live AWS demonstration.
 
 ---
 

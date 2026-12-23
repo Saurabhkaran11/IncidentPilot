@@ -1,6 +1,6 @@
 # Build status
 
-Last updated: **2026-09-13 06:40 PT**.
+Last updated: **2026-12-23**.
 
 This file is the project's honesty ledger. If something here says "not
 exercised", it means exactly that: the code exists and may be correct, but
@@ -66,7 +66,9 @@ against the real service. Do not describe them as working.
 ### Not built
 
 - DynamoDB control-plane adapter (hosted-live state).
-- Frontend (`frontend/`) — in progress at the time of writing.
+- Hosted deployment of the web console. The console itself (`frontend/`) is
+  built: it runs locally against the API, and 130 Playwright runs (desktop and
+  phone) pass against a stubbed API.
 - AgentCore Runtime deployment, EventBridge intake, hosted UI/Cognito/SQS (all P1).
 - `evals/` — measured agent-evaluation results. The eval *scenarios* exist
   as integration tests; what's missing is repeated runs against a real model

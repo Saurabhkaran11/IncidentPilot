@@ -7,8 +7,8 @@ module is deliberately the one place ``UpdateAlias`` is ever called from --
 the investigator's MCP tools are read-only and cannot import this module
 (see docs/decisions/0004-separate-executor-identity.md).
 
-Runs as its own worker loop (``scripts/run_worker.py --role executor``) or
-inline in tests. Never called from an HTTP request handler directly: the
+Runs from the local worker loop (``services/worker/loop.py``, started by
+``scripts/run_worker.py``) or inline in tests. Never called from an HTTP request handler directly: the
 API only persists the approval + outbox operation (build brief section 10:
 "Do not hold an HTTP request open through investigation, rollback, or
 replay").

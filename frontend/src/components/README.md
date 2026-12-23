@@ -32,7 +32,6 @@ components/
 ├── ImpactSection.tsx      # section 1, affected request counts
 ├── IncidentDetail.tsx     # the selected incident, made of the four sections below
 ├── IncidentList.tsx       # list of incidents
-├── ModeBanner.tsx         # fixture/live banner
 ├── PageEnter.tsx          # fade-in and focus for public pages
 ├── ReceiptSection.tsx     # section 4, the recovery receipt
 ├── refusals.ts            # plain-English text for each refusal code
@@ -77,7 +76,6 @@ components/
 - **`DemoPanel.tsx`**: guided demo: start a run, shows the fault-injection command.
 - **`refusals.ts`**: plain-English text for each refusal code (stale plan, expired, ...).
 - **`Badge.tsx`**: older status badge, kept for screens that still use it.
-- **`ModeBanner.tsx`**: fixture/live banner. **Not imported anywhere** (replaced by `EnvironmentDrawer`); safe to delete.
 
 ## How to run / test
 

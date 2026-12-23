@@ -4,9 +4,9 @@ Kept transport-agnostic (returns plain dicts matching
 ``contracts/mcp/evidence-tools.json`` output schemas exactly) so:
 
 * ``mcp_server/server.py`` can expose these over stdio for Strands, and
-* ``tests/contract/test_mcp_tools_schema.py`` can validate every response
+* ``tests/contract/test_mcp_evidence_tools.py`` can validate every response
   against the real JSON Schema without spawning a subprocess, and
-* ``agent/stub_model.py`` (the offline deterministic investigator) can call
+* ``agent/stub_investigator.py`` (the offline deterministic investigator) can call
   these functions directly, guaranteeing the stub sees the exact same
   evidence shape the real Bedrock-backed agent does.
 
