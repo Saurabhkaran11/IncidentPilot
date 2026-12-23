@@ -80,6 +80,16 @@ export const pageVariants: Variants = {
   exit: { opacity: 0, transition: exit },
 };
 
+/**
+ * A public or sign-in page arriving: opacity only. These pages draw the sky on
+ * a position: fixed layer, and any transform on an ancestor would size that
+ * layer to the whole page for the length of the fade.
+ */
+export const publicPageVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: DURATION.slow, ease: EASE_OUT } },
+};
+
 /** An item joining or leaving a list. */
 export const itemVariants: Variants = {
   initial: { opacity: 0, y: 4 },

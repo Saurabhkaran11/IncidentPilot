@@ -158,6 +158,101 @@ test.describe('landing page', () => {
     await expect(sim.locator('.sim-stage').getByText('Recovered. 3 of 3 requests completed, none unresolved.')).toBeVisible({ timeout: 2_000 });
   });
 
+  test('the preview frame never claims a step the example has not reached', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const sim = page.getByRole('group', { name: 'Example incident, simulated' });
+    await sim.scrollIntoViewIfNeeded();
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 2_000 });
+
+    const rail = page.getByRole('region', { name: 'Rollback and canary' });
+    const diff = page.getByRole('list', { name: 'Example incident figures' }).getByRole('listitem').filter({ hasText: 'Alias diff' });
+    // Before the approval nothing has run and the change is only proposed.
+    await expect(diff).toContainText('Proposed, not applied');
+    await expect(rail.getByText('Done')).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Example incident figures' }).getByRole('listitem').filter({ hasText: 'Plan lifetime' })).toContainText('Left to decide');
+
+    await sim.getByRole('button', { name: 'Approve plan' }).click();
+    await expect(sim.locator('.sim-stage').getByText('Recovered. 3 of 3 requests completed, none unresolved.')).toBeVisible({ timeout: 5_000 });
+    await expect(diff).toContainText('Applied');
+    await expect(rail.getByText('Done')).toHaveCount(4);
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+
+  test('the state switcher shows each state, and the frame matches it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const sim = page.getByRole('group', { name: 'Example incident, simulated' });
+    await sim.scrollIntoViewIfNeeded();
+    const switcher = sim.getByRole('group', { name: 'Show a state' });
+    const diff = page.getByRole('list', { name: 'Example incident figures' }).getByRole('listitem').filter({ hasText: 'Alias diff' });
+    const ttl = page.getByRole('list', { name: 'Example incident figures' }).getByRole('listitem').filter({ hasText: 'Plan lifetime' });
+    const rail = page.getByRole('region', { name: 'Rollback and canary' });
+    const steps = rail.getByTestId('rollback-step-status');
+
+    // Before a plan exists, nothing is called proposed.
+    await switcher.getByRole('button', { name: 'Processing' }).click();
+    await expect(switcher.getByRole('button', { name: 'Processing' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(diff).toContainText('No plan yet');
+    await expect(rail).toContainText('No plan yet');
+    await expect(steps).toHaveText(['No plan yet', 'No plan yet', 'No plan yet', 'No plan yet']);
+
+    await switcher.getByRole('button', { name: 'Expired' }).click();
+    await expect(sim.getByText('Nobody decided in ten minutes. Nothing was changed.')).toBeVisible();
+    await expect(ttl).toContainText('Expired');
+    await expect(diff).toContainText('Not applied, plan closed');
+    await expect(rail).toContainText('the alias still points to v7');
+    await expect(steps).toHaveText(['Cancelled', 'Cancelled', 'Cancelled', 'Cancelled']);
+
+    await switcher.getByRole('button', { name: 'Refused' }).click();
+    await expect(sim.getByText('Refused: the plan had expired. Nothing was changed.')).toBeVisible();
+    await expect(ttl).toContainText('Refused');
+    await expect(steps).toHaveText(['Blocked', 'Blocked', 'Blocked', 'Blocked']);
+
+    await switcher.getByRole('button', { name: 'Awaiting approval' }).click();
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible();
+    await expect(diff).toContainText('Proposed, not applied');
+    await expect(steps).toHaveText(['Next, once approved', 'Queued', 'Queued', 'Queued']);
+
+    // Each evidence slot and each tool opens from the keyboard to show what is behind it.
+    const errorLog = page.locator('summary').filter({ hasText: /^Error log(?!s)/ });
+    await errorLog.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Read by: Error logs')).toBeVisible();
+    const runbook = page.locator('summary').filter({ hasText: /^Runbook/ });
+    await runbook.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(/5 eligibility checks, 5 contraindications/)).toBeVisible();
+  });
+
+  test('the preview opens on a decision in which every figure agrees', async ({ page }) => {
+    await page.goto('/');
+    const sim = page.getByRole('group', { name: 'Example incident, simulated' });
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible();
+    await expect(sim.getByText('Failed', { exact: true })).toHaveCount(3);
+    await expect(page.getByRole('list', { name: 'Example incident figures' }).getByRole('listitem').filter({ hasText: 'Affected requests' })).toContainText('3');
+    await expect(page.getByRole('list', { name: 'Example incident figures' }).getByRole('listitem').filter({ hasText: 'Alias diff' })).toContainText('Proposed, not applied');
+    await expect(sim.getByText(/Plan fingerprint/)).toBeAttached();
+    // Sign in is offered once above the fold, in the header; the browser-only note was removed on request.
+    await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveCount(0);
+    await expect(page.getByText('Accounts are stored in this browser only.', { exact: false })).toHaveCount(0);
+  });
+
+  test('the refusal cases can be filtered and name their tests', async ({ page }) => {
+    await page.goto('/');
+    const list = page.getByRole('list', { name: 'Refusal cases' });
+    await list.scrollIntoViewIfNeeded();
+    await expect(list.getByRole('listitem')).toHaveCount(7);
+    const filter = page.getByRole('group', { name: 'Filter refusal cases' });
+    await filter.getByRole('button', { name: /Stopped/ }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await filter.getByRole('button', { name: /Refused/ }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(5);
+    await expect(list.getByText('tests/integration/test_execution_guards.py')).toHaveCount(4);
+    await filter.getByRole('button', { name: /All/ }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(7);
+  });
+
   test('the three value columns and the questions are readable', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 3, name: 'Approve one plan' })).toBeVisible();
@@ -176,7 +271,7 @@ test.describe('landing page', () => {
     await expect(page.getByRole('heading', { name: 'Three checks before anything changes' })).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
-    await page.getByRole('link', { name: 'All field notes' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'All field notes' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Field notes');
     await expect(page.getByRole('article')).toHaveCount(3);
     expect(await hasHorizontalOverflow(page)).toBe(false);
@@ -193,6 +288,39 @@ test.describe('landing page', () => {
     await page.getByRole('link', { name: 'Go to the home page' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('The agent finds the cause');
   });
+  test('Watch the demo plays the example from the first failure', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Watch the demo' }).click();
+    const sim = page.getByRole('group', { name: 'Example incident, simulated' });
+    await expect(sim.getByRole('group', { name: 'Show a state' }).getByRole('button', { name: 'Processing' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#demo')).toBeInViewport();
+    // It really plays: the plan goes away while the requests fail and the evidence is read, then comes back for a decision.
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeHidden();
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('with reduced motion, Watch the demo opens straight on the plan', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Watch the demo' }).click();
+    const sim = page.getByRole('group', { name: 'Example incident, simulated' });
+    await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible();
+  });
+
+  test('the footer offers the newsletter without sending anything, and keeps the MIT line', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('heading', { name: 'Stay in the loop' })).toBeVisible();
+    await footer.getByLabel('Your email').fill('reader@example.test');
+    await footer.getByRole('button', { name: 'Subscribe' }).click();
+    await expect(footer.getByText('Sign-up is not connected yet, so nothing was sent or saved.')).toBeVisible();
+    await expect(footer).toContainText('Open source under the MIT licence.');
+    for (const column of ['Product', 'Field notes', 'Open source', 'Account and support']) {
+      await expect(footer.getByRole('heading', { name: column, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('heading', { name: 'Run it yourself' })).toBeAttached();
+  });
+
   test('on a phone the header keeps Sign in and puts the section links in a menu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -203,18 +331,18 @@ test.describe('landing page', () => {
 
     const toggle = header.getByRole('button', { name: 'Open menu' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(header.getByRole('button', { name: 'How it works' })).toHaveCount(0);
+    await expect(header.getByRole('button', { name: 'Overview' })).toHaveCount(0);
     await toggle.click();
     const close = header.getByRole('button', { name: 'Close menu' });
     await expect(close).toHaveAttribute('aria-expanded', 'true');
     await expect(close).toHaveAttribute('aria-controls', /.+/);
-    await expect(header.getByRole('button', { name: 'How it works' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Overview' })).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
     // Escape closes the menu and puts focus back on its button.
     await page.keyboard.press('Escape');
     await expect(header.getByRole('button', { name: 'Open menu' })).toBeFocused();
-    await expect(header.getByRole('button', { name: 'How it works' })).toHaveCount(0);
+    await expect(header.getByRole('button', { name: 'Overview' })).toHaveCount(0);
 
     // Choosing a link closes it too.
     await header.getByRole('button', { name: 'Open menu' }).click();

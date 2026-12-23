@@ -3,7 +3,7 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
-import { pageVariants } from '../motion';
+import { publicPageVariants } from '../motion';
 import { useRoute, viewKey } from '../router';
 import { enterView } from '../workbench/enterView';
 
@@ -15,7 +15,7 @@ import { enterView } from '../workbench/enterView';
 export function PageEnter({ children }: { children: ReactNode }) {
   const name = viewKey(useRoute());
   return (
-    <motion.div ref={enterView(name)} variants={pageVariants} initial="initial" animate="animate">
+    <motion.div ref={enterView(name)} variants={publicPageVariants} initial="initial" animate="animate">
       {children}
     </motion.div>
   );

@@ -23,9 +23,9 @@ import { cx } from '../ui/cx';
 import { ReceiptTable } from '../ui/ReceiptTable';
 import { StatusPill } from '../ui/StatusPill';
 import type { PillTone } from '../ui/StatusPill';
-import { SIM_INCIDENT_ID, SampleReceipt } from './SampleReceipt';
+import { SIM_INCIDENT_ID, SIM_PLAN_DIGEST, SampleReceipt } from './SampleReceipt';
 
-type Phase =
+export type Phase =
   | 'failing'
   | 'investigating'
   | 'awaiting'
@@ -34,11 +34,12 @@ type Phase =
   | 'replaying'
   | 'recovered'
   | 'rejected'
-  | 'expired';
+  | 'expired'
+  | 'refused';
 
 const REQUESTS = ['invoice-a', 'invoice-b', 'invoice-c'];
 
-const EVIDENCE = [
+export const EVIDENCE = [
   { source: 'Error log', finding: 'Access denied writing to results-quarantine' },
   { source: 'Deployment', finding: 'Alias “live” moved from version 6 to version 7' },
   { source: 'Configuration', finding: 'RESULTS_TABLE changed in version 7' },
@@ -56,7 +57,7 @@ const STAGES: { label: string; phases: Phase[] }[] = [
   { label: 'Detect', phases: ['failing'] },
   { label: 'Investigate', phases: ['investigating'] },
   { label: 'Decide', phases: ['awaiting'] },
-  { label: 'Verify', phases: ['applying', 'canary', 'replaying', 'recovered', 'rejected', 'expired'] },
+  { label: 'Verify', phases: ['applying', 'canary', 'replaying', 'recovered', 'rejected', 'expired', 'refused'] },
 ];
 
 const STATUS: Record<Phase, { label: string; tone: PillTone }> = {
@@ -68,7 +69,8 @@ const STATUS: Record<Phase, { label: string; tone: PillTone }> = {
   replaying: { label: 'Replaying requests', tone: 'progress' },
   recovered: { label: 'Receipt generated', tone: 'recovered' },
   rejected: { label: 'Rejected', tone: 'neutral' },
-  expired: { label: 'Expired', tone: 'neutral' },
+  expired: { label: 'Expired', tone: 'awaiting' },
+  refused: { label: 'Refused', tone: 'attention' },
 };
 
 /** Read out by screen readers when the step changes; the panels themselves swap silently. */
@@ -82,9 +84,10 @@ const ANNOUNCEMENT: Record<Phase, string> = {
   recovered: 'Recovered. 3 of 3 requests completed, none unresolved.',
   rejected: 'Rejected. Nothing was changed.',
   expired: 'The plan expired. Nothing was changed.',
+  refused: 'The approval was refused because the plan had expired. Nothing was changed.',
 };
 
-const OUTCOME: Record<'recovered' | 'rejected' | 'expired', { label: string; result: string; detail: string }> = {
+const OUTCOME: Record<'recovered' | 'rejected' | 'expired' | 'refused', { label: string; result: string; detail: string }> = {
   recovered: {
     label: 'Receipt generated',
     result: 'Recovered. 3 of 3 requests completed, none unresolved.',
@@ -100,7 +103,36 @@ const OUTCOME: Record<'recovered' | 'rejected' | 'expired', { label: string; res
     result: 'Nobody decided in ten minutes. Nothing was changed.',
     detail: 'An approval is only good for the evidence it was based on, so an old plan cannot be approved late.',
   },
+  refused: {
+    label: 'Approval refused',
+    result: 'Refused: the plan had expired. Nothing was changed.',
+    detail: 'The approval arrived after the ten-minute lifetime, so it was refused before anything was touched. Investigate again to get a fresh plan.',
+  },
 };
+
+/** What the state switcher can jump to. Each one is a state the real product reaches. */
+export const SHOWCASE = [
+  { key: 'processing', label: 'Processing' },
+  { key: 'awaiting', label: 'Awaiting approval' },
+  { key: 'expired', label: 'Expired' },
+  { key: 'refused', label: 'Refused' },
+] as const;
+type Showcase = (typeof SHOWCASE)[number]['key'];
+
+function showcaseOf(phase: Phase): Showcase | null {
+  if (phase === 'failing' || phase === 'investigating') return 'processing';
+  if (phase === 'awaiting' || phase === 'expired' || phase === 'refused') return phase;
+  return null;
+}
+
+export interface SimulationState {
+  phase: Phase;
+  secondsLeft: number;
+  /** How many of the three requests have failed so far. */
+  failed: number;
+  /** How many evidence findings have been collected so far. */
+  evidence: number;
+}
 
 const PLAN_LIFETIME_SECONDS = 600;
 
@@ -135,7 +167,11 @@ function RequestTable({ state, replaying }: { state: (index: number) => RequestS
   );
 }
 
-export function IncidentSimulation() {
+/** Sent on window by the landing page's "Watch the demo" button: play the example from the first failure. */
+export const PLAY_DEMO_EVENT = 'incidentpilot:play-demo';
+
+/** `onStateChange` lets a surrounding frame (the landing preview) show the same state as the simulation. */
+export function IncidentSimulation({ onStateChange }: { onStateChange?: (state: SimulationState) => void } = {}) {
   const container = useRef<HTMLDivElement>(null);
   const inView = useInView(container, { once: true, amount: 0.4 });
   const reduceMotion = usePrefersReducedMotion();
@@ -146,11 +182,17 @@ export function IncidentSimulation() {
     if (inView) setStarted(true);
   }, [inView]);
 
-  const [phase, setPhase] = useState<Phase>('failing');
-  const [failed, setFailed] = useState(0);
-  const [evidence, setEvidence] = useState(0);
+  // The preview opens on the decision, the one frame that carries the point and in which every
+  // figure agrees. "Processing" in the switcher, or Reset, plays the incident from the first failure.
+  const [phase, setPhase] = useState<Phase>('awaiting');
+  const [failed, setFailed] = useState(REQUESTS.length);
+  const [evidence, setEvidence] = useState(EVIDENCE.length);
   const [secondsLeft, setSecondsLeft] = useState(PLAN_LIFETIME_SECONDS);
   const [receiptOpen, setReceiptOpen] = useState(false);
+
+  useEffect(() => {
+    onStateChange?.({ phase, secondsLeft, failed, evidence });
+  }, [onStateChange, phase, secondsLeft, failed, evidence]);
 
   // With reduced motion there is no timed build-up: open on the decision,
   // which is the one frame that carries the point.
@@ -189,10 +231,11 @@ export function IncidentSimulation() {
   }, [started, reduceMotion, phase, failed, evidence]);
 
   useEffect(() => {
-    if (phase !== 'awaiting') return undefined;
+    // The clock only runs once the visitor can see it.
+    if (phase !== 'awaiting' || !started) return undefined;
     const timer = window.setInterval(() => setSecondsLeft((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [phase, started]);
 
   // Left alone for the full ten minutes, the plan expires, as a real one does.
   useEffect(() => {
@@ -233,6 +276,62 @@ export function IncidentSimulation() {
     setPhase('failing');
   };
 
+  /** Jump straight to a state, so a visitor need not wait ten minutes to see an expiry. */
+  const show = (key: Showcase) => {
+    setStarted(true);
+    setReceiptOpen(false);
+    if (key === 'processing') {
+      setFailed(0);
+      setEvidence(0);
+      setSecondsLeft(PLAN_LIFETIME_SECONDS);
+      // With reduced motion there is no build-up to watch, so show the evidence being read.
+      if (reduceMotion) {
+        setFailed(REQUESTS.length);
+        setEvidence(EVIDENCE.length);
+        setPhase('investigating');
+      } else {
+        setPhase('failing');
+      }
+      return;
+    }
+    setFailed(REQUESTS.length);
+    setEvidence(EVIDENCE.length);
+    setSecondsLeft(key === 'awaiting' ? PLAN_LIFETIME_SECONDS : 0);
+    setPhase(key);
+  };
+  // "Watch the demo" in the hero plays the incident from the first failure.
+  const showRef = useRef(show);
+  const reduceMotionRef = useRef(reduceMotion);
+  useEffect(() => {
+    showRef.current = show;
+    reduceMotionRef.current = reduceMotion;
+  });
+  useEffect(() => {
+    // With reduced motion there is no build-up to watch, so open on the plan instead.
+    const play = () => showRef.current(reduceMotionRef.current ? 'awaiting' : 'processing');
+    window.addEventListener(PLAY_DEMO_EVENT, play);
+    return () => window.removeEventListener(PLAY_DEMO_EVENT, play);
+  }, []);
+
+  const current = showcaseOf(phase);
+  const hasPlan = phase !== 'failing' && phase !== 'investigating';
+  const idNode = (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <code className="font-mono text-xs text-ink-muted" translate="no">
+        {SIM_INCIDENT_ID}
+      </code>
+      {hasPlan && (
+        <span
+          className="rounded-full border border-line bg-subtle px-2 py-0.5 font-mono text-[11px] text-ink-muted"
+          title={`Plan fingerprint ${SIM_PLAN_DIGEST}`}
+        >
+          <span className="sr-only">Plan fingerprint </span>
+          {SIM_PLAN_DIGEST.slice(0, 15)}…
+        </span>
+      )}
+    </span>
+  );
+
   const stageIndex = STAGES.findIndex((stage) => stage.phases.includes(phase));
   const status = STATUS[phase];
   const recoveryStep = RECOVERY.findIndex((item) => item.phase === phase);
@@ -248,6 +347,25 @@ export function IncidentSimulation() {
       <p className="sr-only" role="status">
         {started || reduceMotion ? ANNOUNCEMENT[phase] : ''}
       </p>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span id="sim-switcher-label" className="text-xs font-medium text-ink-muted">
+          Show a state
+        </span>
+        <div role="group" aria-labelledby="sim-switcher-label" className="flex flex-wrap gap-1.5">
+          {SHOWCASE.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={current === item.key}
+              onClick={() => show(item.key)}
+              className="cursor-pointer rounded-control border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted hover:border-line-strong hover:text-ink aria-pressed:border-brand-line aria-pressed:bg-brand-soft aria-pressed:text-brand-strong"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <ol className="m-0 grid list-none grid-cols-4 gap-2 p-0" aria-label="Progress">
         {STAGES.map((stage, index) => (
@@ -282,6 +400,7 @@ export function IncidentSimulation() {
                 example
                 headingLevel="h2"
                 incidentId={SIM_INCIDENT_ID}
+                idNode={idNode}
                 title="Document processor is failing after version 7"
                 summary="Cause: version 7 writes to a table the service cannot access. Permissions did not change."
                 evidence={EVIDENCE.map((item) => ({ label: item.source, value: item.finding }))}
@@ -314,7 +433,7 @@ export function IncidentSimulation() {
               animate="animate"
               exit="exit"
             >
-              <ApprovalCardHeader incidentId={SIM_INCIDENT_ID} status={{ tone: status.tone, label: status.label }} example />
+              <ApprovalCardHeader incidentId={SIM_INCIDENT_ID} idNode={idNode} status={{ tone: status.tone, label: status.label }} example />
               <div className="flex flex-col gap-4 px-4 py-4">
                 <h2 className="text-base font-semibold text-ink">Document processor is failing after version 7</h2>
                 <RequestTable state={requestState} replaying={requestsReplaying} />
@@ -374,7 +493,7 @@ export function IncidentSimulation() {
                   </div>
                 )}
 
-                {(panel === 'recovered' || panel === 'rejected' || panel === 'expired') && (
+                {(panel === 'recovered' || panel === 'rejected' || panel === 'expired' || panel === 'refused') && (
                   <div>
                     <p className="m-0 mb-1.5 text-xs font-medium text-ink-muted">{OUTCOME[panel].label}</p>
                     <p className="m-0 text-sm font-semibold text-ink">{OUTCOME[panel].result}</p>

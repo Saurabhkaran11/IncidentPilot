@@ -114,7 +114,18 @@ function Cell({ item, loading }: { item: KpiItem; loading: boolean }) {
  * tabular numerals, and one line of context. A figure with no data behind it
  * shows a dash and says why in the context line; nothing here is estimated.
  */
-export function KpiStrip({ items, loading = false, className }: { items: KpiItem[]; loading?: boolean; className?: string }) {
+export function KpiStrip({
+  items,
+  loading = false,
+  className,
+  label,
+}: {
+  items: KpiItem[];
+  loading?: boolean;
+  className?: string;
+  /** Names the list for assistive technology when a page has more than one strip of figures. */
+  label?: string;
+}) {
   return (
     <ul
       className={cx(
@@ -122,6 +133,7 @@ export function KpiStrip({ items, loading = false, className }: { items: KpiItem
         className,
       )}
       aria-busy={loading || undefined}
+      aria-label={label}
     >
       {items.map((item) => (
         <Cell key={item.key} item={item} loading={loading} />

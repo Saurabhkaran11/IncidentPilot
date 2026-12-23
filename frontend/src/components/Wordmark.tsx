@@ -14,7 +14,8 @@ export function Wordmark({ href }: { href: string }) {
         <path d="M19 10h8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
         <rect x="11" y="3" width="6" height="14" rx="1.6" className="fill-brand" />
       </svg>
-      <span>IncidentPilot</span>
+      {/* On the narrowest phones the mark alone carries the brand; the link keeps its name. */}
+      <span className="max-[379px]:sr-only">IncidentPilot</span>
     </a>
   );
 }

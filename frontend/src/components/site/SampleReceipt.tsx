@@ -16,6 +16,8 @@ import { StatusPill } from '../ui/StatusPill';
  */
 /** The incident the landing page's simulation is about; the receipt below belongs to it. */
 export const SIM_INCIDENT_ID = 'inc_3X8PZ6WD0B';
+/** The approved plan's fingerprint in the sample; the landing preview shows its first characters. */
+export const SIM_PLAN_DIGEST = 'sha256:32ab911c3d8eb3f72f319d19ca7168593e4571238ce7cabdb01ed5abf8c9da42';
 
 const RECEIPT = {
   schema_version: '1.0',
@@ -27,7 +29,7 @@ const RECEIPT = {
   approval: {
     approval_id: 'apr_1T9DK3M8QS',
     approved_by: 'you',
-    plan_digest: 'sha256:32ab911c3d8eb3f72f319d19ca7168593e4571238ce7cabdb01ed5abf8c9da42',
+    plan_digest: SIM_PLAN_DIGEST,
   },
   applied_version: '6',
   verification: [
