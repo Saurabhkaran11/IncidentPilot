@@ -160,10 +160,10 @@ function EvidenceCard({ group }: { group: Evidence[] }) {
   return (
     <article className="evidence-card">
       <header>
-        <h4>
+        <h3>
           {sourceLabel(primary.source_type)}
           {rest.length > 0 && <span className="state-blurb"> · {group.length} snapshots</span>}
-        </h4>
+        </h3>
         <span className="observed-tag">Observed</span>
       </header>
       <EvidenceBody evidence={primary} />
@@ -222,7 +222,7 @@ export function EvidenceSection({
   return (
     <section className="section" aria-labelledby="evidence-heading">
       <header>
-        <h3 id="evidence-heading">Evidence</h3>
+        <h2 id="evidence-heading">Evidence</h2>
       </header>
       <div className="section-body">
         {!diagnosis && (
@@ -273,7 +273,7 @@ export function EvidenceSection({
                   return (
                     <article className="evidence-card unavailable" key={id}>
                       <header>
-                        <h4>Evidence unavailable</h4>
+                        <h3>Evidence unavailable</h3>
                         <span className="observed-tag">{id}</span>
                       </header>
                       <p>{slot.error.message}</p>

@@ -232,11 +232,11 @@
 }
 
 /* Sections a jump lands on: the heading takes focus without a box around the page. */
-.app .workbench .section h3[tabindex='-1']:focus {
+.app .workbench .section h2[tabindex='-1']:focus {
   outline: none;
 }
 
-.app .workbench .section h3[tabindex='-1']:focus-visible {
+.app .workbench .section h2[tabindex='-1']:focus-visible {
   outline: 2px solid var(--console-primary, var(--sem-blue));
   outline-offset: 4px;
   border-radius: 4px;
@@ -540,6 +540,6 @@
   outline-offset: 1px;
 }
 
-.app .workbench .pane-center .section h3[id] {
+.app .workbench .pane-center .section h2[id] {
   scroll-margin-top: 64px;
 }

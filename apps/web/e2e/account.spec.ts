@@ -818,6 +818,39 @@ test.describe('dashboard', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Recovery receipt' })).toBeVisible();
   });
 
+  test('incident detail headings step down one level at a time under the h1', async ({ page }) => {
+    await createAccount(page);
+    await page.goto(`/app/incidents/${RECOVERED_ID}`);
+    await expect(page.getByRole('heading', { level: 2, name: 'Impact' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Evidence' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Recovery receipt' })).toBeVisible();
+    const levels = await page
+      .locator('.pane-center')
+      .evaluate((pane) =>
+        [...pane.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+          .filter((h) => h.getBoundingClientRect().width > 0)
+          .map((h) => Number(h.tagName[1])),
+      );
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i++) expect(levels[i]).toBeLessThanOrEqual(levels[i - 1] + 1);
+
+    // Filter chips use the control radius, not a pill.
+    const chip = page.getByRole('group', { name: 'Filter incidents by status' }).getByRole('button').first();
+    if (await chip.isVisible()) expect(await chip.evaluate((n) => getComputedStyle(n).borderRadius)).toBe('6px');
+  });
+
+  test('the handoff steps sit on one line when they fit and stack when they do not', async ({ page }) => {
+    await createAccount(page);
+    const direction = () => page.locator('.handoff-track').evaluate((n) => getComputedStyle(n).flexDirection);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/app/agents');
+    await expect(page.getByRole('heading', { name: 'Handoffs' })).toBeVisible();
+    expect(await direction()).toBe('row');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(direction).toBe('column');
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+
   test('a receipt for an incident the API does not know, or an invalid id, says so', async ({ page }) => {
     await createAccount(page);
     await page.goto('/app/incidents/inc_unknown0000000000/receipt');

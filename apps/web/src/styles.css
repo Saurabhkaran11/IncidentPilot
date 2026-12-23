@@ -535,7 +535,7 @@ a,
   background: var(--sunken);
 }
 
-.section > header h3 {
+.section > header :is(h2, h3) {
   font-size: var(--fs-sm);
   letter-spacing: 0.01em;
 }
@@ -869,8 +869,12 @@ a,
   margin-bottom: 6px;
 }
 
-.evidence-card h4 {
+/* A card title inside a section: body face, not the display face of h1-h3. */
+.evidence-card :is(h3, h4) {
+  font-family: inherit;
   font-size: var(--fs-sm);
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 
 .evidence-facts {
@@ -1182,8 +1186,12 @@ details.raw pre {
   min-width: 0;
 }
 
-.alert h4 {
+/* An alert title reads as body text at whatever heading level the page needs. */
+.alert :is(h2, h3, h4) {
+  font-family: inherit;
   font-size: var(--fs-sm);
+  letter-spacing: normal;
+  line-height: 1.5;
   margin-bottom: 3px;
 }
 

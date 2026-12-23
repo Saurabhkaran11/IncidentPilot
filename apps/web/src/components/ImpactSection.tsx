@@ -13,7 +13,7 @@ export function ImpactSection({ incident }: { incident: Incident }) {
   return (
     <section className="section" aria-labelledby="impact-heading">
       <header>
-        <h3 id="impact-heading">Impact</h3>
+        <h2 id="impact-heading">Impact</h2>
       </header>
       <div className="section-body">
         <p className="impact-headline">

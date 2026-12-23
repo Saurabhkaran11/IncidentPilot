@@ -102,13 +102,13 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
   return (
     <section className={embedded ? 'section embedded' : 'section'} aria-labelledby="decision-heading">
       <header>
-        <h3 id="decision-heading">Decision</h3>
+        <h2 id="decision-heading">Decision</h2>
       </header>
       <div className="section-body">
         {refusal && (
           <div role="alert" className="mb-4 rounded-card border border-red-line bg-red-soft">
             <ul className="m-0 list-none p-0">
-              <RefusalRow item={refusalFor(refusal)} headingLevel="h4" />
+              <RefusalRow item={refusalFor(refusal)} headingLevel="h3" />
             </ul>
             <div className="border-t border-red-line px-4 py-2.5">
               <Button
@@ -128,7 +128,7 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
           <div className="alert" role="status">
             <span aria-hidden="true">⊘</span>
             <div className="body">
-              <h4>Plan rejected</h4>
+              <h3>Plan rejected</h3>
               <p>An operator rejected this plan. Nothing was changed in the environment.</p>
             </div>
           </div>
@@ -138,7 +138,7 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
           <div className="alert warn" role="status">
             <span aria-hidden="true">?</span>
             <div className="body">
-              <h4>Needs information</h4>
+              <h3>Needs information</h3>
               <p>
                 The evidence did not support a bounded action, so no plan was prepared. The missing
                 evidence is listed below.
@@ -185,7 +185,7 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
           <div className="alert error" role="alert">
             <span aria-hidden="true">!</span>
             <div className="body">
-              <h4>Could not load the plan</h4>
+              <h3>Could not load the plan</h3>
               <p>{planError.message}</p>
             </div>
           </div>
@@ -253,7 +253,7 @@ export function DecisionSection({ incident, onChanged, embedded = false }: Props
               <div className="alert warn" role="alert">
                 <span aria-hidden="true">!</span>
                 <div className="body">
-                  <h4>Plan expired</h4>
+                  <h3>Plan expired</h3>
                   <p>An expired plan cannot be approved. Run a new investigation to prepare a fresh one.</p>
                   <Button size="sm" onClick={() => void reinvestigate()} disabled={submitting !== null}>
                     Re-investigate

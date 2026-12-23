@@ -3305,6 +3305,33 @@ button.tile:active {
   background-image: repeating-linear-gradient(90deg, var(--dash-hairline-strong) 0 6px, transparent 6px 10px);
 }
 
+/* When the five steps no longer fit on one line, stack them so no connector
+   is left hanging at the end of a wrapped row. Keyed to the card's own width,
+   because the sidebar changes the space available at any window size. */
+.handoff {
+  container-type: inline-size;
+}
+
+@container (max-width: 700px) {
+  .handoff-track {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .handoff-track li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .handoff-edge {
+    width: 2px;
+    height: 12px;
+    margin-left: 22px;
+    background-image: repeating-linear-gradient(180deg, var(--dash-hairline-strong) 0 4px, transparent 4px 7px);
+  }
+}
+
 .agent-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

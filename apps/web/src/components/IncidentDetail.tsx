@@ -68,7 +68,7 @@ export function IncidentDetail({
       <div className="alert error" role="alert">
         <span aria-hidden="true">!</span>
         <div className="body">
-          <h4>Could not load this incident</h4>
+          <h2>Could not load this incident</h2>
           <p>{error.message}</p>
           <button type="button" className="button small" onClick={onChanged}>
             Try again
@@ -118,7 +118,7 @@ export function IncidentDetail({
               <div className="alert info">
                 <span className="spinner" aria-hidden="true" />
                 <div className="body">
-                  <h4>{meta.label}</h4>
+                  <h2>{meta.label}</h2>
                   <p>{meta.blurb}</p>
                 </div>
               </div>
@@ -143,7 +143,7 @@ export function IncidentDetail({
       <ImpactSection incident={incident} />
       <EvidenceSection incidentId={incident.incident_id} diagnosis={incident.diagnosis} />
       <DecisionSection incident={incident} onChanged={onChanged} />
-      <ReceiptSection incident={incident} />
+      <ReceiptSection incident={incident} headingLevel="h2" />
       {receiptExpected(incident) && (
         <p>
           <a href={paths.receipt(incident.incident_id)}>Open receipt page</a>

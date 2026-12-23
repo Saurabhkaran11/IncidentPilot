@@ -110,7 +110,7 @@
   min-height: 30px;
   padding: 0 6px 0 11px;
   border: 1px solid var(--glass-border, var(--dash-hairline));
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--glass-chip, var(--dash-surface));
   color: var(--dash-text, var(--text));
   font: inherit;
@@ -141,7 +141,7 @@
 .filter-pill-count {
   min-width: 20px;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   font-variant-numeric: tabular-nums;
   text-align: center;
