@@ -167,7 +167,7 @@ function RequestTable({ state, replaying }: { state: (index: number) => RequestS
   );
 }
 
-/** Sent on window by the landing page's "Watch the demo" button: play the example from the first failure. */
+/** Sent on window by the landing page's "Play the example" button: play the example from the first failure. */
 export const PLAY_DEMO_EVENT = 'incidentpilot:play-demo';
 
 /** `onStateChange` lets a surrounding frame (the landing preview) show the same state as the simulation. */
@@ -299,7 +299,7 @@ export function IncidentSimulation({ onStateChange }: { onStateChange?: (state: 
     setSecondsLeft(key === 'awaiting' ? PLAN_LIFETIME_SECONDS : 0);
     setPhase(key);
   };
-  // "Watch the demo" in the hero plays the incident from the first failure.
+  // "Play the example" on the landing page plays the incident from the first failure.
   const showRef = useRef(show);
   const reduceMotionRef = useRef(reduceMotion);
   useEffect(() => {
@@ -322,7 +322,7 @@ export function IncidentSimulation({ onStateChange }: { onStateChange?: (state: 
       </code>
       {hasPlan && (
         <span
-          className="rounded-full border border-line bg-subtle px-2 py-0.5 font-mono text-[11px] text-ink-muted"
+          className="rounded-control border border-line bg-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-muted"
           title={`Plan fingerprint ${SIM_PLAN_DIGEST}`}
         >
           <span className="sr-only">Plan fingerprint </span>
@@ -398,7 +398,7 @@ export function IncidentSimulation({ onStateChange }: { onStateChange?: (state: 
             <motion.div key="awaiting" variants={itemVariants} initial="initial" animate="animate" exit="exit">
               <ApprovalCard
                 example
-                headingLevel="h2"
+                headingLevel="h3"
                 incidentId={SIM_INCIDENT_ID}
                 idNode={idNode}
                 title="Document processor is failing after version 7"
@@ -435,7 +435,7 @@ export function IncidentSimulation({ onStateChange }: { onStateChange?: (state: 
             >
               <ApprovalCardHeader incidentId={SIM_INCIDENT_ID} idNode={idNode} status={{ tone: status.tone, label: status.label }} example />
               <div className="flex flex-col gap-4 px-4 py-4">
-                <h2 className="text-base font-semibold text-ink">Document processor is failing after version 7</h2>
+                <h3 className="text-base font-semibold text-ink">Document processor is failing after version 7</h3>
                 <RequestTable state={requestState} replaying={requestsReplaying} />
 
                 {panel === 'evidence' && (

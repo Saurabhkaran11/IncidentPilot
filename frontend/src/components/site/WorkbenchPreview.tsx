@@ -158,7 +158,7 @@ function FrameChrome() {
           <span
             key={view}
             className={cx(
-              'shrink-0 rounded-full px-2.5 py-1',
+              'shrink-0 rounded-control px-2.5 py-1',
               view === 'Incidents' ? 'bg-subtle text-ink' : 'text-ink-muted',
               view === 'Receipts' || view === 'Approvals' ? 'hidden md:inline' : '',
             )}
@@ -171,7 +171,7 @@ function FrameChrome() {
         <Search size={13} />
         Search incidents
       </span>
-      <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-subtle px-2.5 py-1 text-xs font-medium text-ink-muted lg:ml-0">
+      <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-control border border-line bg-subtle px-2 py-0.5 text-xs font-medium text-ink-muted lg:ml-0">
         <FlaskConical size={13} />
         Example incident · Simulated
       </span>
@@ -325,11 +325,8 @@ export function WorkbenchPreview() {
   const onStateChange = useCallback((next: SimulationState) => setState(next), []);
 
   return (
-    <div
-      // The frame fades into the page at the bottom. The fade covers only the
-      // empty padding under the content, never a control.
-      className="overflow-hidden rounded-t-card border border-b-0 border-line-strong bg-canvas pb-12 shadow-raised [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]"
-    >
+    // A flat frame: a hairline edge, no shadow and no fade.
+    <div className="overflow-hidden rounded-card border border-line-strong bg-canvas">
       <FrameChrome />
       <div className="flex flex-col gap-4 p-3 sm:p-5">
         <KpiStrip items={figures(state)} className="shadow-none" label="Example incident figures" />

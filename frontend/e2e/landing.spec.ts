@@ -1,13 +1,67 @@
 import { expect, test } from '@playwright/test';
 
-import { hasHorizontalOverflow } from './api-stub';
+import { createAccount, hasHorizontalOverflow, stubApi } from './api-stub';
 
 test.describe('landing page', () => {
-  test('explains the product and offers account creation', async ({ page }) => {
+  test('the opening is one sentence with an inline example and one main action', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The agent finds the cause. You approve the fix.');
-    await expect(page.getByRole('link', { name: 'Create account' }).first()).toHaveAttribute('href', '/signup');
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1.locator('[data-inline-example]')).toContainText(/v\d+\s*→\s*v\d+/);
+    const main = page.locator('#opening').getByRole('link', { name: 'Connect your product' });
+    await expect(main).toHaveAttribute('href', '/signup?next=%2Fapp%2Fconnect');
+    // One main action in the opening: the other links there are quiet text links.
+    await expect(page.locator('#opening').getByRole('link', { name: 'Connect your product' })).toHaveCount(1);
+    // The example beside the sentence says it is simulated.
+    await expect(page.locator('#opening')).toContainText('Simulated');
     expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+
+  test('the page has its ten sections in order', async ({ page }) => {
+    await page.goto('/');
+    const ids = await page.locator('main > section[id]').evaluateAll((s) => s.map((n) => n.id));
+    expect(ids).toEqual(['opening', 'example', 'how-it-works', 'refusals', 'connect', 'security', 'receipt', 'setup', 'status', 'faq']);
+    // Every section is a labelled region with its own heading, one h1 on the page.
+    for (const id of ids) {
+      await expect(page.locator(`#${id}`)).toHaveAttribute('aria-labelledby', /.+/);
+    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  });
+
+  test('the page makes no claim the product cannot back', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('body')).not.toContainText(/SOC ?2|ISO 27001|uptime|SLA|trusted by|\$\d/i);
+    await expect(page.locator('#connect')).toContainText('AWS Lambda');
+    await expect(page.locator('#setup')).toContainText(/can.t connect.*yet|not connected yet/i);
+    // The investigator is rules-based in the example and is never described as thinking.
+    await expect(page.locator('main')).not.toContainText(/AI (thinks|decides)|the model thinks/i);
+  });
+
+  test('no eyebrow chips, numbering or card trios', async ({ page }) => {
+    await page.goto('/');
+    const upperMono = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((n) => {
+      const s = getComputedStyle(n); return s.textTransform === 'uppercase' && /mono/i.test(s.fontFamily);
+    }).length);
+    expect(upperMono).toBe(0);
+    // Standalone step numbers ("01", "02.") are gone. Scoped to whole-element text so that
+    // times and IDs in the example (a countdown such as 9:05) do not count as numbering.
+    const numbered = await page.locator('main *').evaluateAll((nodes) =>
+      nodes.filter((n) => /^0[1-9]\.?$/.test((n.textContent ?? '').trim())).length,
+    );
+    expect(numbered).toBe(0);
+    // Nothing sits above the headline: the h1 is the first thing in the opening.
+    const beforeHeading = await page.locator('#opening').evaluate((section) => {
+      const h1 = section.querySelector('h1');
+      const all = [...section.querySelectorAll('*')];
+      return all.slice(0, all.indexOf(h1 as Element)).filter((n) => (n.textContent ?? '').trim() && !n.contains(h1)).length;
+    });
+    expect(beforeHeading).toBe(0);
+  });
+
+  test('signed in, the main action goes straight to Connect your product', async ({ page }) => {
+    await stubApi(page);
+    await createAccount(page);
+    await page.goto('/');
+    await expect(page.locator('#opening').getByRole('link', { name: 'Connect your product' })).toHaveAttribute('href', '/app/connect');
   });
 
   test('the simulation waits for approval, then recovers', async ({ page }) => {
@@ -133,7 +187,7 @@ test.describe('landing page', () => {
 
   test('keyboard focus is visible on the primary buttons', async ({ page }) => {
     await page.goto('/');
-    const cta = page.getByRole('link', { name: 'Create account' }).first();
+    const cta = page.locator('#opening').getByRole('link', { name: 'Connect your product' });
     await cta.focus();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
@@ -253,19 +307,57 @@ test.describe('landing page', () => {
     await expect(list.getByRole('listitem')).toHaveCount(7);
   });
 
-  test('the three value columns and the questions are readable', async ({ page }) => {
+  test('each recovery step names who acts and what it may touch', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 3, name: 'Approve one plan' })).toBeVisible();
-
-    const question = page.getByText('What can the agent change?');
-    await question.click();
-    await expect(page.getByText('The investigator has five tools and all of them only read.')).toBeVisible();
+    const steps = page.getByRole('list', { name: 'Recovery steps' }).getByRole('listitem');
+    await expect(steps).toHaveCount(5);
+    await expect(steps.locator('h3')).toHaveText(['Detect', 'Investigate', 'Approve', 'Recover', 'Receipt']);
+    for (const step of await steps.all()) {
+      await expect(step).toContainText('Who acts');
+      await expect(step).toContainText('May touch');
+    }
+    await expect(steps.nth(1)).toContainText('Cannot change anything');
   });
 
-  test('field notes open from the home page and link to each other', async ({ page }) => {
+  test('the questions open and answer what it can change', async ({ page }) => {
     await page.goto('/');
-    // The footer links to the same note, so pick the card in the Field notes section.
-    await page.getByRole('article').getByRole('link', { name: 'What a ten-minute expiry buys you' }).click();
+    const faq = page.locator('#faq');
+    for (const q of ['Where does our data stay?', 'What can IncidentPilot change in our account?', 'What happens when a check fails?']) {
+      await expect(faq.getByText(q)).toBeVisible();
+    }
+    await faq.getByText('What can IncidentPilot change in our account?').click();
+    await expect(faq.getByText('The investigator has five tools and all of them only read.')).toBeVisible();
+  });
+
+  test('connect, security, receipt and setup sections state what exists today', async ({ page }) => {
+    await page.goto('/');
+    const connect = page.locator('#connect');
+    for (const item of ['AWS Lambda function behind an alias', 'DynamoDB results table', 'CloudWatch Logs', 'document-alias-rollback-v1']) {
+      await expect(connect).toContainText(item);
+    }
+    const security = page.locator('#security');
+    await expect(security.getByRole('heading', { level: 3 })).toHaveText(['Investigator: read only', 'Executor: one alias', 'Approval: bound to a plan digest']);
+    await expect(security.getByRole('link', { name: /Read the permission design/ })).toHaveAttribute('href', /docs\/permissions\.md$/);
+
+    // The receipt shows a request that did not recover, and says the sample is simulated.
+    const receipt = page.locator('#receipt');
+    await expect(receipt).toContainText('Simulated');
+    await expect(receipt.getByText('Still failing', { exact: true })).toBeVisible();
+    const json = JSON.parse((await receipt.getByLabel('Sample receipt as JSON').textContent()) ?? '');
+    expect(json.outcome).toBe('partial');
+    expect(json.unresolved_request_ids).toEqual(['invoice-c']);
+
+    const setup = page.locator('#setup');
+    await expect(setup.getByRole('list', { name: 'Setup steps' }).getByRole('listitem')).toHaveCount(6);
+    await expect(setup).toContainText('Preview');
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+
+  test('field notes open from the questions and link to each other', async ({ page }) => {
+    await page.goto('/');
+    const faq = page.locator('#faq');
+    await faq.getByText('What if we approve a plan late?').click();
+    await faq.getByRole('link', { name: 'Read the field note: What a ten-minute expiry buys you' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('What a ten-minute expiry buys you');
     await expect(page).toHaveTitle('What a ten-minute expiry buys you | IncidentPilot');
     await expect(page.getByRole('heading', { name: 'Three checks before anything changes' })).toBeVisible();
@@ -286,23 +378,23 @@ test.describe('landing page', () => {
     await page.goto('/nope');
     await expect(page.getByRole('heading', { name: 'This page does not exist' })).toBeVisible();
     await page.getByRole('link', { name: 'Go to the home page' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('The agent finds the cause');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('rolls the alias back');
   });
-  test('Watch the demo plays the example from the first failure', async ({ page }) => {
+  test('Play the example runs the incident from the first failure', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Watch the demo' }).click();
+    await page.getByRole('button', { name: 'Play the example' }).click();
     const sim = page.getByRole('group', { name: 'Example incident, simulated' });
     await expect(sim.getByRole('group', { name: 'Show a state' }).getByRole('button', { name: 'Processing' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#demo')).toBeInViewport();
+    await expect(page.locator('#example')).toBeInViewport();
     // It really plays: the plan goes away while the requests fail and the evidence is read, then comes back for a decision.
     await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeHidden();
     await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible({ timeout: 30_000 });
   });
 
-  test('with reduced motion, Watch the demo opens straight on the plan', async ({ page }) => {
+  test('with reduced motion, Play the example opens straight on the plan', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Watch the demo' }).click();
+    await page.getByRole('button', { name: 'Play the example' }).click();
     const sim = page.getByRole('group', { name: 'Example incident, simulated' });
     await expect(sim.getByRole('button', { name: 'Approve plan' })).toBeVisible();
   });
@@ -331,22 +423,23 @@ test.describe('landing page', () => {
 
     const toggle = header.getByRole('button', { name: 'Open menu' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(header.getByRole('button', { name: 'Overview' })).toHaveCount(0);
+    await expect(header.getByRole('button', { name: 'How it works' })).toHaveCount(0);
     await toggle.click();
     const close = header.getByRole('button', { name: 'Close menu' });
     await expect(close).toHaveAttribute('aria-expanded', 'true');
     await expect(close).toHaveAttribute('aria-controls', /.+/);
-    await expect(header.getByRole('button', { name: 'Overview' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'How it works' })).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
     // Escape closes the menu and puts focus back on its button.
     await page.keyboard.press('Escape');
     await expect(header.getByRole('button', { name: 'Open menu' })).toBeFocused();
-    await expect(header.getByRole('button', { name: 'Overview' })).toHaveCount(0);
+    await expect(header.getByRole('button', { name: 'How it works' })).toHaveCount(0);
 
     // Choosing a link closes it too.
     await header.getByRole('button', { name: 'Open menu' }).click();
-    await header.getByRole('button', { name: 'Safeguards' }).click();
+    await header.getByRole('button', { name: 'Security' }).click();
     await expect(header.getByRole('button', { name: 'Open menu' })).toBeVisible();
+    await expect(page.locator('#security')).toBeInViewport();
   });
 });

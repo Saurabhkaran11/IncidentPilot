@@ -16,9 +16,20 @@ export const WRAP = 'mx-auto w-full max-w-[1180px] px-5 sm:px-8';
 export const NAV_LINK =
   'cursor-pointer rounded-control border-0 bg-transparent px-2.5 py-1.5 text-sm font-medium text-ink-muted no-underline hover:bg-subtle hover:text-ink aria-[current=page]:text-ink';
 
-/** Where the main call to action goes depends on whether someone is signed in. */
-export function usePrimaryAction(): { href: string; label: string } {
+/**
+ * Where a call to action goes depends on whether someone is signed in.
+ * `account` (the header's action): create an account, or open the dashboard.
+ * `connect` (the landing page's main action): Connect your product; a visitor
+ * signs up first and is then sent on to the setup.
+ */
+export function usePrimaryAction(intent: 'account' | 'connect' = 'account'): { href: string; label: string } {
   const { account } = useAuth();
+  if (intent === 'connect') {
+    return {
+      href: account ? paths.connect : `${paths.signup}?next=${encodeURIComponent(paths.connect)}`,
+      label: 'Connect your product',
+    };
+  }
   return account
     ? { href: paths.overview, label: 'Open your dashboard' }
     : { href: paths.signup, label: 'Create account' };
@@ -257,9 +268,9 @@ export function SiteFooter() {
           <FooterColumn title="Product">
             <FooterLink href={paths.landing}>Overview</FooterLink>
             <FooterLink href={`${paths.landing}#how-it-works`}>How it works</FooterLink>
-            <FooterLink href={`${paths.landing}#safeguards`}>Safeguards</FooterLink>
+            <FooterLink href={`${paths.landing}#refusals`}>What it refuses to do</FooterLink>
+            <FooterLink href={`${paths.landing}#security`}>Permissions and security</FooterLink>
             <FooterLink href={`${paths.landing}#status`}>Where it stands today</FooterLink>
-            <FooterLink href={`${paths.landing}#run-it`}>Run it yourself</FooterLink>
             <FooterLink href={TODO_LINK}>Changelog</FooterLink>
           </FooterColumn>
           <FooterColumn title="Field notes">

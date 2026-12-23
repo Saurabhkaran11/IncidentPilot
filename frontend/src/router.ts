@@ -89,6 +89,8 @@ export const paths = {
   integrations: '/app/integrations',
   settings: '/app/settings',
   inspector: '/app/inspector',
+  /** The Connect your product setup (a preview). Its route is added with the wizard. */
+  connect: '/app/connect',
   notes: '/notes',
   note: (slug: string) => `/notes/${slug}`,
 } as const;
@@ -141,7 +143,8 @@ function onDocumentClick(event: MouseEvent): void {
   const href = anchor.getAttribute('href') ?? '';
   if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/v1/')) return;
   event.preventDefault();
-  navigate(anchor.pathname + anchor.hash);
+  // Keep the query: links such as /signup?next=... carry where to go afterwards.
+  navigate(anchor.pathname + anchor.search + anchor.hash);
 }
 
 /** Mounted once, in app/providers.tsx. Renders nothing. */

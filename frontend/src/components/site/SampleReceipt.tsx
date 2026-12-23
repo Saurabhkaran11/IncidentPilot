@@ -1,10 +1,11 @@
 import { Check, Copy } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { Button } from '../ui/Button';
 import { ReceiptTable } from '../ui/ReceiptTable';
 import { StatusPill } from '../ui/StatusPill';
+import type { PillTone } from '../ui/StatusPill';
 
 /**
  * ILLUSTRATIVE DATA. The receipt the landing page's simulated incident ends
@@ -47,7 +48,37 @@ const RECEIPT = {
   created_at: '2026-12-21T18:55:41Z',
 };
 
-const SOURCE = JSON.stringify(RECEIPT, null, 2);
+/**
+ * The same incident with a worse ending, for the landing page's receipt
+ * section: the rollback and canary passed, one request had already been
+ * written, and one still failed on replay. The outcome values are the
+ * Receipt schema's own (ReceiptOutcome.PARTIAL, ReceiptRequestOutcome).
+ */
+const PARTIAL_RECEIPT = {
+  ...RECEIPT,
+  receipt_id: 'rcp_8V3N0D5L2G',
+  outcome: 'partial',
+  requests: [
+    { request_id: 'invoice-a', outcome: 'completed', result_id: 'res_A41F7' },
+    { request_id: 'invoice-b', outcome: 'already_completed', result_id: 'res_B92C3' },
+    { request_id: 'invoice-c', outcome: 'still_failed', result_id: null },
+  ],
+  unresolved_request_ids: ['invoice-c'],
+  timing_ms: { rollback: 398, canary: 191, replay: 1022 },
+};
+
+type Variant = 'recovered' | 'partial';
+
+const SOURCES: Record<Variant, string> = {
+  recovered: JSON.stringify(RECEIPT, null, 2),
+  partial: JSON.stringify(PARTIAL_RECEIPT, null, 2),
+};
+
+const REQUEST_OUTCOME: Record<string, { label: string; tone: PillTone }> = {
+  completed: { label: 'Completed', tone: 'recovered' },
+  already_completed: { label: 'Already completed', tone: 'neutral' },
+  still_failed: { label: 'Still failing', tone: 'attention' },
+};
 
 /**
  * A small JSON highlighter: keys, strings, numbers, booleans and null each
@@ -89,9 +120,24 @@ function highlight(source: string): ReactNode[] {
   return out;
 }
 
-const HIGHLIGHTED = highlight(SOURCE);
+const HIGHLIGHTED: Record<Variant, ReactNode[]> = {
+  recovered: highlight(SOURCES.recovered),
+  partial: highlight(SOURCES.partial),
+};
 
-export function SampleReceipt() {
+const TITLE: Record<Variant, string> = {
+  recovered: 'Sample recovery receipt',
+  partial: 'Sample receipt: one request still failing',
+};
+
+/**
+ * `recovered` (the default) is the receipt the simulated incident ends on.
+ * `partial` is the same incident where one request did not recover.
+ */
+export function SampleReceipt({ variant = 'recovered' }: { variant?: Variant } = {}) {
+  const titleId = useId();
+  const SOURCE = SOURCES[variant];
+  const receipt = variant === 'partial' ? PARTIAL_RECEIPT : RECEIPT;
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -107,16 +153,16 @@ export function SampleReceipt() {
   return (
     <section
       className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4"
-      aria-labelledby="sim-receipt-title"
+      aria-labelledby={titleId}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 max-w-prose">
-          <h3 id="sim-receipt-title" className="text-sm font-semibold text-ink">
-            Sample recovery receipt
+          <h3 id={titleId} className="text-sm font-semibold text-ink">
+            {TITLE[variant]}
           </h3>
           <p className="mt-1 mb-0 text-xs text-ink-muted">
-            Fields follow the receipt schema. The approval block, with the plan fingerprint, is joined in for this
-            example; IDs and timings are made up.
+            Simulated. Fields follow the receipt schema. The approval block, with the plan fingerprint, is joined in
+            for this example; IDs and timings are made up.
           </p>
         </div>
         <Button size="sm" onClick={copy} icon={copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}>
@@ -126,7 +172,7 @@ export function SampleReceipt() {
 
       <ReceiptTable
         label="Per-request outcomes"
-        rows={RECEIPT.requests}
+        rows={receipt.requests}
         rowKey={(row) => row.request_id}
         minWidth={420}
         columns={[
@@ -135,15 +181,18 @@ export function SampleReceipt() {
             key: 'outcome',
             header: 'Outcome',
             width: '30%',
-            cell: (row) => <StatusPill tone="recovered">{row.outcome === 'completed' ? 'Completed' : row.outcome}</StatusPill>,
+            cell: (row) => {
+              const outcome = REQUEST_OUTCOME[row.outcome] ?? { label: row.outcome, tone: 'neutral' as const };
+              return <StatusPill tone={outcome.tone}>{outcome.label}</StatusPill>;
+            },
           },
-          { key: 'result', header: 'Result ID', mono: true, cell: (row) => row.result_id },
+          { key: 'result', header: 'Result ID', mono: true, cell: (row) => row.result_id ?? 'None' },
         ]}
       />
 
       <ReceiptTable
         label="Verification checks"
-        rows={RECEIPT.verification}
+        rows={receipt.verification}
         rowKey={(row) => row.check}
         minWidth={520}
         columns={[
@@ -166,7 +215,7 @@ export function SampleReceipt() {
           tabIndex={0}
           aria-label="Sample receipt as JSON"
         >
-          <code>{HIGHLIGHTED}</code>
+          <code>{HIGHLIGHTED[variant]}</code>
         </pre>
       </div>
       {/* aria-live rather than role="status": the card already has one status region. */}
