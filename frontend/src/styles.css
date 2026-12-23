@@ -365,7 +365,7 @@ a,
    one does not reach, and it sits in the base layer so it never beats it. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }

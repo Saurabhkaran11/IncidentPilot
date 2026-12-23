@@ -99,11 +99,10 @@ flowchart TD
 
 ### Top-level files
 
-- **`layout.tsx`**: root HTML layout, fonts, global CSS.
+- **`layout.tsx`**: root HTML layout and global CSS. It loads Figtree (public site and sign-in), Instrument Sans (console) and JetBrains Mono (IDs, versions, times) with `next/font`.
 - **`providers.tsx`**: providers every route shares (auth, router bridge); starts early API calls.
 - **`not-found.tsx`**: 404 page.
 - **`styles/tokens.css`**: design tokens (colours, spacing, fonts). The single source of truth for the look.
-- **`layout.tsx`** loads Figtree (public site and sign-in), Instrument Sans (console) and JetBrains Mono (IDs, versions, times) with `next/font`.
 
 ### (marketing): public pages
 

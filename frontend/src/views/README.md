@@ -30,7 +30,7 @@ views/
 └── connect/       # the wizard's step fields and review step
     ├── Review.tsx      # every answer read back, then the four generated files
     ├── StepFields.tsx  # the fields of steps 1 to 5 and the line under each heading
-    └── fields.tsx      # shared text, select and radio controls with inline errors
+    └── fields.tsx      # select, radio group and approver list, with inline errors (text inputs use ui/Field)
 ```
 
 ## Files
@@ -52,7 +52,7 @@ views/
 - **`Analytics.tsx`**: `Performance` (recovery timings) and `History` (trends).
 - **`Inspector.tsx`**: 3×3 grid summarising every module on one screen.
 - **`Connect.tsx`**: the **Connect a product** wizard at `/app/connect`: six steps, each marked Preview, with the draft kept in localStorage. It generates files for review and connects to nothing. Validation and file generation live in [`../connect/`](../connect/).
-- **[`connect/`](connect/)**: the wizard's pieces: `StepFields.tsx` (steps 1 to 5), `Review.tsx` (summary and the four generated files) and `fields.tsx` (shared controls).
+- **[`connect/`](connect/)**: the wizard's pieces: `StepFields.tsx` (steps 1 to 5), `Review.tsx` (summary and the four generated files) and `fields.tsx` (the select, the radio group and the approver list; text inputs use the shared `Field`).
 - **`Console.tsx`**: `Playbooks`, `Integrations` and `Settings` pages.
 
 ## How to run / test

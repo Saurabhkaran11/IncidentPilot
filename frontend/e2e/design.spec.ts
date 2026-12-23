@@ -211,8 +211,14 @@ test('nothing in the console is heavier than the 520 title weight', async ({ pag
   for (const path of [...CONSOLE_PATHS, `/app/incidents/${AWAITING_ID}`, `/app/incidents/${RECOVERED_ID}`, `/app/pipelines/${AWAITING_ID}`]) {
     await page.goto(path);
     await page.locator('.app h1').first().waitFor();
-    // Let lists, the event log and the plan arrive so their text is drawn.
-    await page.waitForLoadState('networkidle');
+    // Let lists, the event log and the plan arrive so their text is drawn:
+    // pages that list incidents show the stubbed ids, and no loading marker is left.
+    const main = page.locator('.app .app-main');
+    if (path === '/app' || path === '/app/incidents') await expect(main).toContainText(AWAITING_ID);
+    if (path === `/app/incidents/${AWAITING_ID}`) await expect(main).toContainText('Version 7 points at a table the processor cannot read');
+    if (path === `/app/pipelines/${AWAITING_ID}`) await expect(main).toContainText('Recovery plan prepared');
+    if (path.endsWith(RECOVERED_ID)) await expect(main.getByRole('heading', { name: 'Recovery receipt' })).toBeVisible();
+    await expect(main.locator('[aria-busy="true"], .skeleton, .data-pending')).toHaveCount(0);
     const heavy = await page.evaluate(() =>
       [...document.querySelectorAll('.app .app-main *')]
         .filter((el) => (el.textContent ?? '').trim() !== '' && Number(getComputedStyle(el).fontWeight) > 540)
