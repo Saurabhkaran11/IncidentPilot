@@ -173,7 +173,7 @@ export function KpiCards({
       )}
     >
       {label}
-      <span className="font-mono tabular-nums">{failed ? '—' : count}</span>
+      <span className="tabular-nums">{failed ? '—' : count}</span>
     </button>
   );
 
@@ -205,7 +205,7 @@ export function KpiCards({
             <NoteRow
               icon={BookOpen}
               label="Active playbooks"
-              value={<b className="font-mono tabular-nums">{m.activePlaybooks === null ? '—' : whole(m.activePlaybooks)}</b>}
+              value={<b className="tabular-nums">{m.activePlaybooks === null ? '—' : whole(m.activePlaybooks)}</b>}
               note={m.activePlaybooks === null ? 'Waiting for the control API' : 'Lambda alias rollback'}
               href={paths.playbooks}
               title="Playbooks the control API reports as enabled. Opens Playbooks."

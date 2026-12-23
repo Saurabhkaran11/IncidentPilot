@@ -160,6 +160,12 @@
   --display: var(--font-sans);
   --sans: var(--font-sans);
   --dash-font: var(--font-sans);
+  /* Console weights: titles and emphasis about 520, the menu 470. Tailwind's
+     semibold and bold utilities read these, so they follow inside the shell. */
+  --weight-title: 520;
+  --weight-menu: 470;
+  --font-weight-semibold: var(--weight-title);
+  --font-weight-bold: var(--weight-title);
 }
 
 /* ------------------------------------------------- brief names (aliases) */
@@ -309,22 +315,6 @@ time,
   --border-green: var(--color-green-line);
   --border-red: var(--color-red-line);
 
-  /* Liquid Glass is retired: panes become opaque white (or slate) cards
-     with a hairline, and the aurora behind the page is switched off. */
-  --glass-canvas: var(--color-canvas);
-  --glass-fill: var(--color-surface);
-  --glass-fill-strong: var(--color-surface);
-  --glass-fill-solid: var(--color-surface);
-  --glass-border: var(--color-line);
-  --glass-border-solid: var(--color-line-strong);
-  --glass-specular: 0 0 0 transparent;
-  --glass-shadow: var(--shadow-card);
-  --glass-rim: none;
-  --glass-bar: var(--color-surface);
-  --glass-chip: var(--color-subtle);
-  --aurora-1: transparent;
-  --aurora-2: transparent;
-  --aurora-3: transparent;
   --canvas: var(--color-canvas);
 }
 

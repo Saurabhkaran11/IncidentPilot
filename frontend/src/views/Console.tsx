@@ -8,6 +8,7 @@ import { GUARDRAILS } from '../components/EnvironmentDrawer';
 import type { GuardrailGroup } from '../components/EnvironmentDrawer';
 import { MAX_REPLAY_REQUESTS, PLAN_TTL_MINUTES } from '../components/pipeline/derive';
 import { stagesFor } from '../components/pipeline/stages';
+import { Pending } from '../components/ui/DataState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatusPill } from '../components/ui/StatusPill';
 import type { Capabilities } from '../types';
@@ -117,18 +118,20 @@ export function Playbooks({ capabilities }: { capabilities: Capabilities | null 
               Applies to {capabilities?.applications.map((app) => app.label).join(', ') || 'registered applications'}
             </p>
           </div>
-          {capabilities ? <Status on={enabled} /> : <StatusPill>Checking…</StatusPill>}
+          {capabilities ? <Status on={enabled} /> : <Pending />}
         </header>
         <h3 className="drawer-section">Contract</h3>
-        <ul className="glass-grid four" aria-label="Playbook contract">
+        <dl className="contract-list" aria-label="Playbook contract">
           {CONTRACT.map((term) => (
-            <li key={term.label} className="glass glass-card">
-              <span className="glass-eyebrow">{term.label}</span>
-              <h3>{term.title}</h3>
-              <p>{term.detail}</p>
-            </li>
+            <div key={term.label}>
+              <dt>{term.label}</dt>
+              <dd>
+                <b>{term.title}</b>
+                <p>{term.detail}</p>
+              </dd>
+            </div>
           ))}
-        </ul>
+        </dl>
         <h3 className="drawer-section">Stages</h3>
         <ol className="playbook-stages">
           {stages.map((stage, i) => (
@@ -222,22 +225,27 @@ export function Integrations({ capabilities }: { capabilities: Capabilities | nu
             <h2 id="capabilities-heading">Capabilities</h2>
             <p className="card-note">Reported by the control API when it starts.</p>
           </div>
-          <span className="glass-count" aria-label={capabilities ? `${onCount} of ${CAPABILITIES.length} active` : 'Checking'}>
-            {capabilities ? `${onCount}/${CAPABILITIES.length}` : '…'}
-            <span className="glass-eyebrow"> active</span>
+          <span className="panel-count">
+            {capabilities ? (
+              <>
+                <b>{onCount}</b> of {CAPABILITIES.length} active
+              </>
+            ) : (
+              <Pending />
+            )}
           </span>
         </header>
-        <ul className="glass-grid four">
+        <ul className="panel-grid four">
           {CAPABILITIES.map((cap) => {
             const on = Boolean(capabilities?.features[cap.key]);
             return (
-              <li key={cap.key} className="glass glass-card">
-                <div className="glass-card-head">
+              <li key={cap.key} className="panel panel-card">
+                <div className="panel-card-head">
                   <h3 id={`cap-${cap.key}`}>{cap.title}</h3>
                   {capabilities ? (
                     <Status on={on} onLabel={live ? 'On' : 'Simulated'} offLabel="Off" />
                   ) : (
-                    <StatusPill>Checking…</StatusPill>
+                    <Pending />
                   )}
                 </div>
                 <p>{cap.detail}</p>

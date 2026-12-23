@@ -36,7 +36,7 @@ function Cell({ item, loading }: { item: KpiItem; loading: boolean }) {
       <span className="block text-xs font-medium text-ink-muted">{item.label}</span>
       <span
         className={cx(
-          'mt-1 block font-mono text-2xl leading-8 font-semibold tabular-nums',
+          'mt-1 block text-2xl leading-8 font-semibold tabular-nums',
           item.value === null ? 'text-ink-faint' : item.tone ? VALUE_TONE[item.tone] : 'text-ink',
         )}
       >

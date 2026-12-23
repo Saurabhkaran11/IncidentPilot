@@ -25,7 +25,7 @@
 .app .workbench .pane-title h2 {
   font-size: var(--fs-lg, 16px);
   color: var(--dash-text, var(--text));
-  font-weight: 700;
+  font-weight: 520;
 }
 
 .app .workbench .pane-header h2 {
@@ -42,14 +42,14 @@
   background: var(--tint-amber);
   color: var(--on-tint-amber);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 520;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 .app .workbench .queue-count.muted {
-  border-color: var(--glass-border, var(--dash-hairline));
-  background: var(--glass-chip, var(--dash-canvas));
+  border-color: var(--color-line);
+  background: var(--color-subtle);
   color: var(--dash-muted);
 }
 
@@ -71,8 +71,8 @@
   padding: 12px 14px;
   border: 1px solid var(--tint-amber-border);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--tint-amber) 55%, var(--glass-fill-strong, var(--dash-surface)));
-  box-shadow: var(--glass-specular, none);
+  background: color-mix(in srgb, var(--tint-amber) 55%, var(--color-surface));
+  box-shadow: none;
   color: var(--dash-text);
   font: inherit;
   text-align: left;
@@ -83,7 +83,7 @@
 }
 
 .app .workbench .queue-row button:hover {
-  box-shadow: var(--glass-specular, none), 0 8px 24px -14px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.35);
 }
 
 .app .workbench .queue-row button[aria-current='true'] {
@@ -101,7 +101,7 @@
 
 .app .workbench .queue-row-title {
   font-size: var(--fs-md);
-  font-weight: 650;
+  font-weight: 520;
 }
 
 .app .workbench .queue-row-id,
@@ -118,7 +118,7 @@
 .app .workbench .queue-empty {
   margin: 0;
   padding: 12px 14px;
-  border: 1px dashed var(--glass-border, var(--dash-hairline-strong));
+  border: 1px dashed var(--color-line);
   border-radius: 12px;
   font-size: var(--fs-sm);
   color: var(--dash-muted);
@@ -131,9 +131,9 @@
   gap: 5px;
   max-width: 100%;
   padding: 2px 8px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: var(--glass-chip, var(--dash-surface));
+  background: var(--color-subtle);
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
@@ -148,7 +148,7 @@
   padding: 0 4px;
   border-radius: 4px;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: 520;
 }
 
 .alias-diff .from {
@@ -183,9 +183,9 @@
 
 .app .workbench .practice {
   margin-top: auto;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--glass-fill, var(--dash-surface));
+  background: var(--color-surface);
 }
 
 .app .workbench .practice > summary {
@@ -195,7 +195,7 @@
   min-height: 44px;
   padding: 0 14px;
   font-size: var(--fs-sm);
-  font-weight: 650;
+  font-weight: 520;
   cursor: pointer;
   list-style: none;
 }
@@ -237,7 +237,7 @@
 }
 
 .app .workbench .section h2[tabindex='-1']:focus-visible {
-  outline: 2px solid var(--console-primary, var(--sem-blue));
+  outline: 2px solid var(--color-focus);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -376,7 +376,7 @@
 .app .workbench .incident-table h2 {
   margin: 0;
   font-size: var(--fs-lg, 16px);
-  font-weight: 700;
+  font-weight: 520;
   color: var(--dash-text);
 }
 
@@ -389,7 +389,7 @@
 .app .workbench .incident-table-empty {
   margin: 0;
   padding: 14px 16px;
-  border: 1px dashed var(--glass-border, var(--dash-hairline-strong));
+  border: 1px dashed var(--color-line);
   border-radius: 12px;
   font-size: var(--fs-sm);
   color: var(--dash-muted);
@@ -397,9 +397,9 @@
 
 .app .workbench .incident-table-scroll {
   overflow-x: auto;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--glass-fill-strong, var(--dash-surface));
+  background: var(--color-surface);
 }
 
 .app .workbench .incident-table table {
@@ -412,10 +412,10 @@
 .app .workbench .incident-table th {
   padding: 10px 12px;
   border-bottom: 1px solid var(--dash-hairline);
-  background: var(--glass-chip, var(--dash-canvas));
+  background: var(--color-subtle);
   color: var(--dash-muted-strong);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 520;
   text-align: left;
   white-space: nowrap;
 }
@@ -432,7 +432,7 @@
 }
 
 .app .workbench .incident-table tbody tr:hover {
-  background: color-mix(in srgb, var(--glass-chip, var(--dash-canvas)) 70%, transparent);
+  background: color-mix(in srgb, var(--color-subtle) 70%, transparent);
 }
 
 /* A plan waiting on a person is marked at the row's edge as well as by its badge. */
@@ -466,7 +466,7 @@
 
 .app .workbench .incident-table .id-cell a {
   flex: none;
-  font-weight: 650;
+  font-weight: 520;
   color: var(--dash-indigo-strong, var(--sem-blue));
 }
 
@@ -497,7 +497,7 @@
   margin: 0;
   font-size: var(--fs-lg, 16px);
   color: var(--dash-text, var(--text));
-  font-weight: 700;
+  font-weight: 520;
 }
 
 /* Jump links between the four incident sections */
@@ -524,7 +524,7 @@
   color: var(--dash-muted-strong);
   font-family: inherit;
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 520;
   line-height: 1;
   cursor: pointer;
 }
@@ -535,7 +535,7 @@
 }
 
 .app .workbench .section-nav-link:focus-visible {
-  outline: 2px solid var(--sem-blue);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 

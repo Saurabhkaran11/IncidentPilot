@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { median } from '../components/pipeline/derive';
 import type { IncidentListState } from '../hooks';
 import { useEventLog } from '../hooks';
+import { Pending, Unavailable } from '../components/ui/DataState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatusPill } from '../components/ui/StatusPill';
 import type { Capabilities, IncidentEvent, IncidentState } from '../types';
@@ -29,7 +30,8 @@ interface Agent {
   waitingIn?: IncidentState[];
   tools: string[];
   permissions: string;
-  stats: { label: string; value: string }[];
+  /** A null value is not available yet; `reason` says why. */
+  stats: { label: string; value: string | null; reason?: string }[];
 }
 
 function count(events: IncidentEvent[], type: string): number {
@@ -81,7 +83,7 @@ export function Agents({ capabilities, list }: { capabilities: Capabilities | nu
         permissions: 'Read-only. Every tool is a read.',
         stats: [
           { label: 'Investigations', value: String(investigations.length) },
-          { label: 'Median duration', value: durations.length ? `${median(durations)} ms` : '—' },
+          { label: 'Median duration', value: durations.length ? `${median(durations)} ms` : null, reason: 'no investigations yet' },
           { label: 'Tool calls', value: String(toolCalls) },
         ],
       },
@@ -217,7 +219,7 @@ export function Agents({ capabilities, list }: { capabilities: Capabilities | nu
                     {agent.stats.map((stat) => (
                       <div key={stat.label}>
                         <dt>{stat.label}</dt>
-                        <dd>{log.loading ? '…' : stat.value}</dd>
+                        <dd>{log.loading ? <Pending /> : stat.value === null ? <Unavailable reason={stat.reason} /> : stat.value}</dd>
                       </div>
                     ))}
                   </dl>

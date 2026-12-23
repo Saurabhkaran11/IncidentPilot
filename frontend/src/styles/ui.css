@@ -11,12 +11,12 @@
   min-width: 0;
   max-width: 100%;
   padding: 2px 9px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: var(--glass-chip, var(--dash-canvas));
+  background: var(--color-subtle);
   color: var(--dash-muted-strong);
   font-size: var(--fs-xs, 12px);
-  font-weight: 600;
+  font-weight: 520;
   line-height: 1.6;
   white-space: nowrap;
   vertical-align: middle;
@@ -84,13 +84,13 @@
 }
 
 .copy-id-button:hover {
-  border-color: var(--glass-border, var(--dash-hairline));
-  background: var(--glass-chip, var(--dash-canvas));
+  border-color: var(--color-line);
+  background: var(--color-subtle);
   color: var(--dash-text);
 }
 
 .copy-id-button:focus-visible {
-  outline: 2px solid var(--sem-blue);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
@@ -109,13 +109,13 @@
   gap: 6px;
   min-height: 30px;
   padding: 0 6px 0 11px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
-  background: var(--glass-chip, var(--dash-surface));
+  background: var(--color-subtle);
   color: var(--dash-text, var(--text));
   font: inherit;
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 520;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -124,7 +124,7 @@
 }
 
 .filter-pill:hover {
-  border-color: var(--glass-border-solid, var(--dash-hairline-strong));
+  border-color: var(--color-line-strong);
 }
 
 .filter-pill[aria-pressed='true'] {
@@ -134,7 +134,7 @@
 }
 
 .filter-pill:focus-visible {
-  outline: 2px solid var(--focus, var(--sem-blue));
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -174,7 +174,7 @@
   margin: 0 0 6px;
   font-family: var(--dash-font, inherit);
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 520;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--dash-text, var(--text));
@@ -202,8 +202,8 @@
 }
 
 /* Card and contract grids are lists: no browser indent or bullets. */
-ul.glass-grid,
-ol.glass-grid {
+ul.panel-grid,
+ol.panel-grid {
   margin: 0;
   padding: 0;
   list-style: none;

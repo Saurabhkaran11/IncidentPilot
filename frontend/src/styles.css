@@ -98,20 +98,6 @@
   --code-literal: #ffc27a;
   --on-code: #d9deee;
 
-  /* Glass: a translucent pane for chrome and frames on the coloured bands.
-     Text on glass is always white; light content surfaces stay opaque. */
-  --glass-fill: rgba(255, 255, 255, 0.1);
-  --glass-fill-top: rgba(255, 255, 255, 0.2);
-  --glass-edge: rgba(255, 255, 255, 0.3);
-  --glass-highlight: rgba(255, 255, 255, 0.5);
-  --glass-sheen: rgba(255, 255, 255, 0.22);
-  --glass-blur: 22px;
-  /* Smoked glass, for the panes that carry text: a slate tint keeps what is
-     behind them dark enough for white and near-white type. */
-  --glass-smoke: rgba(22, 27, 46, 0.3);
-  --glass-smoke-top: rgba(22, 27, 46, 0.2);
-  --glass-solid: #4455e4;
-
   /* Field note cover art: one ground, white strokes, blue for the idea, and
      orange only where the subject is time running out. */
   --art-ground: #0f172a;
@@ -155,7 +141,6 @@
   --console-primary: #101828;
   --on-console-primary: #ffffff;
   --nav-active: #eef1f6;
-  --glass-bar: rgba(255, 255, 255, 0.82);
   --atmosphere-a: rgba(37, 99, 235, 0);
   --atmosphere-b: rgba(124, 58, 237, 0);
   --sem-violet: #7c3aed;
@@ -262,7 +247,6 @@
   --console-primary-hover: #2b54d9;
   --on-console-primary: #ffffff;
   --nav-active: rgba(148, 163, 184, 0.12);
-  --glass-bar: rgba(14, 19, 31, 0.72);
   --atmosphere-a: rgba(59, 108, 255, 0.12);
   --atmosphere-b: rgba(139, 92, 246, 0.09);
   --sem-amber: #f5b83d;

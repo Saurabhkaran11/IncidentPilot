@@ -40,7 +40,7 @@
 .app .ov .overview-title h1 {
   margin: 0 0 10px;
   font-size: var(--ov-h1-size);
-  font-weight: 700;
+  font-weight: 520;
   letter-spacing: -0.025em;
   line-height: 1.1;
 }
@@ -175,14 +175,14 @@
 
 .app .ov .card:hover,
 .app .ov .stepper:hover {
-  box-shadow: var(--glass-specular, none), var(--ov-lift);
+  box-shadow: var(--ov-lift);
 }
 
 .app .ov .panel-head {
   align-items: center;
   margin: 0 0 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--glass-border, var(--dash-hairline));
+  border-bottom: 1px solid var(--color-line);
 }
 
 .panel-title {
@@ -196,7 +196,7 @@
   display: block;
   margin: 0;
   font-size: var(--ov-title-size);
-  font-weight: 650;
+  font-weight: 520;
   letter-spacing: -0.01em;
 }
 
@@ -207,8 +207,8 @@
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
-  background: var(--glass-chip, var(--dash-canvas));
+  border: 1px solid var(--color-line);
+  background: var(--color-subtle);
   color: var(--dash-muted-strong);
 }
 
@@ -275,7 +275,7 @@
 
 .app .ov .runs-foot {
   margin-top: 4px;
-  border-top: 1px solid var(--glass-border, var(--dash-hairline));
+  border-top: 1px solid var(--color-line);
 }
 
 /* ------------------------------------------------------------ responsive */
@@ -329,10 +329,10 @@
   min-height: 136px;
   padding: 16px 18px;
   overflow: hidden;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: var(--ov-radius, 18px);
-  background-color: var(--glass-fill, var(--dash-surface));
-  box-shadow: var(--glass-specular, none), var(--glass-shadow, none);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
   color: var(--dash-text);
   font: inherit;
   text-align: left;
@@ -358,8 +358,8 @@
 
 .app .ov .kpi-card.interactive:hover {
   transform: translateY(-2px);
-  box-shadow: var(--glass-specular, none), var(--ov-lift);
-  border-color: color-mix(in srgb, var(--sem-blue) 30%, var(--glass-border, transparent));
+  box-shadow: var(--ov-lift);
+  border-color: color-mix(in srgb, var(--sem-blue) 30%, var(--color-line));
 }
 
 .app .ov .kpi-card.interactive:hover::after {
@@ -367,13 +367,13 @@
 }
 
 .app .ov .kpi-card:focus-visible {
-  outline: 2px solid var(--sem-blue);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 .app .ov .kpi-card.active {
   border-color: var(--sem-blue);
-  box-shadow: var(--glass-specular, none), 0 0 0 1px var(--sem-blue), var(--ov-lift);
+  box-shadow: 0 0 0 1px var(--sem-blue), var(--ov-lift);
 }
 
 .kpi-head {
@@ -390,8 +390,8 @@
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
-  background: var(--glass-chip, var(--dash-canvas));
+  border: 1px solid var(--color-line);
+  background: var(--color-subtle);
   color: var(--dash-muted-strong);
 }
 
@@ -413,7 +413,7 @@
 .kpi-label {
   min-width: 0;
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 520;
   color: var(--dash-muted-strong);
 }
 
@@ -444,7 +444,7 @@
 
 .kpi-value {
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 520;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -484,7 +484,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 3px;
-  font-weight: 600;
+  font-weight: 520;
   font-variant-numeric: tabular-nums;
 }
 
@@ -516,9 +516,9 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 8px 10px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  background: var(--glass-fill-strong, var(--dash-surface));
+  background: var(--color-surface);
   box-shadow: var(--ov-lift);
   font-size: var(--fs-xs);
   line-height: 1.45;
@@ -613,7 +613,7 @@
   .kpi-tip {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background-color: var(--glass-fill-solid, var(--dash-surface));
+    background-color: var(--color-surface);
   }
 }
 
@@ -649,7 +649,7 @@
   max-width: 320px;
   height: 6px;
   border-radius: 999px;
-  background: var(--glass-border, var(--dash-hairline));
+  background: var(--color-line);
   overflow: hidden;
 }
 
@@ -667,7 +667,7 @@
 
 .app .ov .pipe-count {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 520;
 }
 
 .app .ov .pipe-error,
@@ -734,7 +734,7 @@
   background: var(--tint-blue);
   color: var(--on-tint-blue);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 520;
 }
 
 .app .ov .stage-latest.tone-done {
@@ -764,9 +764,9 @@
 .app .ov .pipe-detail {
   margin-top: 16px;
   padding: 16px 18px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: var(--ov-radius-sm);
-  background: var(--glass-fill-strong, var(--dash-canvas));
+  background: var(--color-surface);
 }
 
 .app .ov .pipe-detail-head {
@@ -780,7 +780,7 @@
 .app .ov .pipe-detail-head h3 {
   margin: 0;
   font-size: var(--ov-title-size);
-  font-weight: 700;
+  font-weight: 520;
 }
 
 .app .ov .pipe-detail-count,
@@ -804,7 +804,7 @@
 .app .ov .pipe-facts dd {
   margin: 2px 0 0;
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 520;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -994,7 +994,7 @@
 }
 
 .kpi-notes-title {
-  font-weight: 650;
+  font-weight: 520;
   color: var(--dash-text);
 }
 
@@ -1013,19 +1013,19 @@
   gap: 2px 10px;
   height: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--glass-border, var(--dash-hairline));
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  background: var(--glass-chip, var(--dash-canvas));
+  background: var(--color-subtle);
   color: inherit;
   text-decoration: none;
 }
 
 a.kpi-note-row:hover {
-  border-color: color-mix(in srgb, var(--sem-blue) 30%, var(--glass-border, transparent));
+  border-color: color-mix(in srgb, var(--sem-blue) 30%, var(--color-line));
 }
 
 a.kpi-note-row:focus-visible {
-  outline: 2px solid var(--sem-blue);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -1039,7 +1039,7 @@ a.kpi-note-row:focus-visible {
 .kpi-note-label {
   grid-area: label;
   min-width: 0;
-  font-weight: 600;
+  font-weight: 520;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1114,7 +1114,7 @@ a.kpi-note-row:focus-visible {
 
 .app .ov .stage-count {
   font-size: var(--fs-md);
-  font-weight: 600;
+  font-weight: 520;
 }
 
 /* ------------------------------------------------- first-product panel */

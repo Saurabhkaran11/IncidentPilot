@@ -1,5 +1,5 @@
-import { ArrowRight } from 'lucide-react';
 import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 
 import { GUARDRAILS, environmentLabel } from '../components/EnvironmentDrawer';
 import {
@@ -10,6 +10,7 @@ import {
   percentile,
   timingOf,
 } from '../components/pipeline/derive';
+import { Pending, Stale, Unavailable } from '../components/ui/DataState';
 import { useEventLog } from '../hooks';
 import type { IncidentListState } from '../hooks';
 import { paths } from '../router';
@@ -18,12 +19,13 @@ import type { Capabilities } from '../types';
 /*
  * The 3x3 collage inspector: every module of the console on one screen, each
  * tile a live summary of the same data its page shows, with a link into it.
- * Nothing here is a mock: a figure the API cannot supply reads "—".
+ * Nothing here is a mock: a figure still loading says Loading, and one the
+ * API cannot supply says "Not available" and why.
  */
 
 interface Fact {
   label: string;
-  value: string;
+  value: ReactNode;
   mono?: boolean;
 }
 
@@ -37,10 +39,6 @@ interface Tile {
 }
 
 const MCP_TOOL_COUNT = 5;
-
-function pct(value: number | null): string {
-  return value === null ? '—' : `${Math.round(value * 100)}%`;
-}
 
 export function Inspector({ capabilities, list }: { capabilities: Capabilities | null; list: IncidentListState }) {
   const log = useEventLog(list.items);
@@ -69,10 +67,22 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
   }, [list.items, log.byIncident]);
 
   const loading = list.loading || log.loading;
-  const dash = (value: number | null, render: (n: number) => string = String) => (loading && value === null ? '…' : value === null ? '—' : render(value));
+  // Pending, unavailable and zero must never look alike: a missing figure is
+  // either still loading or not available (with why); 0 is a real count.
+  const missing = (reason: string): ReactNode => (loading ? <Pending /> : <Unavailable reason={reason} />);
+  const dash = (value: number | null, reason = 'no data from the API') => (value === null ? missing(reason) : String(value));
+  const span = (ms: number | null, reason: string) => (ms === null ? missing(reason) : formatSpan(ms));
+  const pct = (value: number | null, reason: string) => (value === null ? missing(reason) : `${Math.round(value * 100)}%`);
+  const caps = (on: (c: Capabilities) => string): ReactNode => (capabilities ? on(capabilities) : <Pending />);
   const stub = !capabilities || capabilities.agent_mode === 'stub';
-  const capsLabel =
-    metrics.capabilitiesOn === null || metrics.capabilitiesTotal === null ? '—' : `${metrics.capabilitiesOn}/${metrics.capabilitiesTotal}`;
+  const capsLabel: ReactNode =
+    metrics.capabilitiesOn !== null && metrics.capabilitiesTotal !== null ? (
+      `${metrics.capabilitiesOn} of ${metrics.capabilitiesTotal}`
+    ) : capabilities ? (
+      <Unavailable reason="not reported" />
+    ) : (
+      <Pending />
+    );
 
   const tiles: Tile[] = [
     {
@@ -83,8 +93,8 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       facts: [
         { label: 'Incidents', value: dash(metrics.total) },
         { label: 'Awaiting approval', value: dash(metrics.awaiting) },
-        { label: 'Median recovery', value: formatSpan(metrics.medianRecoveryMs) },
-        { label: 'Execution success', value: pct(metrics.executionSuccess) },
+        { label: 'Median recovery', value: span(metrics.medianRecoveryMs, 'no recoveries yet') },
+        { label: 'Execution success', value: pct(metrics.executionSuccess, 'no runs finished') },
       ],
       note: 'Key figures, the six-stage pipeline, pending approvals and live activity.',
     },
@@ -108,7 +118,7 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       href: paths.pipelines,
       facts: [
         { label: 'Runs with events', value: dash(derived.runs) },
-        { label: 'p95 run time', value: formatSpan(derived.p95) },
+        { label: 'p95 run time', value: span(derived.p95, 'no timed runs') },
         { label: 'Stages', value: '6' },
         { label: 'Events recorded', value: dash(derived.events) },
       ],
@@ -120,7 +130,7 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       group: 'Workspace',
       href: paths.agents,
       facts: [
-        { label: 'Investigator', value: capabilities ? (stub ? 'Rules' : 'Model') : '…' },
+        { label: 'Investigator', value: caps(() => (stub ? 'Rules' : 'Model')) },
         { label: 'Evidence tools', value: `${MCP_TOOL_COUNT} read-only` },
         { label: 'Write tools', value: '0' },
         { label: 'Tool calls', value: dash(derived.toolCalls) },
@@ -147,9 +157,9 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       href: paths.integrations,
       facts: [
         { label: 'Capabilities on', value: capsLabel },
-        { label: 'Environment', value: environmentLabel(capabilities) },
-        { label: 'Evidence over MCP', value: capabilities ? (capabilities.features.mcp_evidence ? 'On' : 'Off') : '…' },
-        { label: 'AgentCore', value: capabilities ? (capabilities.features.agentcore_runtime ? 'On' : 'Off') : '…' },
+        { label: 'Environment', value: caps(environmentLabel) },
+        { label: 'Evidence over MCP', value: caps((c) => (c.features.mcp_evidence ? 'On' : 'Off')) },
+        { label: 'AgentCore', value: caps((c) => (c.features.agentcore_runtime ? 'On' : 'Off')) },
       ],
       note: 'Sources are set when the control API starts; nothing is connected from the browser.',
     },
@@ -159,9 +169,9 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       group: 'Analytics',
       href: paths.performance,
       facts: [
-        { label: 'Median recovery', value: formatSpan(metrics.medianRecoveryMs) },
-        { label: 'Recovery success', value: pct(metrics.executionSuccess) },
-        { label: 'Median approval wait', value: formatSpan(metrics.medianApprovalWaitMs) },
+        { label: 'Median recovery', value: span(metrics.medianRecoveryMs, 'no recoveries yet') },
+        { label: 'Recovery success', value: pct(metrics.executionSuccess, 'no runs finished') },
+        { label: 'Median approval wait', value: span(metrics.medianApprovalWaitMs, 'no approvals yet') },
         { label: 'Timed recoveries', value: dash(metrics.timedRecoveries) },
       ],
       note: 'Timings come from each incident’s event log.',
@@ -174,7 +184,11 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       facts: [
         { label: 'Events', value: dash(derived.events) },
         { label: 'Receipts', value: dash(derived.receipts) },
-        { label: 'Last event', value: derived.lastAt === null ? '—' : new Date(derived.lastAt).toLocaleTimeString() },
+        {
+          label: 'Last event',
+          value: derived.lastAt === null ? missing('no events yet') : new Date(derived.lastAt).toLocaleTimeString(),
+          mono: derived.lastAt !== null,
+        },
         { label: 'Log', value: 'Append-only' },
       ],
       note: 'Every event across incidents. It is also the audit trail.',
@@ -187,7 +201,7 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
       facts: [
         { label: 'Role', value: 'Operator' },
         { label: 'Environment lock', value: 'Set at start' },
-        { label: 'API schema', value: capabilities ? `v${capabilities.schema_version}` : '…', mono: true },
+        { label: 'API schema', value: caps((c) => `v${c.schema_version}`), mono: Boolean(capabilities) },
         { label: 'Team access', value: 'Not built' },
       ],
       note: 'Profile, session and environment. Team roles, API keys and webhooks need server accounts first.',
@@ -201,15 +215,26 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
           <div className="overview-title">
             <h1>Collage inspector</h1>
             <p className="page-intro">All nine modules at once, each showing the same live data as its page.</p>
-            <ul className="glass-badges" aria-label="Context">
-              <li className="glass-badge">
-                <span>Environment</span> {environmentLabel(capabilities)}
+            <ul className="page-facts" aria-label="Context">
+              <li>
+                <span className="page-fact-label">Environment</span>
+                {capabilities ? environmentLabel(capabilities) : <Pending />}
               </li>
-              <li className="glass-badge">
-                <span>Capabilities</span> {capsLabel}
+              <li>
+                <span className="page-fact-label">Capabilities</span>
+                {capsLabel}
               </li>
-              <li className="glass-badge">
-                <span>Synced</span> {list.syncedAt ? new Date(list.syncedAt).toLocaleTimeString() : '…'}
+              <li>
+                <span className="page-fact-label">Synced</span>
+                {list.syncedAt === null ? (
+                  <Pending />
+                ) : list.loading || list.error ? (
+                  <Stale at={list.syncedAt} />
+                ) : (
+                  <time className="mono" dateTime={new Date(list.syncedAt).toISOString()}>
+                    {new Date(list.syncedAt).toLocaleTimeString()}
+                  </time>
+                )}
               </li>
             </ul>
           </div>
@@ -217,11 +242,8 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
 
         <ul className="collage" aria-label="Modules">
           {tiles.map((tile) => (
-            <li key={tile.n} className="glass collage-tile" aria-labelledby={`collage-${tile.n}`}>
+            <li key={tile.n} className="panel collage-tile" aria-labelledby={`collage-${tile.n}`}>
               <div className="collage-head">
-                <span className="collage-n" aria-hidden="true">
-                  {tile.n}
-                </span>
                 <h2 id={`collage-${tile.n}`}>{tile.title}</h2>
                 <span className="collage-group">{tile.group}</span>
               </div>
@@ -229,7 +251,7 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
                 {tile.facts.map((fact) => (
                   <div key={fact.label}>
                     <dt>{fact.label}</dt>
-                    <dd className={fact.mono ? 'mono' : undefined} title={fact.value}>
+                    <dd className={fact.mono ? 'mono' : undefined} title={typeof fact.value === 'string' ? fact.value : undefined}>
                       {fact.value}
                     </dd>
                   </div>
@@ -237,7 +259,7 @@ export function Inspector({ capabilities, list }: { capabilities: Capabilities |
               </dl>
               <p className="collage-note">{tile.note}</p>
               <a className="collage-open" href={tile.href}>
-                Open {tile.title} <ArrowRight size={14} aria-hidden="true" style={{ verticalAlign: '-2px' }} />
+                Open {tile.title}
               </a>
             </li>
           ))}

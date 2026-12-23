@@ -359,7 +359,7 @@ export function PendingApprovals({
           Waiting for your decision
         </Heading>
         {!embedded && items.length > 0 && (
-          <span className="rounded-control bg-amber-soft px-1.5 font-mono text-xs font-semibold tabular-nums text-amber">{items.length}</span>
+          <span className="rounded-control bg-amber-soft px-1.5 text-xs font-semibold tabular-nums text-amber">{items.length}</span>
         )}
         {!embedded && items.length === 0 && !loading && (
           <p className="m-0 ml-2 inline-flex items-center gap-1.5 text-[13px] text-ink-muted">

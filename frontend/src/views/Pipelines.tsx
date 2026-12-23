@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { StateBadge } from '../components/Badge';
 import { describe } from '../components/pipeline/RunsTable';
 import { formatSpan, median, timingOf } from '../components/pipeline/derive';
+import { Pending, Unavailable } from '../components/ui/DataState';
 import { PageHeader } from '../components/ui/PageHeader';
 import type { Stage, StepStatus } from '../components/pipeline/stages';
 import { STATUS_WORD, stageOfEvent, stagesFor, stepsFor } from '../components/pipeline/stages';
@@ -323,19 +324,26 @@ export function Pipelines({
           intro="Each run through the six stages, with who did the work, what it was allowed to touch and the events it recorded."
           meta={
             rows.length > 0 && (
-              <ul className="glass-badges" aria-label="All runs">
-                <li className="glass-badge">
-                  <span>Runs</span> {rows.length}
+              <ul className="page-facts" aria-label="All runs">
+                <li>
+                  <span className="page-fact-label">Runs</span>
+                  {rows.length}
                 </li>
                 <li
-                  className="glass-badge"
                   title={`Median from the first event to the recovery receipt, across ${summary.recovered} recovered run${summary.recovered === 1 ? '' : 's'}`}
                 >
-                  <span>Median time to recovery</span>{' '}
-                  {log.loading ? '…' : summary.recovered === 0 ? 'No recoveries yet' : formatSpan(summary.recovery)}
+                  <span className="page-fact-label">Median time to recovery</span>
+                  {log.loading ? (
+                    <Pending />
+                  ) : summary.recovered === 0 ? (
+                    <Unavailable reason="no recoveries yet" />
+                  ) : (
+                    formatSpan(summary.recovery)
+                  )}
                 </li>
-                <li className="glass-badge" title="Every stage writes to the incident's event log">
-                  <span>Events recorded</span> {log.loading ? '…' : summary.events}
+                <li title="Every stage writes to the incident's event log">
+                  <span className="page-fact-label">Events recorded</span>
+                  {log.loading ? <Pending /> : summary.events}
                 </li>
               </ul>
             )

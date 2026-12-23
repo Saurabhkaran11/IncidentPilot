@@ -10,6 +10,7 @@ import { eventLabel, formatDateTime, formatShortDateTime } from '../format';
 import type { IncidentListState } from '../hooks';
 import { useEventLog } from '../hooks';
 import { paths } from '../router';
+import { Pending, Unavailable } from '../components/ui/DataState';
 import { PageHeader } from '../components/ui/PageHeader';
 import type { Capabilities } from '../types';
 
@@ -31,18 +32,22 @@ export function Performance({ capabilities, list }: { capabilities: Capabilities
   const figures = [
     {
       label: 'Median time to recovery',
-      value: formatSpan(metrics.medianRecoveryMs),
+      value: metrics.medianRecoveryMs === null ? null : formatSpan(metrics.medianRecoveryMs),
       note: metrics.timedRecoveries ? `${metrics.timedRecoveries} recoveries, first event to receipt` : 'No recovery has finished yet',
     },
-    { label: 'Median approval wait', value: formatSpan(metrics.medianApprovalWaitMs), note: 'Plan ready to execution start' },
+    {
+      label: 'Median approval wait',
+      value: metrics.medianApprovalWaitMs === null ? null : formatSpan(metrics.medianApprovalWaitMs),
+      note: metrics.medianApprovalWaitMs === null ? 'No plan has been approved yet' : 'Plan ready to execution start',
+    },
     {
       label: 'Median investigation',
-      value: investigations.length ? `${median(investigations)} ms` : '—',
+      value: investigations.length ? `${median(investigations)} ms` : null,
       note: `${investigations.length} investigations, as reported by the investigator`,
     },
     {
       label: 'Plan success rate',
-      value: metrics.executionSuccess === null ? '—' : `${Math.round(metrics.executionSuccess * 100)}%`,
+      value: metrics.executionSuccess === null ? null : `${Math.round(metrics.executionSuccess * 100)}%`,
       note: metrics.executions ? `${metrics.recovered} of ${metrics.executions} executed plans recovered` : 'No plan has been run yet',
     },
   ];
@@ -61,7 +66,10 @@ export function Performance({ capabilities, list }: { capabilities: Capabilities
               <li key={figure.label}>
                 <div className="tile large static">
                   <span className="tile-label">{figure.label}</span>
-                  <span className="tile-value">{pending ? '…' : figure.value}</span>
+                  <span className="tile-value">
+                    {/* The note under the figure says why it is missing. */}
+                    {pending ? <Pending /> : figure.value === null ? <Unavailable /> : figure.value}
+                  </span>
                   <span className="tile-note">{figure.note}</span>
                 </div>
               </li>
