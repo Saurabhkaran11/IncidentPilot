@@ -21,7 +21,7 @@ export function Opening() {
     >
       <h1
         id="opening-heading"
-        className="m-0 max-w-[22ch] text-[clamp(2.1rem,5.6vw,4.6rem)] leading-[1.06] font-[560] text-balance text-ink [grid-area:title] lg:max-w-[24ch]"
+        className="m-0 max-w-[22ch] [overflow-wrap:anywhere] text-[clamp(2.1rem,5.6vw,4.6rem)] leading-[1.06] font-[560] text-balance text-ink [grid-area:title] lg:max-w-[24ch]"
       >
         When a Lambda release breaks, IncidentPilot finds the cause and rolls the alias back,{' '}
         <span

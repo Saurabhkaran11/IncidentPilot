@@ -20,7 +20,7 @@
  *      text-brand, bg-amber-soft, rounded-control, rounded-card, font-mono ...
  *   3. Aliases with the names from the design brief (--bg-canvas, ...).
  *   4. The legacy bridge: the older stylesheets (styles.css, app.css,
- *      glass.css, site.css ...) read their own variable names; here those
+ *      ui.css, overview.css ...) read their own variable names; here those
  *      names are pointed at the tokens, so the whole app takes one palette
  *      while screens move to Tailwind one at a time.
  *

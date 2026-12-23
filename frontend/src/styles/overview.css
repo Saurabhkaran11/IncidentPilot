@@ -1,13 +1,14 @@
 /*
  * Overview layout. Scoped to `.app .ov` so it outranks the shared rules in
- * app.css and the glass surfaces in glass.css without !important.
+ * app.css without !important. Surfaces are flat: no blur, glow or gradient.
  *
  * Structure, top to bottom:
- *   masthead     title, workspace status, period and New run, on a glass band
+ *   masthead     title, workspace status, period and New run
+ *   connect      the dismissible "Connect a product" panel, until review is reached
+ *   handover     the board of incidents by stage; Awaiting approval is widest
  *   key figures  full width
  *   pipeline     full width
- *   decide       approvals and the runner, side by side (approvals lead when
- *                something waits)
+ *   practice     the practice run
  *   history      recent runs and live activity, side by side
  *
  * Colours come from the theme tokens; only spacing, radius, type and depth

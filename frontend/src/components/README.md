@@ -19,7 +19,7 @@ components/
 ├── incidents/             # pieces of the incidents Workbench
 ├── overview/              # pieces of the Overview page
 ├── pipeline/              # recovery pipeline, approvals, runs table, activity feed
-├── site/                  # public site
+├── site/                  # public site (header, footer, landing sections)
 ├── ui/                    # generic design-system pieces
 ├── AppShell.tsx           # sidebar, top bar and operator token control for the…
 ├── Badge.tsx              # older status badge, kept for screens that still use it
@@ -44,12 +44,12 @@ components/
 
 ### Subfolders
 
-- **[ui/](ui/)**: generic design-system pieces (button, card, status pill, tables).
+- **[ui/](ui/)**: generic design-system pieces (button, card, status pill, tables, `DataState` for missing figures).
 - **[pipeline/](pipeline/)**: recovery pipeline, approvals, runs table, activity feed.
-- **[overview/](overview/)**: pieces of the Overview page.
+- **[overview/](overview/)**: pieces of the Overview page (handover board, Connect panel, key figures).
 - **[incidents/](incidents/)**: pieces of the incidents Workbench.
 - **[dashboard/](dashboard/)**: metrics and charts.
-- **[site/](site/)**: public site (header, footer, landing demo).
+- **[site/](site/)**: public site (header, footer, landing demo and the sections in `site/landing/`).
 
 ### App frame
 

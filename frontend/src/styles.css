@@ -33,7 +33,7 @@
   --footer-surface: #f8fafc;
   /* A hovered card's edge leans toward the cover art's blue. */
   --border-card-hover: rgba(37, 99, 235, 0.4);
-  /* The navigation bar: white at 80%, frosted. */
+  /* The navigation bar fill: white at 80%. */
   --nav-frost: rgba(255, 255, 255, 0.8);
 
   /* Text: deep slate for headings, balanced slate for body copy, muted grey
@@ -202,8 +202,7 @@
 /* Midnight: the signed-in app's default theme. Scoped to `.app`, so the
    landing page and field notes keep the light palette above. Text pairs
    are measured against --dash-surface (#121826) and --dash-canvas
-   (#0a0e17); every pair is at least 4.5:1. Glass (translucent fill plus
-   blur) is used only for the top bar, the sidebar and drawers. */
+   (#0a0e17); every pair is at least 4.5:1. Surfaces are flat: no blur or glow. */
 .app[data-theme='dark'] {
   color-scheme: dark;
 

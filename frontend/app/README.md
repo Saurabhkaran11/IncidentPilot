@@ -35,6 +35,9 @@ app/
 │       ├── agents/                 # /app/agents
 │       │   ├── page.tsx
 │       │   └── screen.tsx
+│       ├── connect/                # /app/connect  Connect a product wizard
+│       │   ├── page.tsx
+│       │   └── screen.tsx
 │       ├── history/                # /app/history
 │       │   ├── page.tsx
 │       │   └── screen.tsx
@@ -86,6 +89,7 @@ flowchart TD
     ROOT --> AU["(auth)<br/>/signin, /signup"]
     ROOT --> WB["(workbench)/app<br/>WorkbenchLayout: sign-in check, polling"]
     WB --> OV["/app: Overview"]
+    WB --> CN["/app/connect: Connect a product"]
     WB --> IN["/app/incidents/[id]: Workbench"]
     WB --> PL["/app/pipelines/[id]: Pipelines"]
     WB --> OT["agents, history, performance,<br/>inspector, playbooks, integrations, settings"]
@@ -99,6 +103,7 @@ flowchart TD
 - **`providers.tsx`**: providers every route shares (auth, router bridge); starts early API calls.
 - **`not-found.tsx`**: 404 page.
 - **`styles/tokens.css`**: design tokens (colours, spacing, fonts). The single source of truth for the look.
+- **`layout.tsx`** loads Figtree (public site and sign-in), Instrument Sans (console) and JetBrains Mono (IDs, versions, times) with `next/font`.
 
 ### (marketing): public pages
 
@@ -115,7 +120,8 @@ flowchart TD
 ### (workbench)/app: signed-in console
 
 - Each folder has `page.tsx` (title) and usually `screen.tsx` (renders the view).
-- `/app` → Overview.
+- `/app` → Overview (the handover board by stage).
+- `/app/connect` → Connect a product wizard (preview): generates setup files for review and connects to nothing.
 - `/app/incidents` and `/app/incidents/[id]` → Workbench (shared `layout.tsx` keeps it mounted).
 - `/app/incidents/[id]/receipt` → printable recovery receipt.
 - `/app/pipelines` and `/app/pipelines/[id]` → Pipelines.

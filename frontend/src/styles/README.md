@@ -10,13 +10,14 @@
 
 - CSS files. Plain CSS with custom properties, no framework.
 - Design tokens live in `app/styles/tokens.css`; don't add new colours here.
+- Console surfaces are flat: no blur, glow or gradient (`e2e/design.spec.ts` checks this).
 
 ## Structure
 
 ```text
 styles/
 ├── app.css        # signed-in app shell and shared console styles
-├── glass.css      # frosted "glass" look for console surfaces
+├── connect.css    # Connect a product wizard
 ├── incidents.css  # incidents Workbench layout
 ├── index.ts       # imports every stylesheet in a fixed order
 ├── overview.css   # Overview page layout
@@ -36,7 +37,7 @@ styles/
 - **`app.css`**: signed-in app shell and shared console styles.
 - **`overview.css`**: Overview page layout.
 - **`incidents.css`**: incidents Workbench layout.
-- **`glass.css`**: frosted "glass" look for console surfaces (loaded after `app.css`).
+- **`connect.css`**: the Connect a product wizard: flat surfaces, plain borders.
 
 ## Related docs
 

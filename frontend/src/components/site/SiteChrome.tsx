@@ -91,7 +91,7 @@ export function SiteNav({ children, onSkip }: { children?: ReactNode; onSkip: ()
                 <button
                   ref={toggleRef}
                   type="button"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control border border-line-control bg-surface text-ink hover:bg-subtle md:hidden"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-control border border-line-control bg-surface text-ink hover:bg-subtle md:hidden"
                   aria-expanded={menuOpen}
                   aria-controls={menuId}
                   aria-label={menuOpen ? 'Close menu' : 'Open menu'}

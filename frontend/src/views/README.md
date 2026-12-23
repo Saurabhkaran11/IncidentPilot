@@ -18,6 +18,7 @@ views/
 ├── Analytics.tsx  # Performance
 ├── AuthGate.tsx   # sends signed-in users away from the auth pages
 ├── AuthPage.tsx   # sign-in and sign-up forms
+├── Connect.tsx    # Connect a product wizard (preview)
 ├── Console.tsx    # Playbooks, Integrations and Settings pages
 ├── Inspector.tsx  # 3×3 grid summarising every module on one screen
 ├── Landing.tsx    # home page with the scripted incident demo
@@ -25,14 +26,18 @@ views/
 ├── NotFound.tsx   # 404 content
 ├── Overview.tsx   # main dashboard
 ├── Pipelines.tsx  # the six recovery stages and each run's progress
-└── Workbench.tsx  # three panes
+├── Workbench.tsx  # three panes
+└── connect/       # the wizard's step fields and review step
+    ├── Review.tsx      # every answer read back, then the four generated files
+    ├── StepFields.tsx  # the fields of steps 1 to 5 and the line under each heading
+    └── fields.tsx      # shared text, select and radio controls with inline errors
 ```
 
 ## Files
 
 ### Public
 
-- **`Landing.tsx`**: home page with the scripted incident demo.
+- **`Landing.tsx`**: home page with the scripted incident demo; its sections live in [`components/site/landing/`](../components/site/landing/).
 - **`Notes.tsx`**: field notes list (`NotesIndex`) and one note (`NotePage`).
 - **`AuthPage.tsx`**: sign-in and sign-up forms.
 - **`AuthGate.tsx`**: sends signed-in users away from the auth pages.
@@ -40,12 +45,14 @@ views/
 
 ### Signed-in console
 
-- **`Overview.tsx`**: main dashboard: key figures, live pipeline, runs table.
+- **`Overview.tsx`**: main dashboard: the handover board by stage, the Connect panel, key figures, live pipeline, runs table.
 - **`Workbench.tsx`**: three panes: incident list, selected incident, activity timeline.
 - **`Pipelines.tsx`**: the six recovery stages and each run's progress.
 - **`Agents.tsx`**: the components that do the work, shown by role.
 - **`Analytics.tsx`**: `Performance` (recovery timings) and `History` (trends).
 - **`Inspector.tsx`**: 3×3 grid summarising every module on one screen.
+- **`Connect.tsx`**: the **Connect a product** wizard at `/app/connect`: six steps, each marked Preview, with the draft kept in localStorage. It generates files for review and connects to nothing. Validation and file generation live in [`../connect/`](../connect/).
+- **[`connect/`](connect/)**: the wizard's pieces: `StepFields.tsx` (steps 1 to 5), `Review.tsx` (summary and the four generated files) and `fields.tsx` (shared controls).
 - **`Console.tsx`**: `Playbooks`, `Integrations` and `Settings` pages.
 
 ## How to run / test

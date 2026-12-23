@@ -18,6 +18,7 @@ ui/
 ├── Button.tsx        # Button and ButtonLink
 ├── Card.tsx          # white panel with optional header
 ├── CopyId.tsx        # shortened ID with a copy button
+├── DataState.tsx     # pending, stale and unavailable figures, each drawn differently
 ├── cx.ts             # joins CSS class names
 ├── DiffRow.tsx       # one change shown as from → to
 ├── FilterPills.tsx   # toggle buttons with counts to filter a list
@@ -41,6 +42,7 @@ ui/
 - **`ReceiptTable.tsx`**: fixed-layout table for IDs, outcomes and times.
 - **`RefusalRow.tsx`**: shows why an action was refused or stopped.
 - **`CopyId.tsx`**: shortened ID with a copy button.
+- **`DataState.tsx`**: the three ways a figure can be missing: pending (spinner, "Loading"), stale ("Updated <time>, refreshing") and unavailable ("Not available" with the reason). None looks like a real zero.
 - **`cx.ts`**: joins CSS class names.
 
 ---

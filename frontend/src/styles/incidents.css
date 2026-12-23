@@ -1,6 +1,6 @@
 /*
  * Incidents workbench. Scoped to `.app .workbench` so it outranks the base
- * rules in styles.css and the glass surfaces without !important.
+ * rules in styles.css without !important. Surfaces are flat.
  *
  *   left    the decision queue, then every other incident, then the
  *           practice run (folded away unless one is under way)

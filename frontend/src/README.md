@@ -15,6 +15,7 @@
 ```text
 src/
 ├── components/     # building blocks used by the views
+├── connect/        # Connect a product: validation, draft storage, generated files
 ├── content/
 ├── styles/         # CSS files, loaded in a fixed order
 ├── views/          # one component per page
@@ -49,6 +50,7 @@ flowchart LR
 
 - **[views/](views/)**: one component per page.
 - **[components/](components/)**: building blocks used by the views.
+- **[connect/](connect/)**: the Connect a product module: step validation, the saved draft and the four generated files. No network code.
 - **[workbench/](workbench/)**: shared layout and state for the signed-in console.
 - **[styles/](styles/)**: CSS files, loaded in a fixed order.
 - **`content/notes.ts`**: text of the field notes articles.
@@ -81,7 +83,7 @@ flowchart LR
 - **`router.ts`**: URL helpers (`paths`, `navigate`, `useRoute`) on top of the Next.js router.
 - **`format.ts`**: date, duration and label formatting; state colours and names (`STATE_META`).
 - **`motion.ts`**: shared animation timings; respects reduced-motion settings.
-- **`storageKeys.ts`**: localStorage key names.
+- **`storageKeys.ts`**: localStorage key names (including the Connect draft and the Overview panel's dismissed flag).
 - **`styles.css`**: base stylesheet (global rules and CSS variables).
 - **`env.d.ts`**: Next.js type references.
 

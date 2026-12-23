@@ -8,8 +8,9 @@
 
 ## Purpose
 
-- The web console: public landing page, sign-in, and the signed-in incident workbench.
-- Next.js 16 (App Router), React 19, TypeScript, plain CSS (no Tailwind).
+- The web console: public landing page, sign-in, and the signed-in incident workbench, including the **Connect a product** wizard (a preview: it generates files for review and connects to nothing).
+- Next.js 16 (App Router), React 19, TypeScript. Tailwind utilities for the newer screens, plain CSS for the console shell.
+- Fonts: Figtree on the public site and sign-in pages, Instrument Sans in the console, JetBrains Mono for IDs, versions and times.
 - Run all commands from this folder.
 
 ## Structure
@@ -19,7 +20,6 @@ frontend/
 ├── app/                  # Next.js routes
 ├── docs/                 # frontend notes, nextjs-migration-plan.md
 ├── e2e/                  # Playwright browser tests
-├── public/               # static files
 ├── src/                  # the real UI code
 ├── AGENTS.md             # instructions for AI coding agents
 ├── next.config.ts        # proxies the API, sets redirects from old URLs
@@ -47,9 +47,8 @@ flowchart LR
 ### Folders
 
 - **[app/](app/)**: Next.js routes (one folder per URL), layouts and design tokens.
-- **[src/](src/)**: the real UI code: views, components, API client, hooks, styles.
-- **[e2e/](e2e/)**: Playwright browser tests.
-- **`public/`**: static files (`sky-bg.webp` background image).
+- **[src/](src/)**: the real UI code: views, components, the connect module (validation and generated files), API client, hooks, styles.
+- **[e2e/](e2e/)**: Playwright browser tests (landing, account, handover board, design rules, Connect wizard and module).
 - **`docs/`**: frontend notes, `nextjs-migration-plan.md` (Vite → Next.js migration, phases and results).
 - Generated, git-ignored: `.next/`, `node_modules/`, `dist/`, `cache/`, `test-results/`.
 
@@ -83,6 +82,8 @@ flowchart LR
 - [AGENTS.md](AGENTS.md): rules for AI coding agents
 - [docs/nextjs-migration-plan.md](docs/nextjs-migration-plan.md)
 - [Web console redesign](../docs/web-console-redesign.md)
+- [Enterprise redesign spec](../docs/superpowers/specs/2026-12-23-enterprise-redesign-design.md)
+- [Connect module](src/connect/README.md): the wizard's validation and generated files
 
 ---
 
