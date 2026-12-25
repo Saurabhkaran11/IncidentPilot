@@ -26,8 +26,8 @@ nvidia = [
   "strands-agents[openai]>=1.55.1,<2",
 ]
 dev = [
-  "pytest>=8.3,<9",
-  "pytest-asyncio>=0.24,<1",
+  "pytest>=9.0.3,<10",
+  "pytest-asyncio>=1.3,<2",
   "ruff>=0.7,<1",
   "mypy>=1.13,<2",
   "freezegun>=1.5,<2",
@@ -39,6 +39,7 @@ include = ["packages*", "services*", "agent*", "mcp_server*", "demo*"]
 exclude = ["tests*"]
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 asyncio_mode = "auto"
 testpaths = ["tests"]

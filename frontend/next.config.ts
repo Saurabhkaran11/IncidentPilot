@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import type { NextConfig } from 'next';
 
 // The API binds 127.0.0.1 only and refuses non-loopback callers, so the Next

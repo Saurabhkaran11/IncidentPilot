@@ -72,6 +72,20 @@ breaking the demo is a separate explicit step:
 INCIDENTPILOT_MODE=aws_live python scripts/inject_fault.py   # from backend/
 ```
 
+## Deploy from GitHub Actions
+
+The last stage of the CI/CD pipeline runs `cdk deploy`. It is skipped until all of this is done:
+
+1. Bootstrap the account and region once: `npx cdk bootstrap`.
+2. In AWS IAM, add GitHub's OIDC provider and a role whose trust policy allows only
+   `repo:Saurabhkaran11/IncidentPilot:environment:production`. No access keys are stored in GitHub.
+3. In the repository, create the `production` environment (add yourself as a required reviewer) and the
+   variables `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION`.
+4. Run the **CI/CD** workflow by hand on `main` with **deploy** ticked.
+
+The pipeline deploys the stack only. Publishing the demo versions is still the manual
+`deploy_demo_workload.py` step above.
+
 ## Cost
 
 Everything here is pay-per-request with no idle cost: Lambda invocations,

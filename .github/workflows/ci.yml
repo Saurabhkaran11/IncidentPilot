@@ -1,19 +1,82 @@
-name: CI
+name: CI/CD
 
+# One job per stage, each waiting for the one before it, so a run draws as a
+# left-to-right pipeline in the Actions tab.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the AWS stack (main only; creates billable resources)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never interrupt a run on main: it may be in the middle of a deployment.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "24"
 
 jobs:
-  checks:
+  lint:
+    name: 1 · Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Lint backend
+        working-directory: backend
+        run: |
+          pip install "ruff>=0.7,<1"
+          ruff check .
+
+  typecheck:
+    name: 2 · Type check
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            infra/package-lock.json
+      - name: Backend types
+        working-directory: backend
+        run: |
+          pip install -e ".[dev,nvidia]"
+          mypy packages services agent mcp_server
+      - name: Frontend types
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+      - name: Infrastructure types
+        working-directory: infra
+        run: |
+          npm ci
+          npx tsc --noEmit
+
+  test:
+    name: 3 · Backend tests
+    needs: typecheck
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,29 +86,130 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: backend/pyproject.toml
-
       - name: Install
         run: pip install -e ".[dev,nvidia]"
-
-      - name: Lint
-        run: ruff check .
-
-      - name: Type check
-        run: mypy packages services agent mcp_server
-
       # Fixture mode only: no AWS account, no model key, no network.
       - name: Tests
         run: pytest -q
-
       - name: API matches the published contract
         run: python scripts/export_openapi.py --check
-
       - name: Offline demo runs end to end
         run: python scripts/run_fixture_demo.py
+      - name: API smoke test
+        run: python scripts/smoke_api.py
+
+  security:
+    name: 4 · Security audit
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Python dependencies
+        working-directory: backend
+        run: |
+          python -m venv /tmp/audit
+          /tmp/audit/bin/pip install -e ".[dev,nvidia]"
+          pip install pip-audit
+          pip-audit --path "$(/tmp/audit/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+      - name: Frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Infrastructure dependencies
+        working-directory: infra
+        run: npm audit --audit-level=high
+
+  build:
+    name: 5 · Build
+    needs: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            infra/package-lock.json
+      - name: Build web app
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          # A build that rewrites package.json is hiding a missing dependency.
+          git diff --exit-code -- package.json package-lock.json
+      - name: Synthesize AWS stack
+        working-directory: infra
+        run: |
+          npm ci
+          npx cdk synth --quiet
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cloudformation-template
+          path: infra/cdk.out/*.template.json
+          if-no-files-found: error
+
+  e2e:
+    name: 6 · Browser tests
+    needs: build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-traces
+          path: frontend/test-results/
+
+  # Skipped unless someone starts the workflow by hand on main, ticks "deploy",
+  # and the repository has an AWS role configured (see infra/README.md).
+  deploy:
+    name: 7 · Deploy to AWS
+    needs: e2e
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.deploy &&
+      github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: npm ci
+      - run: npx cdk deploy --require-approval never
