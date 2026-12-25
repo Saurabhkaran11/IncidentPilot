@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { IncidentStory } from '../components/site/IncidentStory';
 import { NoteCard } from '../components/site/NoteCard';
 import { PLAY_DEMO_EVENT } from '../components/site/IncidentSimulation';
 import { FactStrip, WorkbenchPreview } from '../components/site/WorkbenchPreview';
@@ -59,42 +60,6 @@ const QUESTIONS: { q: string; a: string; note?: string }[] = [
   {
     q: 'Is it ready for production?',
     a: 'Not yet. The live AWS path is written but has not been exercised against a real account, and accounts are kept in your browser. The list under “Where it stands today” is kept current.',
-  },
-];
-
-/** Who acts in each step: the read-only investigator, a person, or the executor. */
-const STEP_KIND = {
-  read: { label: 'Read-only', className: 'border-line bg-subtle text-ink-muted' },
-  gate: { label: 'Human approval', className: 'border-amber-line bg-amber-soft text-amber' },
-  exec: { label: 'Executor', className: 'border-line bg-subtle text-ink-muted' },
-};
-
-/** The five steps really are a sequence, so they are numbered. */
-const STEPS = [
-  {
-    title: 'Detect',
-    kind: 'read' as const,
-    body: 'A request fails. IncidentPilot opens one incident and folds later failures from the same deployment into it, so three failures are one piece of work, not three alerts.',
-  },
-  {
-    title: 'Investigate',
-    kind: 'read' as const,
-    body: 'The agent calls five read-only tools: incident context, error logs, the release and configuration difference, the affected requests and the runbook. It has no way to change anything.',
-  },
-  {
-    title: 'Propose',
-    kind: 'read' as const,
-    body: 'If the evidence supports a cause, it prepares one plan: roll the alias back to the known-good version and replay named requests. If the evidence is weak, it says so and stops.',
-  },
-  {
-    title: 'Approve',
-    kind: 'gate' as const,
-    body: 'You see the cause, the alternatives it ruled out, the exact change and every request ID. The plan expires after ten minutes, so an old approval cannot act on a changed system.',
-  },
-  {
-    title: 'Verify',
-    kind: 'exec' as const,
-    body: 'A separate executor applies the change, sends a canary request, replays only the approved requests and writes a receipt that accounts for each one.',
   },
 ];
 
@@ -329,7 +294,7 @@ export function Landing() {
   const primary = usePrimaryAction();
 
   return (
-    <div className="sky-backdrop min-h-screen text-ink">
+    <div className="sky-backdrop sky-blue min-h-screen text-ink">
       <SiteNav sky onSkip={() => scrollToSection('main')}>
         <SectionLink target="overview">Overview</SectionLink>
         <SectionLink target="field-notes">Field notes</SectionLink>
@@ -397,30 +362,7 @@ export function Landing() {
             things only acts on a plan a person approved. On AWS they are designed to run as separate workers with
             separate permissions; on your own machine one worker runs both.
           </SectionIntro>
-          <motion.ol
-            className="m-0 mt-8 grid list-none gap-x-6 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-5"
-            variants={revealGroup}
-            {...revealOnScroll}
-          >
-            {STEPS.map((step, index) => (
-              <motion.li
-                key={step.title}
-                variants={revealItem}
-                className={cx('border-t-2 pt-3', step.kind === 'gate' ? 'border-amber-mark' : 'border-ink')}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span aria-hidden="true" className="font-mono text-xs tabular-nums text-ink-faint">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className={cx('rounded-full border px-2 py-0.5 text-[11px] font-medium', STEP_KIND[step.kind].className)}>
-                    {STEP_KIND[step.kind].label}
-                  </span>
-                </div>
-                <h3 className="mt-1 text-base font-semibold text-ink">{step.title}</h3>
-                <p className="mt-1.5 mb-0 text-sm leading-6 text-ink-muted">{step.body}</p>
-              </motion.li>
-            ))}
-          </motion.ol>
+          <IncidentStory />
         </Band>
 
         <Band id="safeguards" labelledBy="safeguards-heading" tint>
