@@ -21,7 +21,7 @@
 
 ## Files
 
-- **`workflows/ci.yml`**: CI on every push to `main` and every PR (Python 3.12 and 3.13).
+- **`workflows/ci.yml`**: CI/CD pipeline on every push to `main` and every PR: lint → type check → backend tests (Python 3.12 and 3.13) → security audit → build → browser tests → deploy to AWS (manual, `main` only; see [infra/README.md](../infra/README.md)).
   <details><summary>Details</summary>
 
   - Runs in `backend/`: install, ruff, mypy, pytest, OpenAPI contract check, offline demo.
