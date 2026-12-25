@@ -83,7 +83,10 @@ export function SiteNav({ children, onSkip, sky = false }: { children?: ReactNod
         <div className={cx(WRAP, 'max-sm:px-4')}>
           <div className="flex h-14 items-center justify-between gap-2 sm:gap-4">
             <Wordmark href={paths.landing} />
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            <nav
+              aria-label="Primary"
+              className={cx('hidden items-center gap-1 md:flex', sky && 'rounded-full border border-white/70 bg-surface/50 px-2 py-1.5 backdrop-blur-md [&>*]:rounded-full [&>*]:px-4')}
+            >
               {children}
             </nav>
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">

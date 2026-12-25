@@ -30,7 +30,7 @@ export type ButtonLinkProps = Shared &
   };
 
 const BASE =
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-control border font-medium leading-none whitespace-nowrap no-underline select-none ' +
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-full border font-medium leading-none whitespace-nowrap no-underline select-none ' +
   'transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 
 const VARIANTS: Record<ButtonVariant, string> = {

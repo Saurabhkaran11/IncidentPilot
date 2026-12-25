@@ -171,8 +171,8 @@ function StateFlash({ state }: { state: IncidentListItem['state'] }) {
     <motion.span
       key={state}
       className="state-flash"
-      initial={changed ? { backgroundColor: 'rgba(53, 99, 240, 0.22)' } : false}
-      animate={{ backgroundColor: 'rgba(53, 99, 240, 0)' }}
+      initial={changed ? { backgroundColor: 'rgba(187, 77, 14, 0.22)' } : false}
+      animate={{ backgroundColor: 'rgba(187, 77, 14, 0)' }}
       transition={{ duration: 1.4 }}
     >
       <StateBadge state={state} />

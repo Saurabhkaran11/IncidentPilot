@@ -12,44 +12,44 @@
 :root {
   /* Surfaces: a white page, with one faintly tinted surface for alternating
      sections and for the application's canvas. */
-  --canvas: #f8f9fc;
+  --canvas: #fafafa;
   --surface: #ffffff;
-  --sunken: #f8f9fc;
-  --skeleton: #eef0f6;
+  --sunken: #fafafa;
+  --skeleton: #f1f1f1;
 
   /* Hairlines are the heading slate at low opacity, so they sit correctly on
      white and on the tinted surface alike. */
-  --border: rgba(22, 27, 46, 0.08);
-  --border-strong: rgba(22, 27, 46, 0.16);
+  --border: rgba(28, 28, 28, 0.08);
+  --border-strong: rgba(28, 28, 28, 0.16);
   /* The edge of something you type into or operate: still one pixel, but
      3.3:1 on white so the control can be found without its label. */
-  --border-control: rgba(22, 27, 46, 0.5);
+  --border-control: rgba(28, 28, 28, 0.5);
   /* The crisp edge of a card on a light surface. Cards are defined by this
      line; a shadow appears only when one is hovered. */
-  --border-card: #e2e8f0;
-  --shadow-hover: 0 10px 28px rgba(22, 27, 46, 0.1), 0 2px 6px rgba(22, 27, 46, 0.05);
+  --border-card: #e8e8e8;
+  --shadow-hover: 0 10px 28px rgba(28, 28, 28, 0.1), 0 2px 6px rgba(28, 28, 28, 0.05);
   /* Dates and reading times: 4.8:1 on white. */
-  --text-meta: #64748b;
-  --footer-surface: #f8fafc;
+  --text-meta: #737373;
+  --footer-surface: #fafafa;
   /* A hovered card's edge leans toward the cover art's blue. */
-  --border-card-hover: rgba(37, 99, 235, 0.4);
+  --border-card-hover: rgba(182, 78, 17, 0.4);
   /* The navigation bar: white at 80%, frosted. */
   --nav-frost: rgba(255, 255, 255, 0.8);
 
   /* Text: deep slate for headings, balanced slate for body copy, muted grey
      for table headers and metadata. The grey is measured at 4.7:1 on the
      palest status tint (the pink of a failed row), its hardest background. */
-  --text: #161b2e;
-  --text-muted: #4a5268;
-  --text-faint: #626a80;
+  --text: #1c1c1c;
+  --text-muted: #535353;
+  --text-faint: #6b6b6b;
 
   /* Primary: royal indigo. Used for the main action, links, the logo pill
      and the hero band, and not for decoration. */
-  --blue: #3b4ce2;
-  --blue-strong: #2e3dc7;
-  --blue-soft: #eef0fd;
-  --blue-border: #c5cbf6;
-  --blue-ring: rgba(59, 76, 226, 0.2);
+  --blue: #9f4512;
+  --blue-strong: #843a0f;
+  --blue-soft: #f1f1f1;
+  --blue-border: #f2c4aa;
+  --blue-ring: rgba(159, 69, 18, 0.2);
 
   /* Secondary: coral, for small accents only (a mark, a dot, a highlight).
      It is never a text colour: 2.5:1 on white. */
@@ -75,28 +75,28 @@
   --radius-sm: 6px;
   --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow: 0 1px 2px rgba(22, 27, 46, 0.05);
-  --shadow-lifted: 0 6px 18px rgba(22, 27, 46, 0.08);
+  --shadow: 0 1px 2px rgba(28, 28, 28, 0.05);
+  --shadow-lifted: 0 6px 18px rgba(28, 28, 28, 0.08);
   /* The ambient shadow under cards and panels. */
-  --shadow-float: 0 16px 40px rgba(22, 27, 46, 0.08);
-  --shadow-deep: 0 24px 60px rgba(10, 13, 28, 0.35);
+  --shadow-float: 0 16px 40px rgba(28, 28, 28, 0.08);
+  --shadow-deep: 0 24px 60px rgba(13, 13, 13, 0.35);
 
   /* Bands. "Ink" is the indigo band behind the hero; "night" is the deep
      slate band behind the product picture and the closing action. */
-  --ink: #3b4ce2;
+  --ink: #9f4512;
   --ink-line: rgba(255, 255, 255, 0.3);
   --on-ink: #ffffff;
   /* Secondary text on the indigo band: 4.8:1 even on the band's grid lines. */
-  --on-ink-muted: #e9ecff;
-  --night: #161b2e;
-  --on-night-muted: #b4bbd0;
+  --on-ink-muted: #ffe9db;
+  --night: #1c1c1c;
+  --on-night-muted: #cbb8ac;
   --signal: var(--coral);
-  --code-surface: #1b2036;
+  --code-surface: #222222;
   /* JSON on the code surface: each 7.9:1 or better. */
-  --code-key: #9db4ff;
+  --code-key: #ff9f67;
   --code-string: #8fd9a8;
   --code-literal: #ffc27a;
-  --on-code: #d9deee;
+  --on-code: #ebdbd2;
 
   /* Glass: a translucent pane for chrome and frames on the coloured bands.
      Text on glass is always white; light content surfaces stay opaque. */
@@ -108,14 +108,14 @@
   --glass-blur: 22px;
   /* Smoked glass, for the panes that carry text: a slate tint keeps what is
      behind them dark enough for white and near-white type. */
-  --glass-smoke: rgba(22, 27, 46, 0.3);
-  --glass-smoke-top: rgba(22, 27, 46, 0.2);
-  --glass-solid: #4455e4;
+  --glass-smoke: rgba(28, 28, 28, 0.3);
+  --glass-smoke-top: rgba(28, 28, 28, 0.2);
+  --glass-solid: #a94a13;
 
   /* Field note cover art: one ground, white strokes, blue for the idea, and
      orange only where the subject is time running out. */
-  --art-ground: #0f172a;
-  --art-blue: #2563eb;
+  --art-ground: #171717;
+  --art-blue: #b64e11;
   --art-warn: #f97316;
   --art-stroke: #ffffff;
   --art-quiet: rgba(255, 255, 255, 0.32);
@@ -124,52 +124,52 @@
   /* Signed-in dashboard: white cards layered on a cool off-white canvas.
      Neutral by default; indigo and coral carry the data, pastels mark state. */
   --dash-font: 'Plus Jakarta Sans Variable', 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
-  --dash-canvas: #f7f8fa;
+  --dash-canvas: #f8f8f8;
   --dash-surface: #ffffff;
-  --dash-hairline: #e4e7ec;
-  --dash-hairline-strong: #d0d5dd;
-  --dash-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --dash-shadow-hover: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --dash-hairline: #e6e6e6;
+  --dash-hairline-strong: #d4d4d4;
+  --dash-shadow: 0 1px 2px rgba(25, 25, 25, 0.05);
+  --dash-shadow-hover: 0 4px 12px rgba(25, 25, 25, 0.08);
   --dash-radius: 12px;
-  --dash-text: #101828;
-  --dash-muted: #5d6679; /* 5.7:1 on white, 5.4:1 on the canvas */
-  --dash-muted-strong: #475467;
-  --dash-indigo: #5b5ce6;
-  --dash-indigo-strong: #4546d1;
-  --dash-indigo-tint: #b9baf6;
+  --dash-text: #191919;
+  --dash-muted: #656565; /* 5.7:1 on white, 5.4:1 on the canvas */
+  --dash-muted-strong: #545454;
+  --dash-indigo: #b64f14;
+  --dash-indigo-strong: #954111;
+  --dash-indigo-tint: #f0b18d;
   --dash-coral: #ff5a36;
-  --dash-slate: #c6cad3;
+  --dash-slate: #cacaca;
   --dash-amber: #e5a00d;
   --tint-coral: #fff1ee;
-  --tint-indigo: #eef2ff;
+  --tint-indigo: #f3f3f3;
   --tint-green: #ecfdf5;
   --tint-amber: #fffbeb;
   --tint-amber-border: #fde68a;
   --on-tint-coral: #b42318;
-  --on-tint-indigo: #3f3fc0;
+  --on-tint-indigo: #883c0f;
   --on-tint-green: #047857;
   --on-tint-amber: #92400e;
 
   /* Console semantics: amber waits on a person, blue is running, emerald is
      recovered or verified, crimson is stopped. Text always names the state. */
-  --console-primary: #101828;
+  --console-primary: #191919;
   --on-console-primary: #ffffff;
-  --nav-active: #eef1f6;
+  --nav-active: #f1f1f1;
   --glass-bar: rgba(255, 255, 255, 0.82);
-  --atmosphere-a: rgba(37, 99, 235, 0);
-  --atmosphere-b: rgba(124, 58, 237, 0);
-  --sem-violet: #7c3aed;
-  --sem-cyan: #0891b2;
-  --console-primary-hover: #1d2939;
+  --atmosphere-a: rgba(182, 78, 17, 0);
+  --atmosphere-b: rgba(171, 72, 16, 0);
+  --sem-violet: #ab4810;
+  --sem-cyan: #e35a0a;
+  --console-primary-hover: #292929;
   --sem-amber: #d97706;
-  --sem-blue: #2563eb;
+  --sem-blue: #b64e11;
   --sem-green: #059669;
   --sem-red: #d92d20;
-  --tint-blue: #eff6ff;
+  --tint-blue: #f5f5f5;
   --tint-red: #fef3f2;
-  --on-tint-blue: #1d4ed8;
+  --on-tint-blue: #984311;
   --on-tint-red: #b42318;
-  --border-blue: #bfdbfe;
+  --border-blue: #fecfb3;
   --border-green: #a7f3d0;
   --border-red: #fecdca;
 
@@ -216,87 +216,87 @@
 
 /* Midnight: the signed-in app's default theme. Scoped to `.app`, so the
    landing page and field notes keep the light palette above. Text pairs
-   are measured against --dash-surface (#121826) and --dash-canvas
-   (#0a0e17); every pair is at least 4.5:1. Glass (translucent fill plus
+   are measured against --dash-surface (#191919) and --dash-canvas
+   (#0e0e0e); every pair is at least 4.5:1. Glass (translucent fill plus
    blur) is used only for the top bar, the sidebar and drawers. */
 .app[data-theme='dark'] {
   color-scheme: dark;
 
-  --dash-canvas: #0a0e17;
-  --dash-surface: #121826;
-  --dash-raised: #182033;
-  --dash-hairline: rgba(148, 163, 184, 0.14);
-  --dash-hairline-strong: rgba(148, 163, 184, 0.28);
+  --dash-canvas: #0e0e0e;
+  --dash-surface: #191919;
+  --dash-raised: #212121;
+  --dash-hairline: rgba(162, 162, 162, 0.14);
+  --dash-hairline-strong: rgba(162, 162, 162, 0.28);
   --dash-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
   --dash-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
-  --dash-text: #e7ebf3;
-  --dash-muted: #9aa4b6;
-  --dash-muted-strong: #bac2d0;
-  --dash-indigo: #8b7cff;
-  --dash-indigo-strong: #a99dff;
-  --dash-indigo-tint: #4b4499;
+  --dash-text: #ebebeb;
+  --dash-muted: #a3a3a3;
+  --dash-muted-strong: #cdbeb6;
+  --dash-indigo: #f75a00;
+  --dash-indigo-strong: #ff8a45;
+  --dash-indigo-tint: #843a0f;
   --dash-coral: #ff7a5c;
-  --dash-slate: #475569;
+  --dash-slate: #545454;
   --dash-amber: #f5b83d;
 
   --tint-coral: rgba(255, 122, 92, 0.14);
-  --tint-indigo: rgba(139, 124, 255, 0.16);
+  --tint-indigo: rgba(247, 90, 0, 0.16);
   --tint-green: rgba(52, 211, 153, 0.12);
   --tint-amber: rgba(245, 184, 61, 0.12);
   --tint-amber-border: rgba(245, 184, 61, 0.38);
-  --tint-blue: rgba(91, 140, 255, 0.14);
+  --tint-blue: rgba(251, 92, 0, 0.14);
   --tint-red: rgba(248, 113, 113, 0.12);
   --on-tint-coral: #ffb4a3;
-  --on-tint-indigo: #c9c0ff;
+  --on-tint-indigo: #ffb88e;
   --on-tint-green: #6ee7b7;
   --on-tint-amber: #fcd58a;
-  --on-tint-blue: #aec6ff;
+  --on-tint-blue: #ffb68b;
   --on-tint-red: #fca5a5;
-  --border-blue: rgba(91, 140, 255, 0.4);
+  --border-blue: rgba(251, 92, 0, 0.4);
   --border-green: rgba(52, 211, 153, 0.38);
   --border-red: rgba(248, 113, 113, 0.4);
 
   /* Fills behind white text. Hover goes darker, not lighter: the lighter blue
      that reads better on a dark page drops white text below 4.5:1. */
-  --console-primary: #3563f0;
-  --console-primary-hover: #2b54d9;
+  --console-primary: #bb4d0e;
+  --console-primary-hover: #9f4612;
   --on-console-primary: #ffffff;
-  --nav-active: rgba(148, 163, 184, 0.12);
-  --glass-bar: rgba(14, 19, 31, 0.72);
-  --atmosphere-a: rgba(59, 108, 255, 0.12);
-  --atmosphere-b: rgba(139, 92, 246, 0.09);
+  --nav-active: rgba(162, 162, 162, 0.12);
+  --glass-bar: rgba(20, 20, 20, 0.72);
+  --atmosphere-a: rgba(210, 77, 0, 0.12);
+  --atmosphere-b: rgba(209, 84, 12, 0.09);
   --sem-amber: #f5b83d;
-  --sem-blue: #5b8cff;
+  --sem-blue: #fb5c00;
   --sem-green: #34d399;
   --sem-red: #f87171;
-  --sem-violet: #a78bfa;
-  --sem-cyan: #22d3ee;
+  --sem-violet: #f67931;
+  --sem-cyan: #f6b28a;
 
   /* The workbench and shared components read these. */
-  --canvas: #0a0e17;
-  --surface: #121826;
-  --sunken: #0e131e;
-  --skeleton: #1b2335;
-  --border: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --border-control: rgba(148, 163, 184, 0.62);
-  --border-card: rgba(148, 163, 184, 0.14);
-  --border-card-hover: rgba(91, 140, 255, 0.5);
-  --text: #e7ebf3;
-  --text-muted: #bac2d0;
-  --text-faint: #9aa4b6;
-  --text-meta: #9aa4b6;
-  --footer-surface: #0e131e;
-  --nav-frost: rgba(14, 19, 31, 0.72);
+  --canvas: #0e0e0e;
+  --surface: #191919;
+  --sunken: #141414;
+  --skeleton: #242424;
+  --border: rgba(162, 162, 162, 0.14);
+  --border-strong: rgba(162, 162, 162, 0.28);
+  --border-control: rgba(162, 162, 162, 0.62);
+  --border-card: rgba(162, 162, 162, 0.14);
+  --border-card-hover: rgba(251, 92, 0, 0.5);
+  --text: #ebebeb;
+  --text-muted: #cdbeb6;
+  --text-faint: #a3a3a3;
+  --text-meta: #a3a3a3;
+  --footer-surface: #141414;
+  --nav-frost: rgba(20, 20, 20, 0.72);
   /* On the light theme --blue is both a fill and link text. On a dark page the
      two jobs need different blues, so they are split: --blue and --blue-strong
      are the bright ones, for links, tags, rings and borders; fills that carry
      white text use --console-primary above. */
-  --blue: #7ea2ff;
-  --blue-strong: #9db8ff;
-  --blue-soft: rgba(91, 140, 255, 0.14);
-  --blue-border: rgba(91, 140, 255, 0.4);
-  --blue-ring: rgba(91, 140, 255, 0.4);
+  --blue: #ff8139;
+  --blue-strong: #ffa46f;
+  --blue-soft: rgba(251, 92, 0, 0.14);
+  --blue-border: rgba(251, 92, 0, 0.4);
+  --blue-ring: rgba(251, 92, 0, 0.4);
   --amber: #fcd58a;
   --amber-soft: rgba(245, 184, 61, 0.12);
   --amber-border: rgba(245, 184, 61, 0.38);
@@ -311,7 +311,7 @@
   --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
   --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --code-surface: #0b1020;
+  --code-surface: #111111;
 }
 
 * {

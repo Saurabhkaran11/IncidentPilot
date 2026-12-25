@@ -29,7 +29,7 @@
    does not flash a white strip. Same value as --dash-canvas in midnight, which
    is scoped to .app and so is not visible to html. */
 html:has(.app[data-theme='dark']) {
-  background: #0a0e17;
+  background: #0e0e0e;
 }
 
 .app[data-sidebar='collapsed'] {
@@ -376,7 +376,7 @@ html:has(.app[data-theme='dark']) {
   border-radius: 16px;
   background: var(--dash-surface);
   color: var(--dash-text);
-  box-shadow: 0 24px 64px rgba(17, 24, 39, 0.18);
+  box-shadow: 0 24px 64px rgba(25, 25, 25, 0.18);
   font-family: var(--dash-font);
   overflow: hidden;
 }
@@ -386,7 +386,7 @@ html:has(.app[data-theme='dark']) {
 }
 
 .cmdk::backdrop {
-  background: rgba(17, 24, 39, 0.32);
+  background: rgba(25, 25, 25, 0.32);
 }
 
 @keyframes cmdk-in {
@@ -570,7 +570,7 @@ html:has(.app[data-theme='dark']) {
   border: 1px solid var(--dash-hairline);
   border-radius: 14px;
   background: var(--dash-surface);
-  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.12);
+  box-shadow: 0 16px 40px rgba(25, 25, 25, 0.12);
   transform-origin: top right;
 }
 
@@ -1101,7 +1101,7 @@ html:has(.app[data-theme='dark']) {
   border: 1px solid var(--dash-hairline);
   border-radius: 12px;
   background: var(--dash-surface);
-  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12);
+  box-shadow: 0 12px 32px rgba(25, 25, 25, 0.12);
   font-family: var(--dash-font);
   font-size: var(--fs-sm);
   color: var(--dash-text);
@@ -2379,11 +2379,11 @@ html:has(.app[data-theme='dark']) {
   background: var(--dash-surface);
   color: var(--dash-text);
   font-family: var(--dash-font);
-  box-shadow: -12px 0 32px rgba(16, 24, 40, 0.12);
+  box-shadow: -12px 0 32px rgba(25, 25, 25, 0.12);
 }
 
 .slideover::backdrop {
-  background: rgba(16, 24, 40, 0.32);
+  background: rgba(25, 25, 25, 0.32);
 }
 
 .slideover[open] {
@@ -3295,8 +3295,8 @@ button.tile:active {
 }
 
 @keyframes blue-glow {
-  0% { box-shadow: 0 0 0 0 rgba(91, 140, 255, 0.4); }
-  70%, 100% { box-shadow: 0 0 0 8px rgba(91, 140, 255, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(251, 92, 0, 0.4); }
+  70%, 100% { box-shadow: 0 0 0 8px rgba(251, 92, 0, 0); }
 }
 
 .handoff-edge {
@@ -3560,7 +3560,7 @@ button.tile:active {
     inset: 0;
     z-index: 25;
     border: 0;
-    background: rgba(3, 6, 12, 0.5);
+    background: rgba(5, 5, 5, 0.5);
   }
 
   .app[data-sidebar='collapsed'] .nav-label,
